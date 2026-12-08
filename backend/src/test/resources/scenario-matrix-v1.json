@@ -1,0 +1,159 @@
+{
+  "default": {
+    "cost": 1.0,
+    "latency": 200,
+    "jitter": 0,
+    "timeout": null,
+    "failure": 0.0,
+    "available": true
+  },
+  "presets": {
+    "repayment-cost-2-v1": {
+      "group": "cost",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "cost": 2.0
+        }
+      }
+    },
+    "repayment-cost-5-v1": {
+      "group": "cost",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "cost": 5.0
+        }
+      }
+    },
+    "repayment-cost-20-v1": {
+      "group": "cost",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "cost": 20.0
+        }
+      }
+    },
+    "payment-cost-5-v1": {
+      "group": "cost",
+      "changes": {
+        "PAYMENT_HISTORY": {
+          "cost": 5.0
+        }
+      }
+    },
+    "repayment-latency-1s-v1": {
+      "group": "latency",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "latency": 1000
+        }
+      }
+    },
+    "repayment-latency-3s-v1": {
+      "group": "latency",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "latency": 3000
+        }
+      }
+    },
+    "repayment-latency-10s-v1": {
+      "group": "latency",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "latency": 10000
+        }
+      }
+    },
+    "billing-unavailable-v1": {
+      "group": "availability",
+      "changes": {
+        "BILLING_HISTORY": {
+          "available": false
+        }
+      }
+    },
+    "payment-unavailable-v1": {
+      "group": "availability",
+      "changes": {
+        "PAYMENT_HISTORY": {
+          "available": false
+        }
+      }
+    },
+    "only-billing-available-v1": {
+      "group": "availability",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "available": false
+        },
+        "PAYMENT_HISTORY": {
+          "available": false
+        }
+      }
+    },
+    "repayment-failure-10-v1": {
+      "group": "reliability",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "failure": 0.1
+        }
+      }
+    },
+    "repayment-failure-30-v1": {
+      "group": "reliability",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "failure": 0.3
+        }
+      }
+    },
+    "repayment-failure-50-v1": {
+      "group": "reliability",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "failure": 0.5
+        }
+      }
+    },
+    "repayment-timeouts-v1": {
+      "group": "timeouts",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "latency": 600,
+          "jitter": 800,
+          "timeout": 1000
+        }
+      }
+    },
+    "payment-timeouts-v1": {
+      "group": "timeouts",
+      "changes": {
+        "PAYMENT_HISTORY": {
+          "latency": 300,
+          "jitter": 400,
+          "timeout": 600
+        }
+      }
+    },
+    "slow-expensive-repayment-v1": {
+      "group": "combined",
+      "changes": {
+        "REPAYMENT_HISTORY": {
+          "cost": 5.0,
+          "latency": 3000
+        }
+      }
+    },
+    "cheap-alternatives-v1": {
+      "group": "combined",
+      "changes": {
+        "BILLING_HISTORY": {
+          "cost": 0.5
+        },
+        "PAYMENT_HISTORY": {
+          "cost": 0.5
+        }
+      }
+    }
+  }
+}

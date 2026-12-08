@@ -53,6 +53,22 @@ custom scenario gives another). A scenario must define every configured provider
   | `unreliable-v1` | Unreliable providers | Failures, latency jitter and timeouts |
 
   These are demonstration scenarios from the MVP, not calibrated experimental scenarios.
+- **Experimental scenario matrix** (V10, Phase 4): 17 further presets. Each is `default-v1` with one
+  change, so the effect of one provider characteristic can be isolated (the two combined presets
+  change two). All use seed 42. The values are synthetic experimental assumptions.
+
+  | Group | Presets |
+  |---|---|
+  | Cost | `repayment-cost-2-v1`, `repayment-cost-5-v1`, `costly-repayment-v1` (cost 10, original), `repayment-cost-20-v1`, `payment-cost-5-v1` |
+  | Latency (no timeout) | `repayment-latency-1s-v1`, `repayment-latency-3s-v1`, `repayment-latency-10s-v1` |
+  | Availability | `billing-unavailable-v1`, `payment-unavailable-v1`, `repayment-unavailable-v1` (original), `only-billing-available-v1` |
+  | Reliability (failures) | `repayment-failure-10-v1`, `repayment-failure-30-v1`, `repayment-failure-50-v1` |
+  | Timeouts | `repayment-timeouts-v1` (600–1,400 ms, timeout 1,000 ms: about 50%), `payment-timeouts-v1` (300–700 ms, timeout 600 ms: about 25%) |
+  | Combined | `unreliable-v1` (original), `slow-expensive-repayment-v1` (cost 5, 3,000 ms), `cheap-alternatives-v1` (Billing and Payment cost 0.5) |
+
+  A test checks that every preset equals `default-v1` except for its stated change, and that in every
+  stochastic preset the simulated timeout and success frequencies and the mean charged time agree
+  with the probabilities the adaptive policy uses, for replicates 0 to 5.
 - **Custom scenarios** are created by users (for example as a modified copy of a preset) and get a
   generated ID such as `custom-3f9a1c2e`.
 - Stored scenarios are **never changed**; a different setting means a new scenario. Deleting a

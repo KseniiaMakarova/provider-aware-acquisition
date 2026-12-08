@@ -337,6 +337,22 @@ sessions with different scenarios.
   | `unreliable-v1` | Unreliable providers | Failures, latency jitter and timeouts |
 
   These are demonstration scenarios, not calibrated to real providers.
+- **Experimental scenario matrix** (V10, Phase 4): 17 further presets. Each is `default-v1` with one
+  change, so the effect of one provider characteristic can be isolated (the two combined presets
+  change two). All use seed 42. The values are synthetic experimental assumptions.
+
+  | Group | Presets |
+  |---|---|
+  | Cost | `repayment-cost-2-v1`, `repayment-cost-5-v1`, `costly-repayment-v1` (cost 10, original), `repayment-cost-20-v1`, `payment-cost-5-v1` |
+  | Latency (no timeout) | `repayment-latency-1s-v1`, `repayment-latency-3s-v1`, `repayment-latency-10s-v1` |
+  | Availability | `billing-unavailable-v1`, `payment-unavailable-v1`, `repayment-unavailable-v1` (original), `only-billing-available-v1` |
+  | Reliability (failures) | `repayment-failure-10-v1`, `repayment-failure-30-v1`, `repayment-failure-50-v1` |
+  | Timeouts | `repayment-timeouts-v1` (600–1,400 ms, timeout 1,000 ms: about 50%), `payment-timeouts-v1` (300–700 ms, timeout 600 ms: about 25%) |
+  | Combined | `unreliable-v1` (original), `slow-expensive-repayment-v1` (cost 5, 3,000 ms), `cheap-alternatives-v1` (Billing and Payment cost 0.5) |
+
+  A test checks that every preset equals `default-v1` except for its stated change, and that in every
+  stochastic preset the simulated timeout and success frequencies and the mean charged time agree
+  with the probabilities the adaptive policy uses, for replicates 0 to 5.
 - **Custom scenarios** are created through the API with any valid values (for example as a
   modified copy of a preset) and get a generated ID (`custom-` + 8 hex digits).
 - Stored scenarios are **immutable**: there is no update; the database refuses changes and deletes
@@ -590,7 +606,8 @@ Database constraints enforce: one attempt per provider per session; unique step 
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V9; V9 stores one evaluation per run). The catalog tables also
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V10; V9 stores one evaluation per run, V10
+adds the experimental scenario matrix). The catalog tables also
 check every value range, and triggers refuse to change or delete stored scenarios.
 
 ## 9. API
@@ -680,9 +697,9 @@ only `data/labels/validation.csv`.
 | Part | Tests | Main tools |
 |---|---|---|
 | ML service | 228 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 316, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| Backend | 319, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
-| Whole system | `scripts/smoke_test.py` (56 checks; 58 with `--compose`, which adds the frontend page and the evaluator) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
+| Whole system | `scripts/smoke_test.py` (57 checks; 59 with `--compose`, which adds the frontend page and the evaluator) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
 
@@ -715,7 +732,7 @@ only `data/labels/validation.csv`.
 ## 14. Not implemented yet
 
 - Sensitivity analysis of the adaptive parameters and the validation study.
-- The experimental scenario matrix and the final evaluation on the test split.
+- The final evaluation on the test split.
 - Catalog pages in the frontend (the API exists).
 - Experiment and comparison views in the frontend (the API exists).
 - Authentication (the platform is a local research tool).

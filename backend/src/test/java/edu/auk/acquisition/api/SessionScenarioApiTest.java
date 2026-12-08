@@ -3,6 +3,7 @@ package edu.auk.acquisition.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItems;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
@@ -43,16 +44,19 @@ class SessionScenarioApiTest extends AdvanceTestSupport {
 	}
 
 	@Test
-	void scenariosEndpointListsThePresetScenariosFirst() throws Exception {
+	void scenariosEndpointListsTheDefaultFirstAndTheOriginalPresets() throws Exception {
 		mvc.perform(get("/api/v1/scenarios"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.defaultScenario").value("default-v1"))
+			.andExpect(jsonPath("$.scenarios[0].id").value("default-v1"))
 			.andExpect(jsonPath("$.scenarios[?(@.kind == 'PRESET')].id").value(
-					contains("default-v1", "costly-repayment-v1", "repayment-unavailable-v1", "unreliable-v1")))
-			.andExpect(jsonPath("$.scenarios[1].providers[0].cost").value(10))
-			.andExpect(jsonPath("$.scenarios[2].providers[0].available").value(false))
-			.andExpect(jsonPath("$.scenarios[3].providers[0].timeoutMs").value(1000))
-			.andExpect(jsonPath("$.scenarios[3].providers[0].latencyJitterMs").value(800));
+					hasItems("default-v1", "costly-repayment-v1", "repayment-unavailable-v1", "unreliable-v1")))
+			.andExpect(jsonPath("$.scenarios[?(@.id == 'costly-repayment-v1')].providers[0].cost").value(contains(10.0)))
+			.andExpect(jsonPath("$.scenarios[?(@.id == 'repayment-unavailable-v1')].providers[0].available")
+				.value(contains(false)))
+			.andExpect(jsonPath("$.scenarios[?(@.id == 'unreliable-v1')].providers[0].timeoutMs").value(contains(1000)))
+			.andExpect(jsonPath("$.scenarios[?(@.id == 'unreliable-v1')].providers[0].latencyJitterMs")
+				.value(contains(800)));
 	}
 
 	@Test

@@ -506,6 +506,13 @@ def run_catalog_checks(api: str, config: dict, results: Results) -> None:
                 mismatches.append(f"{original['scenarioVersion']}/{provider['id']}")
     results.check(status == 200 and len(presets) >= 4 and not mismatches,
                   "the catalog presets have exactly the values of the original scenario files", str(mismatches))
+    matrix = {"repayment-cost-2-v1", "repayment-cost-5-v1", "repayment-cost-20-v1", "payment-cost-5-v1",
+              "repayment-latency-1s-v1", "repayment-latency-3s-v1", "repayment-latency-10s-v1",
+              "billing-unavailable-v1", "payment-unavailable-v1", "only-billing-available-v1",
+              "repayment-failure-10-v1", "repayment-failure-30-v1", "repayment-failure-50-v1",
+              "repayment-timeouts-v1", "payment-timeouts-v1", "slow-expensive-repayment-v1", "cheap-alternatives-v1"}
+    results.check(matrix <= set(presets), "the catalog holds the 17 presets of the experimental scenario matrix",
+                  str(sorted(matrix - set(presets))))
 
     status, error = request("DELETE", f"{api}/api/v1/scenarios/default-v1")
     results.check(status == 409 and error_code(error) == "SCENARIO_PROTECTED", "a preset cannot be deleted (409)",
