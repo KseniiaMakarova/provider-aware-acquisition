@@ -5,8 +5,9 @@ the main safeguards on the way: only the initial features are visible at the sta
 provider reveals exactly its own group, unacquired features, labels and demographics never
 appear in any response, failed and timed-out calls reveal nothing and cost nothing, every
 decision is explained, a finished session cannot be advanced, and records outside the served
-split are refused. The scenario catalog keeps the original presets unchanged, refuses invalid
-scenarios and the deletion of presets, and keeps the sessions of a deleted custom scenario.
+split are refused. The comparison strategies and budgets behave as described. The scenario
+catalog keeps the original presets unchanged, refuses invalid scenarios and the deletion of
+presets, and keeps the sessions of a deleted custom scenario.
 
 The MVP checks find suitable validation records themselves (an adaptive session that stops
 early, one that stops without any provider, one whose choice changes when Repayment History is
@@ -27,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import subprocess
 import sys
 import time
@@ -197,9 +199,11 @@ class Sessions:
         self.config = config
         self.count = 0
 
-    def play(self, record: str, policy: str, scenario: str | None = None) -> dict:
+    def play(self, record: str, policy: str, scenario: str | None = None, budget: dict | None = None,
+             parameters: dict | None = None) -> dict:
         """Creates a session, advances it until it stops and returns its final state."""
-        body = {"recordId": record, "policyId": policy, **({"scenarioId": scenario} if scenario else {})}
+        body = {"recordId": record, "policyId": policy, **({"scenarioId": scenario} if scenario else {}),
+                **({"budget": budget} if budget else {}), **({"policyParameters": parameters} if parameters else {})}
         status, session = request("POST", f"{self.api}/api/v1/sessions", body)
         if status != 201:
             raise SmokeTestFailure(f"POST /sessions {body} returned {status} {session}")
@@ -239,8 +243,8 @@ def run_mvp_checks(api: str, config: dict, results: Results) -> None:
     records = records_of("validation", 60)
 
     status, policies = request("GET", f"{api}/api/v1/policies")
-    results.check(status == 200 and {p["id"] for p in policies["policies"]}
-                  == {"ADAPTIVE", "FIXED_ORDER", "FULL_ACQUISITION"},
+    results.check(status == 200 and {"ADAPTIVE", "FIXED_ORDER", "FULL_ACQUISITION"}
+                  <= {p["id"] for p in policies["policies"]},
                   "GET /policies lists ADAPTIVE, FIXED_ORDER and FULL_ACQUISITION")
     status, scenarios = request("GET", f"{api}/api/v1/scenarios")
     scenario_ids = [s["id"] for s in scenarios["scenarios"]]
@@ -344,6 +348,57 @@ def run_mvp_checks(api: str, config: dict, results: Results) -> None:
     # 7: no leaks anywhere. Every response of every session above was scanned and a leak would
     # already have stopped the test, so this is only a summary.
     results.note(f"no unacquired feature, label or demographic in any response of {sessions.count} MVP sessions")
+
+
+def run_baseline_checks(api: str, config: dict, results: Results) -> None:
+    """The comparison strategies and budgets: distinct, reproducible and explained."""
+    provider_ids = [p["id"] for p in config["providers"]]
+    repayment = provider_ids[0]
+    sessions = Sessions(api, config)
+    record = records_of("validation", 1)[0]
+
+    status, policies = request("GET", f"{api}/api/v1/policies")
+    presets = {p["id"]: p for p in policies["policies"]}
+    expected = {"STATIC_IMPORTANCE", "REPAYMENT_FIRST", "COST_FIRST", "LATENCY_FIRST", "RANDOM", "SIMPLE_THRESHOLD",
+                "INITIAL_ONLY"}
+    results.check(status == 200 and expected <= set(presets)
+                  and presets["REPAYMENT_FIRST"]["budget"]["maxAttempts"] == 1,
+                  "GET /policies lists the comparison strategies, repayment first with a one-call budget")
+
+    first = sessions.play(record, "REPAYMENT_FIRST")
+    results.check([s["providerId"] for s in first["steps"]] == [repayment]
+                  and first["stopReason"] == "BUDGET_EXHAUSTED"
+                  and first["policy"]["budget"]["maxAttempts"] == 1,
+                  "repayment first calls Repayment History once and stops on its budget")
+
+    fixed = sessions.play(record, "FIXED_ORDER", budget={"maxAttempts": 2})
+    full = sessions.play(record, "FULL_ACQUISITION")
+    results.check(len(fixed["steps"]) == 2 and fixed["stopReason"] == "BUDGET_EXHAUSTED"
+                  and len(full["steps"]) == len(provider_ids),
+                  "with a budget, fixed order acquires less than full acquisition")
+
+    cheap = sessions.play(record, "COST_FIRST", "costly-repayment-v1", budget={"maxCost": 2})
+    results.check(repayment not in [s["providerId"] for s in cheap["steps"]] and cheap["totalCost"] <= 2,
+                  "cost first avoids the expensive provider and keeps within a cost budget")
+
+    initial = sessions.play(record, "INITIAL_ONLY")
+    results.check(not initial["steps"] and initial["stopReason"] == "INITIAL_INFORMATION_ONLY",
+                  "the initial-information reference never calls a provider")
+
+    orders = [[s["providerId"] for s in sessions.play(record, "RANDOM")["steps"]] for _ in range(2)]
+    results.check(orders[0] == orders[1] and sorted(orders[0]) == sorted(provider_ids),
+                  "the random order is reproducible for the same record")
+
+    threshold = sessions.play(record, "SIMPLE_THRESHOLD")
+    probability = threshold["latestPrediction"]["probability"]
+    p = min(max(probability, 1e-15), 1 - 1e-15)
+    entropy = -(p * math.log2(p) + (1 - p) * math.log2(1 - p))
+    limit = threshold["policy"]["parameters"]["entropyThresholdBits"]
+    results.check((threshold["stopReason"] == "CONFIDENT_ENOUGH" and entropy <= limit)
+                  or (threshold["stopReason"] == "ALL_PROVIDERS_ACQUIRED" and len(threshold["steps"]) == 3),
+                  "the simple threshold stops only when the prediction is certain enough or nothing is left",
+                  f"{threshold['stopReason']} at entropy {entropy:.3f}")
+    results.note(f"no unacquired feature, label or demographic in any response of {sessions.count} baseline sessions")
 
 
 def run_catalog_checks(api: str, config: dict, results: Results) -> None:
@@ -450,6 +505,8 @@ def main(argv: list[str] | None = None) -> int:
         run_session(api, config, results)
         print(f"Running the MVP checks through {api}")
         run_mvp_checks(api, config, results)
+        print(f"Running the comparison strategy checks through {api}")
+        run_baseline_checks(api, config, results)
         print(f"Running the scenario catalog checks through {api}")
         run_catalog_checks(api, config, results)
     except (SmokeTestFailure, urllib.error.URLError, ConnectionError, TimeoutError) as failure:

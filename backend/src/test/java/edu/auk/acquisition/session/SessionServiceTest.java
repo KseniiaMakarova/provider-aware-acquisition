@@ -18,13 +18,12 @@ import org.junit.jupiter.api.Test;
 
 import edu.auk.acquisition.SharedFeatureConfig;
 import edu.auk.acquisition.TestDataset;
+import edu.auk.acquisition.TestPolicies;
 import edu.auk.acquisition.TestScenarios;
 import edu.auk.acquisition.dataset.DatasetAccessMode;
 import edu.auk.acquisition.dataset.RestrictedRecordReader;
 import edu.auk.acquisition.feature.FeatureConfiguration;
 import edu.auk.acquisition.feature.ObservedFeatures;
-import edu.auk.acquisition.policy.FixedOrderPolicy;
-import edu.auk.acquisition.policy.PolicyRegistry;
 import edu.auk.acquisition.prediction.Prediction;
 import edu.auk.acquisition.prediction.PredictionClient;
 import edu.auk.acquisition.prediction.PredictionUnavailableException;
@@ -38,7 +37,7 @@ import edu.auk.acquisition.scenario.ProviderSettings;
 import edu.auk.acquisition.scenario.ScenarioCatalog;
 import edu.auk.acquisition.session.SessionExceptions.SessionNotFoundException;
 import edu.auk.acquisition.session.SessionExceptions.UnknownRecordException;
-import edu.auk.acquisition.session.SessionExceptions.UnsupportedPolicyException;
+import edu.auk.acquisition.policy.PolicyExceptions.UnknownPolicyException;
 import edu.auk.acquisition.session.SessionExceptions.UnsupportedScenarioException;
 
 class SessionServiceTest {
@@ -105,7 +104,7 @@ class SessionServiceTest {
 	};
 
 	final SessionService service = new SessionService(new InitialInformationLoader(reader, config), predictionClient,
-			repository, registry(), scenarios(), new PolicyRegistry(List.of(new FixedOrderPolicy(config.providerIds()))),
+			repository, registry(), scenarios(), TestPolicies.catalog(),
 			config, Clock.fixed(NOW, ZoneOffset.UTC));
 
 	static final ProviderScenario BILLING_DOWN = TestScenarios.neutral("test-billing-down",
@@ -179,7 +178,7 @@ class SessionServiceTest {
 
 	@Test
 	void unsupportedPolicyIsRejectedBeforeAnythingElse() {
-		assertThatThrownBy(() -> service.create("101", "ADAPTIVE", null)).isInstanceOf(UnsupportedPolicyException.class)
+		assertThatThrownBy(() -> service.create("101", "ORACLE", null)).isInstanceOf(UnknownPolicyException.class)
 			.hasMessageContaining("FIXED_ORDER");
 		assertThat(predictionRequests).isEmpty();
 	}

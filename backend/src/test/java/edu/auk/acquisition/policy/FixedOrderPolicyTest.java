@@ -5,7 +5,6 @@ import static edu.auk.acquisition.policy.PolicyContexts.neutralProviders;
 import static edu.auk.acquisition.policy.PolicyContexts.provider;
 import static edu.auk.acquisition.policy.PolicyContexts.providers;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
@@ -94,23 +93,6 @@ class FixedOrderPolicyTest {
 	@Test
 	void needsNoValueEstimates() {
 		assertThat(policy.valueSampleSize()).isEmpty();
-	}
-
-	@Test
-	void registryFindsPoliciesByIdInRegistrationOrder() {
-		FullAcquisitionPolicy full = new FullAcquisitionPolicy();
-		PolicyRegistry registry = new PolicyRegistry(List.of(policy, full));
-		assertThat(registry.find("FIXED_ORDER")).containsSame(policy);
-		assertThat(registry.find("ORACLE")).isEmpty();
-		assertThat(registry.ids()).containsExactly("FIXED_ORDER", "FULL_ACQUISITION");
-		assertThat(registry.all()).containsExactly(policy, full);
-	}
-
-	@Test
-	void registryRejectsDuplicateIds() {
-		assertThatThrownBy(() -> new PolicyRegistry(List.of(policy, new FixedOrderPolicy(List.of()))))
-			.isInstanceOf(IllegalStateException.class)
-			.hasMessageContaining("FIXED_ORDER");
 	}
 
 }

@@ -209,7 +209,7 @@ class AdaptiveAdvanceApiTest extends AdvanceTestSupport {
 	void policiesEndpointListsTheStrategiesWithTheirParameters() throws Exception {
 		mvc.perform(get("/api/v1/policies"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.policies[*].id").value(contains("ADAPTIVE", "FIXED_ORDER",
+			.andExpect(jsonPath("$.policies[0:3].id").value(contains("ADAPTIVE", "FIXED_ORDER",
 					"FULL_ACQUISITION")))
 			.andExpect(jsonPath("$.policies[0].version").value("adaptive-v1"))
 			.andExpect(jsonPath("$.policies[0].usesValueEstimates").value(true))

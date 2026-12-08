@@ -32,8 +32,8 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `GET /api/v1/scenarios/{id}` | One scenario, also after it was deleted (archived) |
 | `POST /api/v1/scenarios` `{"displayName", "description", "seed", "providers": {...}}` | Create a custom scenario (generated ID); 400 `INVALID_SCENARIO` lists every invalid value in `details` |
 | `DELETE /api/v1/scenarios/{id}` | Delete (archive) a custom scenario; 409 `SCENARIO_PROTECTED` for presets |
-| `GET /api/v1/policies` | Acquisition policies with their versions and decision parameters |
-| `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId"}` | Start a session (`scenarioId` optional, the default scenario if omitted); returns 201 with the initial prediction |
+| `GET /api/v1/policies` | Policy presets with their family, version, parameters, budget and key |
+| `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId", "policyParameters", "budget"}` | Start a session with a policy preset (`scenarioId` optional, the default scenario if omitted; `policyParameters` and `budget` optional, e.g. `"budget": {"maxAttempts": 2, "maxCost": 5, "maxSimulatedMs": 1000}`); returns 201 with the initial prediction; 400 `INVALID_POLICY` lists invalid parameters |
 | `GET /api/v1/sessions/{id}` | Session state and history, with the details of every decision and the stop explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
 | `GET /actuator/health` | Health check |
@@ -51,8 +51,17 @@ Policies:
 | Policy | Behavior |
 |---|---|
 | `ADAPTIVE` | Asks the ML service for the expected information gain of each feasible provider and acquires the one with the highest positive score `s·EIG − λ_cost·s·cost − λ_time·latency`, where `s = (1 − failure rate)·(1 − timeout probability)` and the latency is the mean simulated time of a call in seconds, capped at the timeout (without timeouts and jitter: `(1 − f)·EIG − λ_cost·(1 − f)·cost − λ_time·latency`); stops with `INSUFFICIENT_EXPECTED_BENEFIT` when no score is positive. Parameters in `../config/policies/adaptive-v1.json` |
-| `FIXED_ORDER` | Providers in configuration order until none is left |
-| `FULL_ACQUISITION` | Reference: every available provider, in configuration order. Without budgets it acquires the same providers as `FIXED_ORDER` |
+| `FULL_ACQUISITION` | Reference: every available provider, in configuration order |
+| `FIXED_ORDER` | Providers in configuration order (with a budget it differs from full acquisition) |
+| `STATIC_IMPORTANCE` | Providers in a fixed order of importance from validation results (`../config/policies/static-importance-v1.json`); preset `REPAYMENT_FIRST` = one call |
+| `COST_FIRST`, `LATENCY_FIRST` | Cheapest, or fastest (expected charged time), feasible provider first |
+| `RANDOM` | A reproducible random order per session |
+| `SIMPLE_THRESHOLD` | Next provider of the importance order while the prediction's entropy is above `entropyThresholdBits`; stops with `CONFIDENT_ENOUGH` |
+| `INITIAL_ONLY` | Never acquires (lower reference); stops with `INITIAL_INFORMATION_ONLY` |
+
+Any policy can run with a **budget** (attempts, cost, simulated time). The orchestrator enforces it for every policy
+alike: providers that could exceed it are not offered, and the session stops with `BUDGET_EXHAUSTED` when none
+fits. Each session stores its complete policy configuration. Details: `../docs/decisions/003-comparison-strategies-and-budgets.md`.
 
 Every decision stores, for each provider, its characteristics, whether it could be chosen and, for
 `ADAPTIVE`, its estimate, price and score, together with the policy version and parameters.
@@ -71,6 +80,7 @@ variable:
 | `FEATURE_CONFIG` | `../config/feature-groups.json` | Shared feature grouping |
 | `DEFAULT_SCENARIO` | `default-v1` | Catalog scenario of sessions that do not choose one (must be selectable) |
 | `ADAPTIVE_POLICY_CONFIG` | `../config/policies/adaptive-v1.json` | Parameters of the adaptive policy |
+| `STATIC_IMPORTANCE_CONFIG` | `../config/policies/static-importance-v1.json` | Provider order of the static importance policy |
 | `DATASET_FEATURES_DIR` | `../data/features` | Folder with the label-free `<split>.csv` files |
 | `DATASET_ACCESS_MODE` | `DEVELOPMENT` | `DEVELOPMENT` serves validation records; `FINAL_EVALUATION` serves test records and requires the Spring profile `final-evaluation` |
 | `ML_SERVICE_URL` | `http://localhost:8000` | ML service address |
@@ -87,7 +97,7 @@ Packages under `src/main/java/edu/auk/acquisition`:
 |---|---|
 | `api` | REST controllers, request and response types, error handling |
 | `session` | `SessionService`, `AcquisitionOrchestrator`, `InitialInformationLoader`, session model |
-| `policy` | `AcquisitionPolicy`, `AcquisitionContext`, `AcquisitionDecision`, `DecisionDetails`, `AdaptivePolicy` and its settings, `FixedOrderPolicy`, `FullAcquisitionPolicy` |
+| `policy` | `AcquisitionPolicy`, `AcquisitionContext`, `AcquisitionDecision`, `DecisionDetails`, `PolicyCatalog` (presets and configurations), `Budget`, `AdaptivePolicy` and the comparison strategies |
 | `provider` | `InformationProvider`, `ProviderRegistry`, `ProviderExecutor` |
 | `provider.simulated` | `SimulatedProvider` |
 | `scenario` | `ProviderScenario`, `ProviderSettings` (timeout and jitter), `ScenarioCatalog` (presets and custom scenarios), validation |

@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
  * @param featureConfig        path of the shared feature/provider grouping file
  * @param defaultScenario      ID of the catalog scenario used when a session does not choose one
  * @param adaptivePolicyConfig path of the versioned adaptive policy settings
+ * @param staticImportanceConfig path of the versioned provider order of the static importance policy
  * @param mlService            connection settings for the Python inference service
  * @param advanceLease         how long one /advance may hold its claim on a session before another
  *                             request may take over; must exceed the longest possible advance (an
@@ -31,7 +32,8 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("acquisition")
 public record AcquisitionProperties(@NotBlank String featureConfig, @NotBlank String defaultScenario,
-		@NotBlank String adaptivePolicyConfig, @NotNull @Valid MlService mlService,
+		@NotBlank String adaptivePolicyConfig, @NotBlank String staticImportanceConfig,
+		@NotNull @Valid MlService mlService,
 		@NotNull Duration advanceLease) {
 
 	public Path featureConfigPath() {
@@ -40,6 +42,10 @@ public record AcquisitionProperties(@NotBlank String featureConfig, @NotBlank St
 
 	public Path adaptivePolicyConfigPath() {
 		return Path.of(adaptivePolicyConfig);
+	}
+
+	public Path staticImportanceConfigPath() {
+		return Path.of(staticImportanceConfig);
 	}
 
 	public record MlService(@NotNull URI baseUrl, @NotNull Duration connectTimeout, @NotNull Duration readTimeout) {

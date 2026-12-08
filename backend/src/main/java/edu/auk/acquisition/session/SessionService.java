@@ -15,7 +15,8 @@ import org.springframework.stereotype.Service;
 import edu.auk.acquisition.dataset.RecordNotAvailableException;
 import edu.auk.acquisition.feature.FeatureConfiguration;
 import edu.auk.acquisition.feature.ObservedFeatures;
-import edu.auk.acquisition.policy.PolicyRegistry;
+import edu.auk.acquisition.policy.PolicyCatalog;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.prediction.Prediction;
 import edu.auk.acquisition.prediction.PredictionClient;
 import edu.auk.acquisition.provider.ProviderMetadata;
@@ -24,7 +25,6 @@ import edu.auk.acquisition.scenario.ProviderScenario;
 import edu.auk.acquisition.scenario.ScenarioCatalog;
 import edu.auk.acquisition.session.SessionExceptions.SessionNotFoundException;
 import edu.auk.acquisition.session.SessionExceptions.UnknownRecordException;
-import edu.auk.acquisition.session.SessionExceptions.UnsupportedPolicyException;
 import edu.auk.acquisition.session.SessionExceptions.UnsupportedScenarioException;
 
 /** Creates acquisition sessions and reads their history. */
@@ -43,14 +43,14 @@ public class SessionService {
 
 	private final ScenarioCatalog scenarios;
 
-	private final PolicyRegistry policies;
+	private final PolicyCatalog policies;
 
 	private final FeatureConfiguration config;
 
 	private final Clock clock;
 
 	public SessionService(InitialInformationLoader initialLoader, PredictionClient predictionClient,
-			SessionRepository repository, ProviderRegistry providers, ScenarioCatalog scenarios, PolicyRegistry policies,
+			SessionRepository repository, ProviderRegistry providers, ScenarioCatalog scenarios, PolicyCatalog policies,
 			FeatureConfiguration config, Clock clock) {
 		this.initialLoader = initialLoader;
 		this.predictionClient = predictionClient;
@@ -67,8 +67,9 @@ public class SessionService {
 	 * prediction and a snapshot of its scenario. Nothing is stored if the record is unknown or no
 	 * prediction can be obtained.
 	 *
+	 * @param policyId   a policy preset
 	 * @param scenarioId scenario version, or {@code null} for the default scenario
-	 * @throws UnsupportedPolicyException   if the policy is not available
+	 * @throws edu.auk.acquisition.policy.PolicyExceptions.UnknownPolicyException if there is no such preset
 	 * @throws UnsupportedScenarioException if the scenario is not configured
 	 * @throws UnknownRecordException       if the record is not in the served split
 	 * @throws edu.auk.acquisition.prediction.PredictionException if the ML service fails
@@ -82,13 +83,19 @@ public class SessionService {
 	 * sessions use replicate 0; experiment runs use further replicates for repeated stochastic trials.
 	 */
 	public SessionHistory create(String recordId, String policyId, String scenarioId, int replicate) {
+		return create(recordId, policies.configure(policyId, null, null), scenarioId, replicate);
+	}
+
+	/**
+	 * Creates a session with a complete policy configuration (a preset, possibly with other
+	 * parameters or a budget). The configuration is stored with the session.
+	 */
+	public SessionHistory create(String recordId, PolicyConfiguration policy, String scenarioId, int replicate) {
 		if (replicate < 0) {
 			throw new IllegalArgumentException("replicate must be zero or positive");
 		}
 		long start = System.nanoTime();
-		if (policies.find(policyId).isEmpty()) {
-			throw new UnsupportedPolicyException(policyId, policies.ids());
-		}
+		String policyId = policy.presetId() != null ? policy.presetId() : policy.family();
 		ProviderScenario scenario = scenarioId == null ? scenarios.defaultScenario()
 				: scenarios.find(scenarioId)
 					.orElseThrow(() -> new UnsupportedScenarioException(scenarioId,
@@ -107,18 +114,23 @@ public class SessionService {
 		AcquisitionSession session = new AcquisitionSession(UUID.randomUUID(), recordId, initialLoader.split(),
 				initialLoader.accessMode(), policyId, scenario.version(), scenario, config.version(),
 				prediction.modelVersion(), SessionStatus.ACTIVE, null, null, null, observed, BigDecimal.ZERO, 0, executionMs,
-				now, now, replicate);
+				now, now, replicate, policy);
 		PredictionSnapshot initial = new PredictionSnapshot(0, prediction.probability(), observed.mask(),
 				prediction.modelVersion(), prediction.featureConfigVersion(), now);
 		repository.insertNew(session, initial);
-		log.info("Created session {} for record {} with policy {} and scenario {}: initial probability {}", session.id(),
-				recordId, policyId, scenario.version(), prediction.probability());
+		log.info("Created session {} for record {} with policy {} ({}) and scenario {}: initial probability {}",
+				session.id(), recordId, policyId, policy.key(), scenario.version(), prediction.probability());
 		return new SessionHistory(session, List.of(initial), List.of());
 	}
 
 	/** @throws SessionNotFoundException if no such session exists */
 	public SessionHistory get(UUID sessionId) {
 		return repository.find(sessionId).orElseThrow(() -> new SessionNotFoundException(sessionId));
+	}
+
+	/** The complete policy configuration the session runs with. */
+	public PolicyConfiguration policyOf(SessionHistory history) {
+		return policies.forSession(history.session().policyId(), history.session().policyConfig());
 	}
 
 	/** The scenario the session runs with. */

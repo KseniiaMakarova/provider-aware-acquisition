@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import edu.auk.acquisition.feature.ObservedFeatures;
 import edu.auk.acquisition.policy.DecisionDetails;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.scenario.ProviderScenario;
 
 /**
@@ -20,12 +21,14 @@ import edu.auk.acquisition.scenario.ProviderScenario;
  * @param accumulatedSimulatedMs sum of simulated provider latencies (virtual time)
  * @param executionMs            real processing time spent in the backend
  * @param replicate              replicate of the simulated provider outcomes; 0 for interactive sessions
+ * @param policyConfig           the complete policy configuration (family, version, parameters, budget);
+ *                               {@code null} for sessions stored before configurations were kept
  */
 public record AcquisitionSession(UUID id, String recordId, String datasetSplit, String accessMode, String policyId,
 		String scenarioVersion, ProviderScenario scenario, String featureConfigVersion, String modelVersion,
 		SessionStatus status, String stopReason, String stopExplanation, DecisionDetails stopDecision,
 		ObservedFeatures observed, BigDecimal totalCost, long accumulatedSimulatedMs, long executionMs, Instant createdAt,
-		Instant updatedAt, int replicate) {
+		Instant updatedAt, int replicate, PolicyConfiguration policyConfig) {
 
 	public AcquisitionSession {
 		if (replicate < 0) {
@@ -33,7 +36,7 @@ public record AcquisitionSession(UUID id, String recordId, String datasetSplit, 
 		}
 	}
 
-	/** A session with replicate 0, as every interactive session. */
+	/** A session with replicate 0 and no stored policy configuration. */
 	public AcquisitionSession(UUID id, String recordId, String datasetSplit, String accessMode, String policyId,
 			String scenarioVersion, ProviderScenario scenario, String featureConfigVersion, String modelVersion,
 			SessionStatus status, String stopReason, String stopExplanation, DecisionDetails stopDecision,
@@ -41,7 +44,7 @@ public record AcquisitionSession(UUID id, String recordId, String datasetSplit, 
 			Instant createdAt, Instant updatedAt) {
 		this(id, recordId, datasetSplit, accessMode, policyId, scenarioVersion, scenario, featureConfigVersion,
 				modelVersion, status, stopReason, stopExplanation, stopDecision, observed, totalCost,
-				accumulatedSimulatedMs, executionMs, createdAt, updatedAt, 0);
+				accumulatedSimulatedMs, executionMs, createdAt, updatedAt, 0, null);
 	}
 
 	/** Successfully acquired providers, in feature-configuration order. */

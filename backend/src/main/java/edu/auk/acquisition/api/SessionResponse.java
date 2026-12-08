@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import edu.auk.acquisition.policy.Budget;
 import edu.auk.acquisition.policy.DecisionDetails;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.provider.ProviderMetadata;
 import edu.auk.acquisition.session.AcquisitionSession;
 import edu.auk.acquisition.session.AcquisitionStep;
@@ -22,7 +24,22 @@ public record SessionResponse(UUID sessionId, String recordId, String status, St
 		Map<String, Double> observedFeatures, List<String> observedMask, List<String> acquiredProviders,
 		List<String> remainingProviders, PredictionView latestPrediction, List<PredictionView> predictions,
 		List<StepView> steps, BigDecimal totalCost, long accumulatedSimulatedMs, long executionMs, String stopReason,
-		String stopExplanation, DecisionDetails stopDecision, Instant createdAt) {
+		String stopExplanation, DecisionDetails stopDecision, Instant createdAt, PolicyView policy) {
+
+	/**
+	 * The session's complete policy configuration.
+	 *
+	 * @param key stable key of the decision behavior (family, version, parameters, budget)
+	 */
+	public record PolicyView(String presetId, String family, String version, Map<String, Object> parameters,
+			Budget budget, String key) {
+
+		static PolicyView of(PolicyConfiguration c) {
+			return new PolicyView(c.presetId(), c.family(), c.version(), c.parameters(),
+					c.budget().unlimited() ? null : c.budget(), c.key());
+		}
+
+	}
 
 	/**
 	 * A provider's characteristics in the session's scenario. Feature names are left out, so the
@@ -65,7 +82,7 @@ public record SessionResponse(UUID sessionId, String recordId, String status, St
 	}
 
 	static SessionResponse of(SessionHistory history, List<String> providerOrder, List<ProviderMetadata> providers,
-			List<String> remainingProviders) {
+			List<String> remainingProviders, PolicyConfiguration policy) {
 		AcquisitionSession s = history.session();
 		return new SessionResponse(s.id(), s.recordId(), s.status().name(), s.policyId(), s.datasetSplit(),
 				s.scenarioVersion(), providers.stream().map(ProviderView::of).toList(), s.featureConfigVersion(),
@@ -73,7 +90,8 @@ public record SessionResponse(UUID sessionId, String recordId, String status, St
 				remainingProviders, PredictionView.of(history.latestPrediction()),
 				history.predictions().stream().map(PredictionView::of).toList(),
 				history.steps().stream().map(StepView::of).toList(), s.totalCost(), s.accumulatedSimulatedMs(),
-				s.executionMs(), s.stopReason(), s.stopExplanation(), s.stopDecision(), s.createdAt());
+				s.executionMs(), s.stopReason(), s.stopExplanation(), s.stopDecision(), s.createdAt(),
+				PolicyView.of(policy));
 	}
 
 }

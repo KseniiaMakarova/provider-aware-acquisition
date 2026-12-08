@@ -229,7 +229,8 @@ class JdbcSessionRepositoryTest {
 		AcquisitionSession base = session(initialValues());
 		AcquisitionSession session = new AcquisitionSession(base.id(), base.recordId(), base.datasetSplit(),
 				base.accessMode(), base.policyId(), base.scenarioVersion(), base.scenario(), base.featureConfigVersion(),
-				base.modelVersion(), base.status(), null, null, null, base.observed(), base.totalCost(), 0, 4, NOW, NOW, 3);
+				base.modelVersion(), base.status(), null, null, null, base.observed(), base.totalCost(), 0, 4, NOW, NOW, 3,
+				null);
 		repository.insertNew(session, new PredictionSnapshot(0, 0.3, config.initialFeatures(), "mask-hgb-test",
 				config.version(), NOW));
 		UUID token = UUID.randomUUID();

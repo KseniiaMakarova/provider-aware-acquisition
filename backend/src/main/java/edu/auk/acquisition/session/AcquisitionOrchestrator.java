@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.SplittableRandom;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -21,7 +22,9 @@ import edu.auk.acquisition.feature.ObservedFeatures;
 import edu.auk.acquisition.policy.AcquisitionContext;
 import edu.auk.acquisition.policy.AcquisitionDecision;
 import edu.auk.acquisition.policy.AcquisitionPolicy;
-import edu.auk.acquisition.policy.PolicyRegistry;
+import edu.auk.acquisition.policy.Budget;
+import edu.auk.acquisition.policy.PolicyCatalog;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.prediction.Prediction;
 import edu.auk.acquisition.prediction.PredictionClient;
 import edu.auk.acquisition.prediction.ValueEstimate;
@@ -52,7 +55,7 @@ public class AcquisitionOrchestrator {
 	private static final Logger log = LoggerFactory.getLogger(AcquisitionOrchestrator.class);
 
 	private final SessionRepository repository;
-	private final PolicyRegistry policies;
+	private final PolicyCatalog policies;
 	private final ProviderRegistry providers;
 
 	private final ScenarioCatalog scenarios;
@@ -62,7 +65,7 @@ public class AcquisitionOrchestrator {
 	private final Clock clock;
 	private final Duration lease;
 
-	public AcquisitionOrchestrator(SessionRepository repository, PolicyRegistry policies, ProviderRegistry providers,
+	public AcquisitionOrchestrator(SessionRepository repository, PolicyCatalog policies, ProviderRegistry providers,
 			ScenarioCatalog scenarios, ProviderExecutor executor, PredictionClient predictionClient,
 			FeatureConfiguration config, Clock clock, AcquisitionProperties properties) {
 		this.repository = repository;
@@ -110,11 +113,19 @@ public class AcquisitionOrchestrator {
 
 	private AdvanceResult decideAndApply(SessionHistory history, UUID token, long start) {
 		AcquisitionSession session = history.session();
-		AcquisitionPolicy policy = policies.find(session.policyId())
-			.orElseThrow(() -> new IllegalStateException("Session uses unknown policy " + session.policyId()));
+		PolicyConfiguration configuration = policies.forSession(session.policyId(), session.policyConfig());
+		AcquisitionPolicy policy = policies.policy(configuration);
+		Budget budget = configuration.budget();
 		List<String> attempted = history.attemptedProviders();
 		ProviderScenario scenario = scenarios.forSession(session.scenarioVersion(), session.scenario());
-		List<ProviderMetadata> feasible = providers.feasibleProviders(scenario, attempted);
+		// The budget is enforced here, the same way for every policy: a provider that could exceed it
+		// is not offered to the policy.
+		List<ProviderMetadata> feasible = new ArrayList<>();
+		List<ProviderMetadata> overBudget = new ArrayList<>();
+		for (ProviderMetadata p : providers.feasibleProviders(scenario, attempted)) {
+			boolean fits = budget.allows(p, history.steps().size(), session.totalCost(), session.accumulatedSimulatedMs());
+			(fits ? feasible : overBudget).add(p);
+		}
 		// Value estimates are made from the observed state only, and only for policies that use them.
 		ValueEstimate estimate = null;
 		OptionalInt sampleSize = policy.valueSampleSize();
@@ -124,9 +135,9 @@ public class AcquisitionOrchestrator {
 		}
 		AcquisitionContext context = new AcquisitionContext(session.observed(), history.latestPrediction().probability(),
 				providers.metadata(scenario), feasible, attempted, session.totalCost(), session.accumulatedSimulatedMs(),
-				estimate);
+				estimate, budget, overBudget, randomSeed(session.recordId(), session.replicate()));
 
-		AcquisitionDecision decision = policy.selectNext(context);
+		AcquisitionDecision decision = withBudget(policy.selectNext(context), budget);
 		return switch (decision) {
 			case AcquisitionDecision.Stop stop -> stop(history, token, stop, start);
 			case AcquisitionDecision.Acquire acquire -> {
@@ -139,13 +150,35 @@ public class AcquisitionOrchestrator {
 		};
 	}
 
+	/** Stores the session's budget with the decision details, so every decision shows its limits. */
+	private static AcquisitionDecision withBudget(AcquisitionDecision decision, Budget budget) {
+		if (budget.unlimited() || decision.details() == null) {
+			return decision;
+		}
+		return switch (decision) {
+			case AcquisitionDecision.Stop s -> new AcquisitionDecision.Stop(s.stopReason(), s.reason(),
+					s.details().withBudget(budget));
+			case AcquisitionDecision.Acquire a -> new AcquisitionDecision.Acquire(a.providerId(), a.reason(),
+					a.details().withBudget(budget));
+		};
+	}
+
+	/**
+	 * Seed for policies that randomize: the same for a record and replicate under every policy and
+	 * scenario, and drawn from a stream of its own (not the provider outcome streams).
+	 */
+	static long randomSeed(String recordId, int replicate) {
+		return new SplittableRandom(recordId.hashCode() * 0x94D049BB133111EBL ^ (replicate + 1L) * 0xBF58476D1CE4E5B9L)
+			.nextLong();
+	}
+
 	private AdvanceResult stop(SessionHistory history, UUID token, AcquisitionDecision.Stop stop, long start) {
 		AcquisitionSession s = history.session();
 		AcquisitionSession completed = new AcquisitionSession(s.id(), s.recordId(), s.datasetSplit(), s.accessMode(),
 				s.policyId(), s.scenarioVersion(), s.scenario(), s.featureConfigVersion(), s.modelVersion(),
 				SessionStatus.COMPLETED, stop.stopReason().name(), stop.reason(), stop.details(), s.observed(), s.totalCost(),
 				s.accumulatedSimulatedMs(), s.executionMs() + elapsedMs(start), s.createdAt(), clock.instant(),
-				s.replicate());
+				s.replicate(), s.policyConfig());
 		repository.saveAdvance(token, completed, null, null);
 		log.info("Session {} stopped: {} ({})", s.id(), stop.stopReason(), stop.reason());
 		return new AdvanceResult(Outcome.STOPPED, stop.reason(), stop.details(), null,
@@ -184,7 +217,7 @@ public class AcquisitionOrchestrator {
 				s.policyId(), s.scenarioVersion(), s.scenario(), s.featureConfigVersion(), modelVersion, SessionStatus.ACTIVE,
 				null, null, null, observed, s.totalCost().add(attempt.chargedCost()),
 				s.accumulatedSimulatedMs() + attempt.simulatedLatencyMs(), s.executionMs() + executionMs, s.createdAt(),
-				now, s.replicate());
+				now, s.replicate(), s.policyConfig());
 		repository.saveAdvance(token, updated, step, snapshot);
 
 		List<AcquisitionStep> steps = new ArrayList<>(history.steps());

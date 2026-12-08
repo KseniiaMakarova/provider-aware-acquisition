@@ -78,3 +78,16 @@ Versioned parameters of the `ADAPTIVE` policy, read by the backend (`ADAPTIVE_PO
 
 `adaptive-v1.json` holds provisional experimental values (K = 100, 0.01, 0.005) chosen from an
 exploratory analysis on the validation split; they are not calibrated or optimal values.
+
+`static-importance-v1.json` holds the provider order of the `STATIC_IMPORTANCE` policy
+(`STATIC_IMPORTANCE_CONFIG`):
+
+| Field | Meaning |
+|---|---|
+| `policyVersion` | Stored with every decision of the policy |
+| `order` | Every provider once, most important first: Repayment, Payment, Billing History |
+| `source` | Where the order comes from: the average contribution of each provider on the validation split (decision 001) |
+
+The order is the same for every record and never depends on the record being assessed. Sessions
+store their complete policy configuration, so later changes of these files do not change earlier
+sessions.

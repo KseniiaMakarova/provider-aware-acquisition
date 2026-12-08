@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import edu.auk.acquisition.api.SessionResponse.StepView;
 import edu.auk.acquisition.feature.FeatureConfiguration;
+import edu.auk.acquisition.policy.PolicyCatalog;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.session.AcquisitionOrchestrator;
 import edu.auk.acquisition.session.AdvanceResult;
 import edu.auk.acquisition.session.SessionHistory;
@@ -26,10 +28,14 @@ class SessionController {
 
 	private final SessionService sessions;
 	private final AcquisitionOrchestrator orchestrator;
+
+	private final PolicyCatalog policies;
 	private final FeatureConfiguration config;
 
-	SessionController(SessionService sessions, AcquisitionOrchestrator orchestrator, FeatureConfiguration config) {
+	SessionController(SessionService sessions, AcquisitionOrchestrator orchestrator, PolicyCatalog policies,
+			FeatureConfiguration config) {
 		this.sessions = sessions;
+		this.policies = policies;
 		this.orchestrator = orchestrator;
 		this.config = config;
 	}
@@ -45,7 +51,9 @@ class SessionController {
 	/** Starts a session from the initial information and returns it with the initial prediction. */
 	@PostMapping
 	ResponseEntity<SessionResponse> create(@Valid @RequestBody CreateSessionRequest request) {
-		SessionHistory history = sessions.create(request.recordId(), request.policyId(), request.scenarioId());
+		PolicyConfiguration policy = policies.configure(request.policyId(), request.policyParameters(),
+				request.budget() == null ? null : request.budget().toBudget());
+		SessionHistory history = sessions.create(request.recordId(), policy, request.scenarioId(), 0);
 		SessionResponse body = toResponse(history);
 		return ResponseEntity.created(URI.create("/api/v1/sessions/" + body.sessionId())).body(body);
 	}
@@ -57,7 +65,7 @@ class SessionController {
 
 	private SessionResponse toResponse(SessionHistory history) {
 		return SessionResponse.of(history, config.providerIds(), sessions.providersOf(history),
-				sessions.remainingProviders(history));
+				sessions.remainingProviders(history), sessions.policyOf(history));
 	}
 
 }

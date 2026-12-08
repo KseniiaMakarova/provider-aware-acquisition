@@ -1,7 +1,7 @@
 # Architecture
 
-This document describes the system as it is implemented at the end of Phase 3 (MVP). Planned
-parts are marked as such. Requirement IDs (FR, NFR, ER) refer to the requirements of the first
+This document describes the system as it is implemented now (Phase 4 in progress). Planned parts
+are marked as such. Requirement IDs (FR, NFR, ER) refer to the requirements of the first
 chapter.
 
 ## 1. Purpose
@@ -73,7 +73,7 @@ record identifier, so it cannot look up anything else. The frontend talks only t
 flowchart TB
     API["api<br/>REST controllers, DTOs, errors"]
     SES["session<br/>SessionService, AcquisitionOrchestrator,<br/>InitialInformationLoader"]
-    POL["policy<br/>AdaptivePolicy, FixedOrderPolicy,<br/>FullAcquisitionPolicy, DecisionDetails"]
+    POL["policy<br/>PolicyCatalog, AdaptivePolicy,<br/>comparison strategies, Budget,<br/>DecisionDetails"]
     PRV["provider<br/>registry, executor (timeouts)"]
     SIM["provider.simulated<br/>SimulatedProvider (failures, jitter)"]
     SCN["scenario<br/>ScenarioCatalog, ProviderSettings"]
@@ -104,7 +104,7 @@ flowchart TB
 |---|---|---|
 | `api` | HTTP endpoints, request validation, response DTOs, error mapping | dataset, simulated providers |
 | `session` | Creating sessions with a scenario, running one decision per `/advance`, history | — |
-| `policy` | Deciding *acquire provider X* or *stop* from an `AcquisitionContext`, with explainable details | dataset, simulated providers, provider executor, persistence, `PredictionClient` |
+| `policy` | Deciding *acquire provider X* or *stop* from an `AcquisitionContext`, with explainable details; policy presets, configurations and budgets | dataset, simulated providers, provider executor, persistence, `PredictionClient` |
 | `provider` | Provider interface, registry (definitions + scenario settings), executor (validation, timeouts, charging) | — |
 | `provider.simulated` | Simulated providers that reveal their own feature group from the complete records | — |
 | `scenario` | The scenario catalog: presets and custom scenarios, validation, selection, archiving | persistence (storage is behind `ScenarioRepository`) |
@@ -237,8 +237,10 @@ stateDiagram-v2
 ```
 
 Stop reasons: `ALL_PROVIDERS_ACQUIRED`, `NO_FEASIBLE_PROVIDERS` (remaining providers failed or are
-unavailable), `INSUFFICIENT_EXPECTED_BENEFIT` (the adaptive policy found no provider worth its
-price).
+unavailable), `BUDGET_EXHAUSTED` (providers remain but none fits the budget),
+`INSUFFICIENT_EXPECTED_BENEFIT` (the adaptive policy found no provider worth its price),
+`CONFIDENT_ENOUGH` (the simple threshold policy) and `INITIAL_INFORMATION_ONLY` (the
+initial-information reference).
 
 ### 7.2 One `/advance`
 
@@ -341,20 +343,35 @@ database have exactly their values.
 ### 7.5 Policies
 
 `AcquisitionPolicy` receives an `AcquisitionContext` (observed values and mask, latest probability,
-all providers with their scenario characteristics, feasible and attempted providers, totals and,
-for policies that ask for them, the value estimates of the feasible providers) and returns
+all providers with their scenario characteristics, feasible and attempted providers, totals, the
+budget, the providers it excludes, a random seed derived from the record and replicate and, for
+policies that ask for them, the value estimates of the feasible providers) and returns
 `Acquire(provider, reason, details)` or `Stop(reason, explanation, details)`. Policies never call
 providers or the ML service and never store anything.
 
-| Policy | Behavior |
+| Policy family | Behavior |
 |---|---|
 | `ADAPTIVE` | Provider-aware adaptive policy (below) |
-| `FIXED_ORDER` | Same order for every record; stops when no feasible provider remains |
 | `FULL_ACQUISITION` | Reference: every available provider, in configuration order |
+| `FIXED_ORDER` | Configuration order, the same for every record |
+| `STATIC_IMPORTANCE` | Fixed order of importance from validation results: Repayment, Payment, Billing |
+| `COST_FIRST` | Cheapest feasible provider first |
+| `LATENCY_FIRST` | Feasible provider with the lowest expected time first |
+| `RANDOM` | A reproducible random order per session |
+| `SIMPLE_THRESHOLD` | Next provider of the importance order while the prediction is uncertain (`H(p) > h`) |
+| `INITIAL_ONLY` | Never acquires (lower reference) |
 
-Without budgets, `FIXED_ORDER` and `FULL_ACQUISITION` acquire the same providers; budgeted variants
-and further baselines are planned for Phase 4. All policies use the same model and session
-lifecycle.
+**Presets and configurations.** `GET /api/v1/policies` lists one preset per family plus
+`REPAYMENT_FIRST` (static importance with a one-call budget). A session may change a preset's
+parameters and budget; it stores its complete configuration (family, version, every parameter,
+budget) with a stable key, so it never depends on later changes of presets or files.
+
+**Budgets** limit attempts, charged cost and simulated time. The orchestrator enforces them for
+every policy alike before the policy decides: a provider that could exceed a limit is not offered
+(status `OVER_BUDGET`), and when providers remain but none fits, the session stops with
+`BUDGET_EXHAUSTED`. Exact semantics are in
+[decisions/003-comparison-strategies-and-budgets.md](decisions/003-comparison-strategies-and-budgets.md).
+All policies use the same model and session lifecycle.
 
 **Adaptive decision rule.** For every feasible provider `g`:
 
@@ -406,6 +423,7 @@ erDiagram
         uuid advance_token "claim"
         timestamptz advance_claimed_at
         int replicate "0 for interactive sessions"
+        jsonb policy_config "complete policy configuration"
     }
     ACQUISITION_STEP {
         uuid id PK
@@ -463,20 +481,20 @@ Database constraints enforce: one attempt per provider per session; unique step 
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V6). The catalog tables also
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V7). The catalog tables also
 check every value range, and triggers refuse to change or delete stored scenarios.
 
 ## 9. API
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/v1/policies` | Policies with their versions, descriptions and decision parameters |
+| `GET /api/v1/policies` | Policy presets with their family, version, description, parameters, budget and key |
 | `GET /api/v1/scenarios` | Selectable catalog scenarios (default first, then presets, then custom ones) with every provider's characteristics |
 | `GET /api/v1/scenarios/{id}` | One scenario, also after it was deleted (archived) |
 | `POST /api/v1/scenarios` | Create a custom scenario |
 | `DELETE /api/v1/scenarios/{id}` | Delete (archive) a custom scenario |
 | `GET /api/v1/providers?scenarioId=` | Providers with their features and characteristics in a scenario (default if omitted) |
-| `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId"}` | Start a session (`scenarioId` optional); returns 201 with the initial prediction |
+| `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId", "policyParameters", "budget"}` | Start a session with a policy preset (`scenarioId`, `policyParameters` and `budget` optional); returns 201 with the initial prediction |
 | `GET /api/v1/sessions/{id}` | Observed values and mask, provider characteristics, acquired and remaining providers, predictions, steps with decision details, totals, stop reason and explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
 | `POST /internal/v1/predict` (ML service) | Probability for observed values and mask |
@@ -487,7 +505,7 @@ The two ML endpoints are not exposed outside the backend network. Errors have th
 
 | Status | Codes |
 |---|---|
-| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `UNSUPPORTED_SCENARIO`, `INVALID_SCENARIO` (every invalid value in `details`) |
+| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `INVALID_POLICY` and `INVALID_SCENARIO` (every invalid value in `details`), `UNSUPPORTED_SCENARIO` |
 | 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `NOT_FOUND` (unknown path) |
 | 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED`, `SCENARIO_PROTECTED` (a preset or the default cannot be deleted) |
@@ -503,6 +521,7 @@ The two ML endpoints are not exposed outside the backend network. Errors have th
 | `config/feature-groups.json` | Initial features, provider groups, excluded columns (read by Java and Python) |
 | `config/archive/scenarios-v1/*.json` | The original Phase 3 scenario files (history; the scenarios now live in the database catalog) |
 | `config/policies/adaptive-v1.json` | Versioned parameters of the adaptive policy |
+| `config/policies/static-importance-v1.json` | Versioned provider order of the static importance policy, with its source |
 | `data/dataset-source.json` | Dataset URL, checksum, split method and seed |
 | `backend/src/main/resources/application.yaml` | Backend settings; every path and URL can be overridden by environment variables |
 
@@ -539,9 +558,9 @@ locally and mounted.
 | Part | Tests | Main tools |
 |---|---|---|
 | ML service | 208 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 268, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| Backend | 297, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
-| Whole system | `scripts/smoke_test.py` (42 checks, 43 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
+| Whole system | `scripts/smoke_test.py` (49 checks, 50 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
 
@@ -567,10 +586,10 @@ locally and mounted.
 | D18 | Every acquire and stop decision stored with its details and explanation |
 | D19 | Replicate index in the seed of simulated outcomes; replicate 0 for interactive sessions keeps all earlier outcomes |
 | D20 | All provider scenarios in one PostgreSQL catalog: immutable presets and custom scenarios, archiving instead of deleting, session snapshots unchanged |
+| D21 | Comparison strategies as policy families with presets; budgets enforced centrally for every policy; complete policy configuration stored per session (decision 003) |
 
 ## 14. Not implemented yet
 
-- Budgeted baselines and further comparison strategies (random, cost-first, latency-first).
 - Batch experiment runner, experiment-run storage, offline evaluation of stored sessions with
   ROC-AUC, PR-AUC, cost, calls and time; sensitivity analysis of the adaptive parameters.
 - The experimental scenario matrix and the final evaluation on the test split.
