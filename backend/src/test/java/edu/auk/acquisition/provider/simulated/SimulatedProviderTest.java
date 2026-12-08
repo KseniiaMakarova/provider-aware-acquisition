@@ -1,6 +1,7 @@
 package edu.auk.acquisition.provider.simulated;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import edu.auk.acquisition.feature.FeatureConfiguration;
 import edu.auk.acquisition.feature.ProviderGroup;
 import edu.auk.acquisition.provider.ProviderRequest;
 import edu.auk.acquisition.provider.ProviderResult;
+import edu.auk.acquisition.scenario.ProviderScenario;
 import edu.auk.acquisition.scenario.ProviderSettings;
 
 class SimulatedProviderTest {
@@ -124,6 +126,71 @@ class SimulatedProviderTest {
 			assertThat(acquireBilling(jittery, record).simulatedLatencyMs())
 				.isEqualTo(400 + SimulatedProvider.jitter(42, record, "BILLING_HISTORY", 500));
 		}
+	}
+
+	@Test
+	void replicateZeroKeepsTheScenarioSeed() {
+		assertThat(SimulatedProvider.outcomeSeed(42, 0)).isEqualTo(42);
+		assertThat(SimulatedProvider.outcomeSeed(-7, 0)).isEqualTo(-7);
+		ProviderSettings settings = new ProviderSettings(BigDecimal.ONE, 400, true, 0.5, null, 600);
+		ProviderScenario scenario = TestScenarios.neutral(Map.of(billing.id(), settings));
+		SimulatedProvider provider = new SimulatedProvider(billing, reader);
+		for (String record : List.of("101", "102")) {
+			ProviderResult before = provider.acquire(new ProviderRequest(record, scenario));
+			ProviderResult replicateZero = provider.acquire(new ProviderRequest(record, scenario, 0));
+			assertThat(replicateZero).isEqualTo(before);
+			// The formula sessions used before replicates existed.
+			assertThat(before.simulatedLatencyMs()).isEqualTo(400 + SimulatedProvider.jitter(42, record, billing.id(), 600));
+			assertThat(before.success()).isEqualTo(!SimulatedProvider.fails(42, record, billing.id(), 0.5));
+		}
+	}
+
+	@Test
+	void replicatesAreReproducibleAndDifferentFromEachOther() {
+		List<Long> seeds = IntStream.range(0, 50).mapToObj(r -> SimulatedProvider.outcomeSeed(42, r)).toList();
+		assertThat(seeds).doesNotHaveDuplicates();
+		assertThat(IntStream.range(0, 50).allMatch(r -> SimulatedProvider.outcomeSeed(42, r) == seeds.get(r))).isTrue();
+		assertThat(SimulatedProvider.outcomeSeed(43, 1)).isNotEqualTo(SimulatedProvider.outcomeSeed(42, 1));
+
+		long seed1 = SimulatedProvider.outcomeSeed(42, 1);
+		long differing = IntStream.range(0, 1_000)
+			.filter(r -> SimulatedProvider.fails(42, String.valueOf(r), "BILLING_HISTORY", 0.5) != SimulatedProvider
+				.fails(seed1, String.valueOf(r), "BILLING_HISTORY", 0.5))
+			.count();
+		assertThat(differing).isBetween(400L, 600L); // independent draws disagree about half of the time
+	}
+
+	@Test
+	void everyReplicateKeepsTheConfiguredRates() {
+		for (int replicate = 1; replicate <= 5; replicate++) {
+			long seed = SimulatedProvider.outcomeSeed(42, replicate);
+			long failures = IntStream.range(0, 10_000)
+				.filter(r -> SimulatedProvider.fails(seed, String.valueOf(r), "BILLING_HISTORY", 0.2))
+				.count();
+			assertThat(failures / 10_000.0).isBetween(0.18, 0.22);
+			double meanJitter = IntStream.range(0, 10_000)
+				.mapToLong(r -> SimulatedProvider.jitter(seed, String.valueOf(r), "BILLING_HISTORY", 300))
+				.average()
+				.orElseThrow();
+			assertThat(meanJitter).isBetween(140.0, 160.0);
+		}
+	}
+
+	@Test
+	void outcomeDependsOnlyOnSeedRecordAndProviderNotOnTheCallOrder() {
+		long seed = SimulatedProvider.outcomeSeed(42, 3);
+		// Whatever was called before, a provider's outcome for a record is the same.
+		boolean first = SimulatedProvider.fails(seed, "101", "BILLING_HISTORY", 0.5);
+		SimulatedProvider.fails(seed, "101", "PAYMENT_HISTORY", 0.5);
+		SimulatedProvider.jitter(seed, "101", "REPAYMENT_HISTORY", 500);
+		assertThat(SimulatedProvider.fails(seed, "101", "BILLING_HISTORY", 0.5)).isEqualTo(first);
+	}
+
+	@Test
+	void negativeReplicatesAreRejected() {
+		assertThatThrownBy(() -> SimulatedProvider.outcomeSeed(42, -1)).isInstanceOf(IllegalArgumentException.class);
+		ProviderScenario scenario = TestScenarios.neutral(Map.of());
+		assertThatThrownBy(() -> new ProviderRequest("101", scenario, -1)).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test

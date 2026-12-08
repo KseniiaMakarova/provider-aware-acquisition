@@ -144,7 +144,8 @@ public class AcquisitionOrchestrator {
 		AcquisitionSession completed = new AcquisitionSession(s.id(), s.recordId(), s.datasetSplit(), s.accessMode(),
 				s.policyId(), s.scenarioVersion(), s.scenario(), s.featureConfigVersion(), s.modelVersion(),
 				SessionStatus.COMPLETED, stop.stopReason().name(), stop.reason(), stop.details(), s.observed(), s.totalCost(),
-				s.accumulatedSimulatedMs(), s.executionMs() + elapsedMs(start), s.createdAt(), clock.instant());
+				s.accumulatedSimulatedMs(), s.executionMs() + elapsedMs(start), s.createdAt(), clock.instant(),
+				s.replicate());
 		repository.saveAdvance(token, completed, null, null);
 		log.info("Session {} stopped: {} ({})", s.id(), stop.stopReason(), stop.reason());
 		return new AdvanceResult(Outcome.STOPPED, stop.reason(), stop.details(), null,
@@ -154,7 +155,8 @@ public class AcquisitionOrchestrator {
 	private AdvanceResult acquire(SessionHistory history, UUID token, AcquisitionDecision.Acquire acquire,
 			List<String> attempted, ProviderScenario scenario, long start) {
 		AcquisitionSession s = history.session();
-		ProviderAttempt attempt = executor.execute(acquire.providerId(), s.recordId(), attempted, scenario);
+		ProviderAttempt attempt = executor.execute(acquire.providerId(), s.recordId(), attempted, scenario,
+				s.replicate());
 		int stepNumber = history.steps().size() + 1;
 
 		ObservedFeatures observed = s.observed();
@@ -176,12 +178,13 @@ public class AcquisitionOrchestrator {
 				attempt.status().name(), attempt.failureType() == null ? null : attempt.failureType().name(),
 				attempt.failureReason(), attempt.succeeded() ? attempt.values() : null,
 				attempt.configuredCost(), attempt.chargedCost(), attempt.simulatedLatencyMs(), executionMs,
-				snapshot == null ? null : snapshot.sequenceNumber(), acquire.details(), now);
+				snapshot == null ? null : snapshot.sequenceNumber(), acquire.details(), now,
+				attempt.executionTime() == null ? null : attempt.executionTime().toNanos() / 1_000);
 		AcquisitionSession updated = new AcquisitionSession(s.id(), s.recordId(), s.datasetSplit(), s.accessMode(),
 				s.policyId(), s.scenarioVersion(), s.scenario(), s.featureConfigVersion(), modelVersion, SessionStatus.ACTIVE,
 				null, null, null, observed, s.totalCost().add(attempt.chargedCost()),
 				s.accumulatedSimulatedMs() + attempt.simulatedLatencyMs(), s.executionMs() + executionMs, s.createdAt(),
-				now);
+				now, s.replicate());
 		repository.saveAdvance(token, updated, step, snapshot);
 
 		List<AcquisitionStep> steps = new ArrayList<>(history.steps());

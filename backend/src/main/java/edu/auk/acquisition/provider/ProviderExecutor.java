@@ -38,6 +38,15 @@ public class ProviderExecutor {
 	 */
 	public ProviderAttempt execute(String providerId, String recordId, Collection<String> alreadyAttempted,
 			ProviderScenario scenario) {
+		return execute(providerId, recordId, alreadyAttempted, scenario, 0);
+	}
+
+	/**
+	 * @param replicate replicate of the simulated outcomes; 0 for interactive sessions
+	 * @throws ProviderContractException if the call is not allowed or the provider breaks its contract
+	 */
+	public ProviderAttempt execute(String providerId, String recordId, Collection<String> alreadyAttempted,
+			ProviderScenario scenario, int replicate) {
 		ProviderMetadata metadata = registry.metadata(providerId, scenario)
 			.orElseThrow(() -> new ProviderContractException("Unknown provider " + providerId));
 		if (!metadata.available()) {
@@ -49,7 +58,7 @@ public class ProviderExecutor {
 		}
 		ProviderSettings settings = scenario.settings(providerId);
 		long start = System.nanoTime();
-		ProviderResult result = registry.implementation(providerId).acquire(new ProviderRequest(recordId, scenario));
+		ProviderResult result = registry.implementation(providerId).acquire(new ProviderRequest(recordId, scenario, replicate));
 		Duration executionTime = Duration.ofNanos(System.nanoTime() - start);
 		ProviderAttempt attempt;
 		if (settings.timeoutMs() != null && result.simulatedLatencyMs() > settings.timeoutMs()) {
