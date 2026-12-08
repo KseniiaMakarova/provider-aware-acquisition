@@ -16,6 +16,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import edu.auk.acquisition.SharedFeatureConfig;
 import edu.auk.acquisition.TestDataset;
+import edu.auk.acquisition.TestScenarios;
 import edu.auk.acquisition.TestcontainersConfiguration;
 import edu.auk.acquisition.feature.ObservedFeatures;
 import edu.auk.acquisition.prediction.Prediction;
@@ -33,7 +34,7 @@ import edu.auk.acquisition.session.SessionService;
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = { TestDataset.FEATURES_DIR_PROPERTY,
-		"acquisition.scenarios-dir=src/test/resources/scenarios-replicates", "acquisition.default-scenario=test-jitter" })
+		TestScenarios.CATALOG_WITH_TEST_SCENARIOS, "acquisition.default-scenario=test-jitter" })
 class ReplicateSessionTest {
 
 	static final long SCENARIO_SEED = 42;

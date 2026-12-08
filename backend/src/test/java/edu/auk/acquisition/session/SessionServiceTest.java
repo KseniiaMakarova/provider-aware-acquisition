@@ -112,7 +112,7 @@ class SessionServiceTest {
 			Map.of("BILLING_HISTORY", new ProviderSettings(BigDecimal.ONE, 200, false, 0.0)));
 
 	static ScenarioCatalog scenarios() {
-		return new ScenarioCatalog(List.of(TestScenarios.neutral(), BILLING_DOWN), "test-scenario");
+		return TestScenarios.catalog("test-scenario", TestScenarios.neutral(), BILLING_DOWN);
 	}
 
 	static ProviderRegistry registry() {

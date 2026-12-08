@@ -54,11 +54,26 @@ const POLICIES = [
 const SCENARIOS = {
   defaultScenario: 'default-v1',
   scenarios: [
-    { id: 'default-v1', description: 'Neutral scenario', seed: 42, providers: PROVIDERS },
+    {
+      id: 'default-v1',
+      displayName: 'Neutral providers',
+      description: 'Neutral scenario',
+      kind: 'PRESET',
+      seed: 42,
+      isDefault: true,
+      createdAt: '2026-11-22T21:54:42Z',
+      archivedAt: null,
+      providers: PROVIDERS,
+    },
     {
       id: 'costly-repayment-v1',
+      displayName: 'Expensive Repayment History',
       description: 'Repayment is expensive',
+      kind: 'PRESET',
       seed: 42,
+      isDefault: false,
+      createdAt: '2026-11-22T21:54:42Z',
+      archivedAt: null,
       providers: PROVIDERS.map((p) => (p.id === 'REPAYMENT_HISTORY' ? { ...p, cost: 10 } : p)),
     },
   ],
@@ -237,6 +252,7 @@ describe('SessionPage', () => {
     const scenario = element.querySelector('select[name="scenarioId"]') as HTMLSelectElement;
     expect(scenario.value).toBe('default-v1');
     expect(element.textContent).toContain('Neutral scenario');
+    expect(scenario.options[0].textContent?.trim()).toBe('Neutral providers (default-v1)');
     expect(element.textContent).toContain('Adaptive policy');
   });
 

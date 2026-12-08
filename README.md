@@ -15,13 +15,14 @@ strategies and with acquiring everything.
 The experiments use the UCI *Default of Credit Card Clients* dataset. Information providers are
 simulated from the complete records; the platform does not make real credit decisions.
 
-**Current state (Phase 3, MVP):** data pipeline, partial-information model and prediction service;
-estimation of the expected information gain of each provider; a provider-aware adaptive policy
-that weighs this gain against cost, latency, reliability and availability and stops when no
-provider is worth its price; fixed-order and full-acquisition strategies; predefined provider
-scenarios with simulated failures and timeouts; persisted sessions with an explanation of every
-decision; and an Angular page to run and inspect sessions. The batch experiment runner, calibrated
-scenarios, budgeted baselines and the final evaluation are planned for Phase 4.
+**Current state (Phase 4 in progress):** data pipeline, partial-information model and prediction
+service; estimation of the expected information gain of each provider; a provider-aware adaptive
+policy that weighs this gain against cost, latency, reliability and availability and stops when no
+provider is worth its price; fixed-order and full-acquisition strategies; provider scenarios with
+simulated failures and timeouts, kept in a database catalog of presets and custom scenarios;
+persisted sessions with an explanation of every decision; and an Angular page to run and inspect
+sessions. The batch experiment runner, budgeted baselines, the experimental scenario matrix and the
+final evaluation are being added in Phase 4.
 
 ## Architecture
 
@@ -130,8 +131,8 @@ the Python interpreter of the `ml-service` module.
 Open http://localhost:4200, choose a validation record (for example 4, 12, 18, 27 or 150), a policy
 and a provider scenario, start the session and press **Next step** or **Run to end**.
 
-Run the end-to-end checks (a fixed-order session and the MVP scenarios: 36 checks, plus one for the
-frontend page with `--compose`):
+Run the end-to-end checks (a fixed-order session, the MVP scenarios and the scenario catalog: 42 checks,
+plus one for the frontend page with `--compose`):
 
 ```bash
 python scripts/smoke_test.py            # services already running (option A or B)
@@ -143,6 +144,7 @@ Or call the API yourself (record 4 is in the validation split; `scenarioId` is o
 ```bash
 curl http://localhost:8080/api/v1/policies
 curl http://localhost:8080/api/v1/scenarios
+curl http://localhost:8080/api/v1/scenarios/unreliable-v1
 curl -X POST http://localhost:8080/api/v1/sessions -H "Content-Type: application/json" -d "{\"recordId\": \"4\", \"policyId\": \"ADAPTIVE\", \"scenarioId\": \"costly-repayment-v1\"}"
 curl -X POST http://localhost:8080/api/v1/sessions/<sessionId>/advance
 curl http://localhost:8080/api/v1/sessions/<sessionId>

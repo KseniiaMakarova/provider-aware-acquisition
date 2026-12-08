@@ -44,7 +44,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-acquisition}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-acquisition}
       FEATURE_CONFIG: /config/feature-groups.json
-      SCENARIOS_DIR: /config/scenarios
       DEFAULT_SCENARIO: ${SCENARIO:-default-v1}
       ADAPTIVE_POLICY_CONFIG: /config/policies/adaptive-v1.json
       DATASET_ACCESS_MODE: DEVELOPMENT
@@ -52,7 +51,6 @@ services:
       ML_SERVICE_URL: http://ml-service:8000
     volumes:
       - ./config/feature-groups.json:/config/feature-groups.json:ro
-      - ./config/scenarios:/config/scenarios:ro
       - ./config/policies:/config/policies:ro
       - ./data/features/validation.csv:/data/features/validation.csv:ro
     ports:

@@ -28,7 +28,10 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | Method and path | Purpose |
 |---|---|
 | `GET /api/v1/providers?scenarioId=` | Providers, their features and their characteristics in a scenario (default scenario if omitted): cost, latency, jitter, timeout, availability, failure rate and the derived timeout and success probabilities |
-| `GET /api/v1/scenarios` | The predefined scenarios a session can choose, with every provider's characteristics |
+| `GET /api/v1/scenarios` | Selectable catalog scenarios (default first, then presets, then custom ones) with every provider's characteristics |
+| `GET /api/v1/scenarios/{id}` | One scenario, also after it was deleted (archived) |
+| `POST /api/v1/scenarios` `{"displayName", "description", "seed", "providers": {...}}` | Create a custom scenario (generated ID); 400 `INVALID_SCENARIO` lists every invalid value in `details` |
+| `DELETE /api/v1/scenarios/{id}` | Delete (archive) a custom scenario; 409 `SCENARIO_PROTECTED` for presets |
 | `GET /api/v1/policies` | Acquisition policies with their versions and decision parameters |
 | `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId"}` | Start a session (`scenarioId` optional, the default scenario if omitted); returns 201 with the initial prediction |
 | `GET /api/v1/sessions/{id}` | Session state and history, with the details of every decision and the stop explanation |
@@ -36,7 +39,7 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `GET /actuator/health` | Health check |
 
 Every session runs with one scenario, chosen when it is created and stored with it as a snapshot, so later
-edits of a scenario file do not change how the session is continued or explained. A simulated provider
+changes to the catalog do not change how the session is continued or explained. A simulated provider
 call takes the scenario latency plus reproducible jitter; if that exceeds the provider's timeout, the
 call is a failed step of type `TIMEOUT`: it is charged the timeout, costs nothing, reveals nothing and is
 not retried. Other failed calls have type `FAILURE`. Simulated time is recorded, never waited for, and is
@@ -66,15 +69,15 @@ variable:
 |---|---|---|
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `localhost`, `5432`, `acquisition`, `acquisition`, `acquisition` | Database connection |
 | `FEATURE_CONFIG` | `../config/feature-groups.json` | Shared feature grouping |
-| `SCENARIOS_DIR` | `../config/scenarios` | Folder with the predefined provider scenarios (every `*.json` file) |
-| `DEFAULT_SCENARIO` | `default-v1` | Scenario of sessions that do not choose one |
+| `DEFAULT_SCENARIO` | `default-v1` | Catalog scenario of sessions that do not choose one (must be selectable) |
 | `ADAPTIVE_POLICY_CONFIG` | `../config/policies/adaptive-v1.json` | Parameters of the adaptive policy |
 | `DATASET_FEATURES_DIR` | `../data/features` | Folder with the label-free `<split>.csv` files |
 | `DATASET_ACCESS_MODE` | `DEVELOPMENT` | `DEVELOPMENT` serves validation records; `FINAL_EVALUATION` serves test records and requires the Spring profile `final-evaluation` |
 | `ML_SERVICE_URL` | `http://localhost:8000` | ML service address |
 
-The application stops at startup if the feature configuration, a scenario, the adaptive policy
-settings or the feature file is invalid, or if the access mode and profile do not match. It always runs in UTC.
+The application stops at startup if the feature configuration, the adaptive policy settings or
+the feature file is invalid, if the default scenario is not in the catalog, or if the access mode
+and profile do not match. It always runs in UTC.
 
 ## Code structure
 
@@ -87,11 +90,11 @@ Packages under `src/main/java/edu/auk/acquisition`:
 | `policy` | `AcquisitionPolicy`, `AcquisitionContext`, `AcquisitionDecision`, `DecisionDetails`, `AdaptivePolicy` and its settings, `FixedOrderPolicy`, `FullAcquisitionPolicy` |
 | `provider` | `InformationProvider`, `ProviderRegistry`, `ProviderExecutor` |
 | `provider.simulated` | `SimulatedProvider` |
-| `scenario` | `ProviderScenario`, `ProviderSettings` (timeout and jitter), `ScenarioCatalog`, loading and validation |
+| `scenario` | `ProviderScenario`, `ProviderSettings` (timeout and jitter), `ScenarioCatalog` (presets and custom scenarios), validation |
 | `prediction` | `PredictionClient` (prediction and value estimates) and its HTTP implementation |
 | `dataset` | `RestrictedRecordReader`, dataset access modes |
 | `feature` | `FeatureConfiguration`, `ObservedFeatures` |
-| `persistence` | `JdbcSessionRepository` (SQL with `JdbcClient`) |
+| `persistence` | `JdbcSessionRepository`, `JdbcScenarioRepository` (SQL with `JdbcClient`) |
 | `config` | Application properties, clock |
 
 Database migrations are in `src/main/resources/db/migration` (Flyway).
@@ -118,5 +121,5 @@ $env:ML_SERVICE_URL = "http://localhost:8000"; .\mvnw test -Dtest=MlServiceContr
 
 `Dockerfile` builds the application with the Maven Wrapper and runs it on a Java 25 runtime image
 as a non-root user. It is used by the `app` profile of `../compose.yaml`, which mounts only the
-configuration (feature grouping, scenarios, policy settings) and `data/features/validation.csv`,
+configuration (feature grouping, policy settings) and `data/features/validation.csv`,
 read-only.
