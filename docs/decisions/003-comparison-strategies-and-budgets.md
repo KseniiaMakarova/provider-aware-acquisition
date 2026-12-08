@@ -70,9 +70,32 @@ parameters, budget; not the preset name), for example
 which experiment results will be grouped by. Sessions stored before this change run with the
 preset named by their policy ID, as before.
 
+## How the strategies are used in the experiments
+
+Several strategies differ only in their order, so with some budgets or scenarios they behave
+identically. The evaluation reports what a configuration does, not only its name:
+
+- **`FIXED_ORDER` and `FULL_ACQUISITION` are the same acquisition logic** (configuration order).
+  With the same budget they behave identically. `FULL_ACQUISITION` without a budget is the
+  reference; `FIXED_ORDER` is reported only as budgeted operating points (for example "configuration
+  order, at most 1 or 2 calls"), and the difference to full acquisition is described as the effect of
+  the budget, not of a different algorithm. `FIXED_ORDER` without a budget is not reported as a
+  separate baseline.
+- **`FIXED_ORDER` and `STATIC_IMPORTANCE`** differ only in the second and third provider (Billing
+  vs Payment); with a one-call budget and Repayment History available they behave identically.
+- **`COST_FIRST` and `LATENCY_FIRST`** can only differ from the fixed orders when (a) a budget stops
+  them before every provider is acquired and (b) the scenario gives the providers different costs or
+  expected times. In the neutral scenario all providers tie and both fall back to configuration
+  order, which is `FIXED_ORDER`. They are therefore evaluated at budgeted operating points (attempt,
+  cost and time budgets) in scenarios where costs or times differ.
+- **Equal behavior is detected, not assumed.** For every scenario, the analysis compares the provider
+  sequences of all configurations record by record; configurations that behave identically on every
+  record are reported as one group (with all their names), so no comparison counts the same behavior
+  twice.
+
 ## Consequences
 
-- `FIXED_ORDER` with a budget is distinct from full acquisition; without one they still acquire the
+- With a budget, `FIXED_ORDER` acquires less than full acquisition; without one they acquire the
   same providers (kept unchanged for earlier sessions).
 - Strategies can be compared at the same attempt, cost or time budget, and the adaptive policy can
   run under the same budgets.
