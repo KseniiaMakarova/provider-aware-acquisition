@@ -36,6 +36,11 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId", "policyParameters", "budget"}` | Start a session with a policy preset (`scenarioId` optional, the default scenario if omitted; `policyParameters` and `budget` optional, e.g. `"budget": {"maxAttempts": 2, "maxCost": 5, "maxSimulatedMs": 1000}`); returns 201 with the initial prediction; 400 `INVALID_POLICY` lists invalid parameters |
 | `GET /api/v1/sessions/{id}` | Session state and history, with the details of every decision and the stop explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
+| `GET /api/v1/records?page=&size=&search=` | Records of the served split with their initial information only |
+| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=` | Stored sessions, newest first |
+| `POST /api/v1/experiments` | Start a batch run (records, policies, scenarios, replicates); 409 `EXPERIMENT_IN_PROGRESS` while another runs |
+| `GET /api/v1/experiments[/{id}]`, `POST /{id}/cancel`, `POST /{id}/resume` | Runs and their progress; cancel or resume |
+| `GET /api/v1/experiments/{id}/summary`, `/results`, `/export?format=csv` or `json` | Aggregates, unit results and exports (no feature values or labels) |
 | `GET /actuator/health` | Health check |
 
 Every session runs with one scenario, chosen when it is created and stored with it as a snapshot, so later
@@ -84,6 +89,8 @@ variable:
 | `DATASET_FEATURES_DIR` | `../data/features` | Folder with the label-free `<split>.csv` files |
 | `DATASET_ACCESS_MODE` | `DEVELOPMENT` | `DEVELOPMENT` serves validation records; `FINAL_EVALUATION` serves test records and requires the Spring profile `final-evaluation` |
 | `ML_SERVICE_URL` | `http://localhost:8000` | ML service address |
+| `EXPERIMENT_THREADS`, `EXPERIMENT_BATCH_SIZE`, `EXPERIMENT_MAX_UNITS` | `4`, `500`, `5000000` | Experiment runner: parallel units, units stored per batch, largest run |
+| `CODE_VERSION` | `not-set` | Code version stored with every run, e.g. `CODE_VERSION=$(git rev-parse --short HEAD)` |
 
 The application stops at startup if the feature configuration, the adaptive policy settings or
 the feature file is invalid, if the default scenario is not in the catalog, or if the access mode
@@ -104,7 +111,8 @@ Packages under `src/main/java/edu/auk/acquisition`:
 | `prediction` | `PredictionClient` (prediction and value estimates) and its HTTP implementation |
 | `dataset` | `RestrictedRecordReader`, dataset access modes |
 | `feature` | `FeatureConfiguration`, `ObservedFeatures` |
-| `persistence` | `JdbcSessionRepository`, `JdbcScenarioRepository` (SQL with `JdbcClient`) |
+| `experiment` | `ExperimentService` (validation, lifecycle), `ExperimentRunner` (units through the session service and orchestrator), run cache |
+| `persistence` | `JdbcSessionRepository`, `JdbcScenarioRepository`, `JdbcExperimentRepository` (SQL with `JdbcClient`) |
 | `config` | Application properties, clock |
 
 Database migrations are in `src/main/resources/db/migration` (Flyway).

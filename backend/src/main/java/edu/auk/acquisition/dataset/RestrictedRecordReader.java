@@ -1,6 +1,7 @@
 package edu.auk.acquisition.dataset;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -107,6 +108,26 @@ public final class RestrictedRecordReader {
 
 	public int size() {
 		return records.size();
+	}
+
+	/**
+	 * IDs of the served records, in numeric order (IDs that are not numbers last, by text). IDs are
+	 * lookup keys, not features.
+	 */
+	public List<String> recordIds() {
+		return records.keySet().stream().sorted(RestrictedRecordReader::compareIds).toList();
+	}
+
+	static int compareIds(String a, String b) {
+		boolean na = a.chars().allMatch(Character::isDigit) && !a.isEmpty();
+		boolean nb = b.chars().allMatch(Character::isDigit) && !b.isEmpty();
+		if (na && nb) {
+			return new BigInteger(a).compareTo(new BigInteger(b));
+		}
+		if (na != nb) {
+			return na ? -1 : 1;
+		}
+		return a.compareTo(b);
 	}
 
 	public boolean contains(String recordId) {

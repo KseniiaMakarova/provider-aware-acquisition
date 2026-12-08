@@ -13,6 +13,8 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
@@ -64,10 +66,23 @@ public class AcquisitionOrchestrator {
 	private final FeatureConfiguration config;
 	private final Clock clock;
 	private final Duration lease;
+	private final boolean logSteps;
 
+	@Autowired
 	public AcquisitionOrchestrator(SessionRepository repository, PolicyCatalog policies, ProviderRegistry providers,
 			ScenarioCatalog scenarios, ProviderExecutor executor, PredictionClient predictionClient,
 			FeatureConfiguration config, Clock clock, AcquisitionProperties properties) {
+		this(repository, policies, providers, scenarios, executor, predictionClient, config, clock, properties, true);
+	}
+
+	/**
+	 * @param logSteps whether every step and stop is logged at INFO level (interactive sessions);
+	 *                 batch experiments log them at DEBUG level only
+	 */
+	public AcquisitionOrchestrator(SessionRepository repository, PolicyCatalog policies, ProviderRegistry providers,
+			ScenarioCatalog scenarios, ProviderExecutor executor, PredictionClient predictionClient,
+			FeatureConfiguration config, Clock clock, AcquisitionProperties properties, boolean logSteps) {
+		this.logSteps = logSteps;
 		this.repository = repository;
 		this.policies = policies;
 		this.providers = providers;
@@ -180,7 +195,8 @@ public class AcquisitionOrchestrator {
 				s.accumulatedSimulatedMs(), s.executionMs() + elapsedMs(start), s.createdAt(), clock.instant(),
 				s.replicate(), s.policyConfig());
 		repository.saveAdvance(token, completed, null, null);
-		log.info("Session {} stopped: {} ({})", s.id(), stop.stopReason(), stop.reason());
+		log.atLevel(logSteps ? Level.INFO : Level.DEBUG)
+			.log("Session {} stopped: {} ({})", s.id(), stop.stopReason(), stop.reason());
 		return new AdvanceResult(Outcome.STOPPED, stop.reason(), stop.details(), null,
 				new SessionHistory(completed, history.predictions(), history.steps()));
 	}
@@ -226,7 +242,8 @@ public class AcquisitionOrchestrator {
 		if (snapshot != null) {
 			predictions.add(snapshot);
 		}
-		log.info("Session {} step {}: {} {} (charged {}, simulated {} ms)", s.id(), stepNumber, attempt.providerId(),
+		log.atLevel(logSteps ? Level.INFO : Level.DEBUG)
+			.log("Session {} step {}: {} {} (charged {}, simulated {} ms)", s.id(), stepNumber, attempt.providerId(),
 				attempt.status(), attempt.chargedCost(), attempt.simulatedLatencyMs());
 		return new AdvanceResult(attempt.succeeded() ? Outcome.ACQUIRED : Outcome.PROVIDER_FAILED, acquire.reason(),
 				acquire.details(), step,

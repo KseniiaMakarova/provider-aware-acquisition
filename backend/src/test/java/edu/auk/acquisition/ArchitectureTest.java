@@ -68,6 +68,15 @@ class ArchitectureTest {
 		.allowEmptyShould(true);
 
 	@ArchTest
+	static final ArchRule experimentsUseTheSessionPathOnly = noClasses().that()
+		.resideInAPackage("..experiment..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("..dataset..", "..provider.simulated..", "..persistence..")
+		.because("experiment runs use the same session and orchestrator code as interactive sessions and never"
+				+ " read records directly");
+
+	@ArchTest
 	static final ArchRule featureModelIsIndependent = noClasses().that()
 		.resideInAPackage("..feature..")
 		.should()

@@ -1,6 +1,7 @@
 package edu.auk.acquisition.api;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.auk.acquisition.api.SessionResponse.StepView;
@@ -21,6 +23,7 @@ import edu.auk.acquisition.session.AcquisitionOrchestrator;
 import edu.auk.acquisition.session.AdvanceResult;
 import edu.auk.acquisition.session.SessionHistory;
 import edu.auk.acquisition.session.SessionService;
+import edu.auk.acquisition.session.SessionSummary;
 
 @RestController
 @RequestMapping("/api/v1/sessions")
@@ -56,6 +59,20 @@ class SessionController {
 		SessionHistory history = sessions.create(request.recordId(), policy, request.scenarioId(), 0);
 		SessionResponse body = toResponse(history);
 		return ResponseEntity.created(URI.create("/api/v1/sessions/" + body.sessionId())).body(body);
+	}
+
+	/** Sessions, newest first, one page at a time; optionally of one policy, scenario, status or record. */
+	@GetMapping
+	SessionListResponse list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+			@RequestParam(required = false) String policyId, @RequestParam(required = false) String scenarioId,
+			@RequestParam(required = false) String status, @RequestParam(required = false) String recordId) {
+		Paging paging = Paging.of(page, size);
+		SessionSummary.Filter filter = new SessionSummary.Filter(policyId, scenarioId, status, recordId);
+		return new SessionListResponse(paging.page(), paging.size(), sessions.count(filter),
+				sessions.list(filter, paging.offset(), paging.size()));
+	}
+
+	record SessionListResponse(int page, int size, int total, List<SessionSummary> sessions) {
 	}
 
 	@GetMapping("/{id}")
