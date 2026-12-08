@@ -59,6 +59,7 @@ def probability(record, shift):
 
 def synthetic_run():
     run = {"id": "run-1", "status": "COMPLETED", "datasetSplit": "validation", "recordCount": len(RECORDS),
+           "totalUnits": len(RECORDS) * (3 + 3 * 2),
            "configHash": "h" * 64,
            "policies": [{"index": 0, "family": "FULL_ACQUISITION", "budget": None, "key": "FULL"},
                         {"index": 1, "family": "STATIC_IMPORTANCE", "budget": {"maxAttempts": 1}, "key": "REP1"},
@@ -130,13 +131,32 @@ def test_the_payload_holds_aggregates_only(payload):
     assert payload["conventions"]["logLoss"] == "natural logarithm (nats)"
 
 
-def test_incomplete_groups_are_reported_and_not_evaluated():
+def test_groups_with_failed_units_are_reported_and_not_evaluated():
     run, results = synthetic_run()
-    results = [r for r in results if not (r["policyIndex"] == 1 and r["scenarioIndex"] == 1 and r["recordId"] == "7")]
+    failed = next(r for r in results if r["policyIndex"] == 1 and r["scenarioIndex"] == 1 and r["recordId"] == "7")
+    failed.update(status="ERROR", finalProbability=None)
     payload = evaluate(run, results, LABELS, "sha", samples=50, seed=1)
-    assert payload["incompleteGroups"] == [{"policyIndex": 1, "scenarioIndex": 1, "units": 398, "ok": 398,
+    assert payload["complete"] is False
+    assert payload["incompleteGroups"] == [{"policyIndex": 1, "scenarioIndex": 1, "units": 400, "ok": 399,
                                             "expected": 400}]
     assert all(not (g["policyIndex"] == 1 and g["scenarioIndex"] == 1) for g in payload["groups"])
+    assert all(not (c["policyIndex"] == 1 and c["scenarioIndex"] == 1) for c in payload["comparisons"])
+
+
+@pytest.mark.parametrize("drop", [
+    lambda r: r["recordId"] == "7" and r["policyIndex"] == 1 and r["scenarioIndex"] == 1,  # one unit
+    lambda r: r["replicate"] == 2 and r["policyIndex"] == 1 and r["scenarioIndex"] == 1,  # a whole replicate
+    lambda r: r["policyIndex"] == 2 and r["scenarioIndex"] == 0,  # a whole group
+])
+def test_missing_units_are_refused_not_skipped(drop):
+    run, results = synthetic_run()
+    with pytest.raises(EvaluationError, match="incomplete"):
+        evaluate(run, [r for r in results if not drop(r)], LABELS, "sha", samples=20, seed=1)
+
+
+def test_a_complete_run_says_so(payload):
+    assert payload["complete"] is True and payload["incompleteGroups"] == []
+    assert payload["units"] == 200 * 9
 
 
 def test_unfinished_runs_and_missing_labels_are_refused():
