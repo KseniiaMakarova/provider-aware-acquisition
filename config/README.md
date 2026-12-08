@@ -1,8 +1,9 @@
 # Shared configuration
 
 Configuration shared by the services. `feature-groups.json` is read by both the backend (Java) and
-the ML service (Python), which validate it with the same rules; `scenarios/` and `policies/` are
-read by the backend only. Every service refuses to start if a file it reads is invalid.
+the ML service (Python), which validate it with the same rules; `policies/` is read by the backend
+only; provider scenarios are stored in the database (below). Every service refuses to start if a
+file it reads is invalid.
 
 ## `feature-groups.json`
 
@@ -23,42 +24,46 @@ trained with, and the ML service refuses to run with a different version.
 `archive/feature-groups-fg-1.json` is the earlier grouping, kept to reproduce the comparison in
 [../docs/decisions/001-feature-grouping-fg-2.md](../docs/decisions/001-feature-grouping-fg-2.md).
 
-## `scenarios/`
+## Provider scenarios (database catalog)
 
 A scenario sets the operational characteristics of each provider without touching the feature
-grouping or the model:
+grouping or the model. Since Phase 4 all scenarios are stored in the backend's PostgreSQL catalog
+(migration `V6__scenario_catalog.sql`) and managed through `/api/v1/scenarios`:
 
-```json
-{
-  "scenarioVersion": "default-v1",
-  "seed": 42,
-  "providers": {
-    "REPAYMENT_HISTORY": { "cost": 1.0, "latencyMs": 200, "available": true, "failureRate": 0.0 }
-  }
-}
-```
-
-| Field | Meaning |
+| Field (per provider) | Meaning |
 |---|---|
-| `cost` | Charged for a successful call, in experimental units |
-| `latencyMs` | Simulated duration of a call; recorded, not waited for |
-| `latencyJitterMs` | Optional: a reproducible extra duration between 0 and this value is added to each call (default 0) |
-| `timeoutMs` | Optional: a call that takes longer times out, is charged this time and reveals nothing (default: no timeout) |
+| `cost` | Charged for a successful call, in experimental units (0 to 1,000,000, at most 4 decimals) |
+| `latencyMs` | Simulated duration of a call; recorded, not waited for (0 to 3,600,000) |
+| `latencyJitterMs` | Optional: a reproducible extra duration between 0 and this value is added to each call (0 to 600,000; default 0) |
+| `timeoutMs` | Optional: a call that takes longer times out, is charged this time and reveals nothing (1 to 3,600,000; default: no timeout) |
 | `available` | Unavailable providers are never selected or called |
-| `failureRate` | Share of calls that fail; decided from `seed`, the record and the provider, so results repeat exactly |
+| `failureRate` | Share of calls that fail (0 to 1); decided from the seed, the replicate, the record and the provider, so results repeat exactly |
 
-A scenario must define every configured provider. The backend loads every file in this folder; each
-session chooses one by its `scenarioVersion` (the default is `default-v1`, changed with `DEFAULT_SCENARIO`
-for the backend or `SCENARIO=<version>` for Docker Compose).
+Every scenario also has an ID, a display name, an optional description and a seed (42 unless a
+custom scenario gives another). A scenario must define every configured provider.
 
-| File | Version | Purpose |
-|---|---|---|
-| `default.json` | `default-v1` | Neutral: same cost and latency, all available, no failures |
-| `costly-repayment.json` | `costly-repayment-v1` | Repayment History costs 10 |
-| `repayment-unavailable.json` | `repayment-unavailable-v1` | Repayment History is unavailable |
-| `unreliable.json` | `unreliable-v1` | Failures, latency jitter and timeouts |
+- **Presets** are shipped with the application and cannot be deleted. The four original
+  scenarios keep their IDs and values:
 
-The last three are demonstration scenarios for the MVP, not calibrated experimental scenarios.
+  | ID | Display name | Purpose |
+  |---|---|---|
+  | `default-v1` | Neutral providers | Same cost and latency, all available, no failures (the default) |
+  | `costly-repayment-v1` | Expensive Repayment History | Repayment History costs 10 |
+  | `repayment-unavailable-v1` | Repayment History unavailable | Repayment History is unavailable |
+  | `unreliable-v1` | Unreliable providers | Failures, latency jitter and timeouts |
+
+  These are demonstration scenarios from the MVP, not calibrated experimental scenarios.
+- **Custom scenarios** are created by users (for example as a modified copy of a preset) and get a
+  generated ID such as `custom-3f9a1c2e`.
+- Stored scenarios are **never changed**; a different setting means a new scenario. Deleting a
+  custom scenario only removes it from selection: it can still be read by its ID, and sessions
+  keep their own snapshot of the scenario they ran with, so history stays reproducible.
+
+Each session chooses a scenario by its ID; the default is `default-v1` (changed with
+`DEFAULT_SCENARIO` for the backend or `SCENARIO=<id>` for Docker Compose).
+
+`archive/scenarios-v1/` holds the original Phase 3 scenario files. They are no longer read by the
+application; tests check that the presets in the database have exactly their values.
 
 ## `policies/`
 

@@ -38,7 +38,7 @@ public final class SessionExceptions {
 	public static class UnsupportedScenarioException extends RuntimeException {
 
 		public UnsupportedScenarioException(String scenarioId, Collection<String> available) {
-			super("Scenario " + scenarioId + " is not configured; available: " + available);
+			super("Scenario " + scenarioId + " is not a selectable scenario of the catalog; available: " + available);
 		}
 
 	}

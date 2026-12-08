@@ -5,7 +5,8 @@ the main safeguards on the way: only the initial features are visible at the sta
 provider reveals exactly its own group, unacquired features, labels and demographics never
 appear in any response, failed and timed-out calls reveal nothing and cost nothing, every
 decision is explained, a finished session cannot be advanced, and records outside the served
-split are refused.
+split are refused. The scenario catalog keeps the original presets unchanged, refuses invalid
+scenarios and the deletion of presets, and keeps the sessions of a deleted custom scenario.
 
 The MVP checks find suitable validation records themselves (an adaptive session that stops
 early, one that stops without any provider, one whose choice changes when Repayment History is
@@ -35,6 +36,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FEATURE_CONFIG = REPO_ROOT / "config" / "feature-groups.json"
+# The original Phase 3 scenario files; the catalog presets must keep their values.
+ARCHIVED_SCENARIOS = REPO_ROOT / "config" / "archive" / "scenarios-v1"
 SPLIT_MANIFEST = REPO_ROOT / "data" / "split-manifest.csv"
 REQUIRED_FOR_COMPOSE = [
     REPO_ROOT / "data" / "features" / "validation.csv",
@@ -343,6 +346,67 @@ def run_mvp_checks(api: str, config: dict, results: Results) -> None:
     results.note(f"no unacquired feature, label or demographic in any response of {sessions.count} MVP sessions")
 
 
+def run_catalog_checks(api: str, config: dict, results: Results) -> None:
+    """The scenario catalog: preserved presets, custom scenarios, deletion that keeps history."""
+    provider_ids = [p["id"] for p in config["providers"]]
+    repayment = provider_ids[0]
+    sessions = Sessions(api, config)
+
+    status, catalog = request("GET", f"{api}/api/v1/scenarios")
+    presets = {s["id"]: s for s in catalog["scenarios"] if s["kind"] == "PRESET"}
+    mismatches = []
+    for path in sorted(ARCHIVED_SCENARIOS.glob("*.json")):
+        original = json.loads(path.read_text(encoding="utf-8"))
+        stored = presets.get(original["scenarioVersion"])
+        if stored is None or stored["seed"] != original["seed"]:
+            mismatches.append(original["scenarioVersion"])
+            continue
+        for provider in stored["providers"]:
+            o = original["providers"][provider["id"]]
+            expected = (float(o["cost"]), o["latencyMs"], o.get("latencyJitterMs", 0), o.get("timeoutMs"),
+                        float(o["failureRate"]), o["available"])
+            actual = (float(provider["cost"]), provider["latencyMs"], provider["latencyJitterMs"],
+                      provider["timeoutMs"], float(provider["failureRate"]), provider["available"])
+            if expected != actual:
+                mismatches.append(f"{original['scenarioVersion']}/{provider['id']}")
+    results.check(status == 200 and len(presets) >= 4 and not mismatches,
+                  "the catalog presets have exactly the values of the original scenario files", str(mismatches))
+
+    status, error = request("DELETE", f"{api}/api/v1/scenarios/default-v1")
+    results.check(status == 409 and error_code(error) == "SCENARIO_PROTECTED", "a preset cannot be deleted (409)",
+                  str(status))
+
+    neutral = presets["default-v1"]
+    settings = {p["id"]: {k: p[k] for k in ("cost", "latencyMs", "latencyJitterMs", "timeoutMs", "failureRate",
+                                            "available")} for p in neutral["providers"]}
+    invalid = {"displayName": "Smoke test", "providers": {**settings, repayment: {**settings[repayment], "cost": -1}}}
+    status, error = request("POST", f"{api}/api/v1/scenarios", invalid)
+    results.check(status == 400 and error_code(error) == "INVALID_SCENARIO"
+                  and any(d.startswith(f"{repayment}: cost") for d in error.get("details", [])),
+                  "an invalid custom scenario is refused with the invalid value named (400)", f"{status} {error}")
+
+    copy = {"displayName": "Smoke test copy", "description": "Neutral providers, Repayment History unavailable",
+            "providers": {**settings, repayment: {**settings[repayment], "available": False}}}
+    status, created = request("POST", f"{api}/api/v1/scenarios", copy)
+    results.check(status == 201 and created["id"].startswith("custom-") and created["kind"] == "CUSTOM",
+                  "a custom scenario can be created as a modified copy of a preset (201)", f"{status} {created}")
+    session = sessions.play(records_of("validation", 1)[0], "FULL_ACQUISITION", created["id"])
+    results.check(session["scenarioVersion"] == created["id"]
+                  and all(s["providerId"] != repayment for s in session["steps"]),
+                  "a session runs with the custom scenario (unavailable provider never called)")
+
+    status, _ = request("DELETE", f"{api}/api/v1/scenarios/{created['id']}")
+    _, listed = request("GET", f"{api}/api/v1/scenarios")
+    _, archived = request("GET", f"{api}/api/v1/scenarios/{created['id']}")
+    _, kept = request("GET", f"{api}/api/v1/sessions/{session['sessionId']}")
+    retry_status, retry = request("POST", f"{api}/api/v1/sessions", {
+        "recordId": session["recordId"], "policyId": "FULL_ACQUISITION", "scenarioId": created["id"]})
+    results.check(status == 204 and created["id"] not in [s["id"] for s in listed["scenarios"]]
+                  and archived.get("archivedAt") is not None and kept.get("scenarioVersion") == created["id"]
+                  and retry_status == 400 and error_code(retry) == "UNSUPPORTED_SCENARIO",
+                  "a deleted custom scenario leaves the catalog but its sessions stay readable")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--compose", action="store_true",
@@ -386,6 +450,8 @@ def main(argv: list[str] | None = None) -> int:
         run_session(api, config, results)
         print(f"Running the MVP checks through {api}")
         run_mvp_checks(api, config, results)
+        print(f"Running the scenario catalog checks through {api}")
+        run_catalog_checks(api, config, results)
     except (SmokeTestFailure, urllib.error.URLError, ConnectionError, TimeoutError) as failure:
         print(f"  FAIL  {failure}")
         print(f"Smoke test FAILED after {results.passed} passed checks")

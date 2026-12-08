@@ -19,6 +19,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import edu.auk.acquisition.prediction.PredictionRejectedException;
 import edu.auk.acquisition.prediction.PredictionUnavailableException;
 import edu.auk.acquisition.provider.ProviderContractException;
+import edu.auk.acquisition.scenario.ScenarioExceptions.InvalidScenarioException;
+import edu.auk.acquisition.scenario.ScenarioExceptions.ScenarioNotFoundException;
+import edu.auk.acquisition.scenario.ScenarioExceptions.ScenarioProtectedException;
 import edu.auk.acquisition.session.SessionExceptions.AdvanceInProgressException;
 import edu.auk.acquisition.session.SessionExceptions.ClaimLostException;
 import edu.auk.acquisition.session.SessionExceptions.SessionNotActiveException;
@@ -68,6 +71,22 @@ class ApiExceptionHandler {
 	@ExceptionHandler(UnsupportedScenarioException.class)
 	ResponseEntity<ApiError> unsupportedScenario(UnsupportedScenarioException e) {
 		return error(HttpStatus.BAD_REQUEST, "UNSUPPORTED_SCENARIO", e.getMessage());
+	}
+
+	@ExceptionHandler(InvalidScenarioException.class)
+	ResponseEntity<ApiError> invalidScenario(InvalidScenarioException e) {
+		return ResponseEntity.badRequest()
+			.body(new ApiError("INVALID_SCENARIO", "The scenario has invalid or missing values", e.problems()));
+	}
+
+	@ExceptionHandler(ScenarioNotFoundException.class)
+	ResponseEntity<ApiError> scenarioNotFound(ScenarioNotFoundException e) {
+		return error(HttpStatus.NOT_FOUND, "SCENARIO_NOT_FOUND", e.getMessage());
+	}
+
+	@ExceptionHandler(ScenarioProtectedException.class)
+	ResponseEntity<ApiError> scenarioProtected(ScenarioProtectedException e) {
+		return error(HttpStatus.CONFLICT, "SCENARIO_PROTECTED", e.getMessage());
 	}
 
 	@ExceptionHandler(UnknownRecordException.class)

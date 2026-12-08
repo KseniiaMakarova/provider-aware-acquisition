@@ -37,7 +37,9 @@
         Provider scenario
         <select name="scenarioId" (change)="scenarioId.set(inputValue($event))">
           @for (scenario of scenarios(); track scenario.id) {
-            <option [value]="scenario.id" [selected]="scenario.id === scenarioId()">{{ scenario.id }}</option>
+            <option [value]="scenario.id" [selected]="scenario.id === scenarioId()">
+              {{ scenario.displayName }} ({{ scenario.id }})
+            </option>
           }
         </select>
       </label>

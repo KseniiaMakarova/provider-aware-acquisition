@@ -16,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 
 import edu.auk.acquisition.TestDataset;
+import edu.auk.acquisition.TestScenarios;
 import edu.auk.acquisition.TestcontainersConfiguration;
 
 /**
@@ -25,7 +26,7 @@ import edu.auk.acquisition.TestcontainersConfiguration;
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = { TestDataset.FEATURES_DIR_PROPERTY,
-		"acquisition.scenarios-dir=src/test/resources/scenarios",
+		TestScenarios.CATALOG_WITH_TEST_SCENARIOS,
 		"acquisition.default-scenario=test-billing-fails" })
 @AutoConfigureMockMvc
 class AdvanceFailureScenarioTest extends AdvanceTestSupport {

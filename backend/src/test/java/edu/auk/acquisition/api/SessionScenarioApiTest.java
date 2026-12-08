@@ -28,7 +28,7 @@ import edu.auk.acquisition.TestDataset;
 import edu.auk.acquisition.TestcontainersConfiguration;
 
 /**
- * Scenarios chosen per session, using the predefined scenario files in {@code config/scenarios}.
+ * Scenarios chosen per session, using the preset scenarios of the catalog.
  * Value estimates are faked with typical validation values.
  */
 @Import(TestcontainersConfiguration.class)
@@ -43,11 +43,11 @@ class SessionScenarioApiTest extends AdvanceTestSupport {
 	}
 
 	@Test
-	void scenariosEndpointListsThePredefinedScenarios() throws Exception {
+	void scenariosEndpointListsThePresetScenariosFirst() throws Exception {
 		mvc.perform(get("/api/v1/scenarios"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.defaultScenario").value("default-v1"))
-			.andExpect(jsonPath("$.scenarios[*].id").value(
+			.andExpect(jsonPath("$.scenarios[?(@.kind == 'PRESET')].id").value(
 					contains("default-v1", "costly-repayment-v1", "repayment-unavailable-v1", "unreliable-v1")))
 			.andExpect(jsonPath("$.scenarios[1].providers[0].cost").value(10))
 			.andExpect(jsonPath("$.scenarios[2].providers[0].available").value(false))

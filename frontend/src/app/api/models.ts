@@ -30,8 +30,13 @@ export interface ProviderInfo extends ProviderCharacteristics {
 
 export interface ScenarioInfo {
   id: string;
+  displayName: string;
   description: string | null;
+  kind: 'PRESET' | 'CUSTOM';
   seed: number;
+  isDefault: boolean;
+  createdAt: string;
+  archivedAt: string | null;
   providers: ProviderInfo[];
 }
 

@@ -36,7 +36,7 @@ flowchart TB
         FE["Frontend<br/>Angular session page, served by nginx"]
         BE["Backend<br/>Spring Boot: API, sessions, policies,<br/>scenarios, provider registry and simulators"]
         ML["ML service<br/>FastAPI: prediction and<br/>provider value estimation"]
-        DB[("PostgreSQL<br/>sessions, steps, predictions, decisions")]
+        DB[("PostgreSQL<br/>sessions, steps, predictions, decisions,<br/>scenario catalog")]
         FEAT[("Label-free feature file<br/>data/features/validation.csv")]
         ART[("Model artifacts and value reference<br/>ml-service/artifacts")]
         CFG[("Shared configuration<br/>config/")]
@@ -61,7 +61,7 @@ flowchart TB
 | Frontend | Angular 22, nginx | Session page: start a session with a record, policy and scenario; advance step by step or to the end; show decisions, observed information, predictions, costs and stop reasons. nginx forwards `/api` to the backend. |
 | Backend | Java 25, Spring Boot 4.1 | Public REST API, session lifecycle, acquisition policies, scenarios, provider registry, simulated providers, persistence |
 | ML service | Python 3.13, FastAPI, scikit-learn | Predicts the probability of default from any legal partial observation and estimates the expected information gain of each candidate provider |
-| PostgreSQL | PostgreSQL 18 | Sessions with scenario snapshots, provider attempts with decision details, prediction snapshots |
+| PostgreSQL | PostgreSQL 18 | Sessions with scenario snapshots, provider attempts with decision details, prediction snapshots, the provider scenario catalog |
 | Offline pipeline | Python, pandas, scikit-learn | Downloads and splits the dataset, trains and selects the model, builds the value reference, analyses provider value and the estimator |
 
 The ML service receives **only observed values, their mask and candidate provider IDs**, never a
@@ -80,7 +80,7 @@ flowchart TB
     PRED["prediction<br/>PredictionClient (HTTP):<br/>predict, estimateValue"]
     DS["dataset<br/>RestrictedRecordReader"]
     FEAT["feature<br/>FeatureConfiguration, ObservedFeatures"]
-    PER["persistence<br/>JdbcSessionRepository"]
+    PER["persistence<br/>JdbcSessionRepository,<br/>JdbcScenarioRepository"]
     API --> SES
     API --> SCN
     SES --> POL
@@ -89,6 +89,7 @@ flowchart TB
     SES --> SCN
     SES --> DS
     PER --> SES
+    PER --> SCN
     PRV --> SCN
     SIM --> PRV
     SIM --> DS
@@ -106,11 +107,11 @@ flowchart TB
 | `policy` | Deciding *acquire provider X* or *stop* from an `AcquisitionContext`, with explainable details | dataset, simulated providers, provider executor, persistence, `PredictionClient` |
 | `provider` | Provider interface, registry (definitions + scenario settings), executor (validation, timeouts, charging) | — |
 | `provider.simulated` | Simulated providers that reveal their own feature group from the complete records | — |
-| `scenario` | Loading, validating and choosing provider scenarios | — |
+| `scenario` | The scenario catalog: presets and custom scenarios, validation, selection, archiving | persistence (storage is behind `ScenarioRepository`) |
 | `prediction` | Client for the ML service (predictions and value estimates) | dataset, provider, scenario, session |
 | `dataset` | The only access to complete records, through two narrow methods | — |
 | `feature` | Shared feature grouping and the legal-observation rules | any other package |
-| `persistence` | SQL storage of sessions, steps and snapshots | — |
+| `persistence` | SQL storage of sessions, steps, snapshots and the scenario catalog | — |
 
 A policy may read the value-estimate *data type* from the `prediction` package, but it may not use
 the `PredictionClient`: the orchestrator asks for estimates and passes them in the context. The
@@ -311,18 +312,31 @@ the simulated latency.
 
 ### 7.4 Scenarios
 
-Every session chooses one predefined scenario when it is created (default `default-v1`) and stores
-a snapshot of it, so later edits of the scenario files do not change how the session continues or is
-explained. One backend serves sessions with different scenarios.
+All scenarios are stored in a catalog in PostgreSQL (migration V6). Every session chooses one
+selectable scenario when it is created (default `default-v1`) and stores a snapshot of it, so later
+changes to the catalog never change how the session continues or is explained. One backend serves
+sessions with different scenarios.
 
-| Scenario | Purpose |
-|---|---|
-| `default-v1` | Neutral: all providers cost 1, take 200 ms, are available and never fail |
-| `costly-repayment-v1` | Repayment History costs 10 |
-| `repayment-unavailable-v1` | Repayment History is unavailable |
-| `unreliable-v1` | Failures, latency jitter and timeouts |
+- **Presets** are shipped with the application (migrations) and cannot be deleted. The four
+  original scenarios keep their IDs and values; only friendly display names were added:
 
-These are demonstration scenarios; calibrated experimental scenarios are planned for Phase 4.
+  | Scenario | Display name | Purpose |
+  |---|---|---|
+  | `default-v1` | Neutral providers | All providers cost 1, take 200 ms, are available and never fail |
+  | `costly-repayment-v1` | Expensive Repayment History | Repayment History costs 10 |
+  | `repayment-unavailable-v1` | Repayment History unavailable | Repayment History is unavailable |
+  | `unreliable-v1` | Unreliable providers | Failures, latency jitter and timeouts |
+
+  These are demonstration scenarios, not calibrated to real providers.
+- **Custom scenarios** are created through the API with any valid values (for example as a
+  modified copy of a preset) and get a generated ID (`custom-` + 8 hex digits).
+- Stored scenarios are **immutable**: there is no update; the database refuses changes and deletes
+  with triggers. Deleting a custom scenario **archives** it: it is no longer selectable, but it can
+  still be read by its ID, and sessions keep their snapshot.
+
+Until Phase 3 the scenarios were JSON files read at startup; those files are kept in
+`config/archive/scenarios-v1/`, and tests (unit and end-to-end) check that the presets in the
+database have exactly their values.
 
 ### 7.5 Policies
 
@@ -420,20 +434,47 @@ erDiagram
         string model_version
         string feature_config_version
     }
+    PROVIDER_SCENARIO ||--|{ PROVIDER_SCENARIO_SETTING : "one per provider"
+    PROVIDER_SCENARIO {
+        string id PK
+        string display_name
+        string description
+        string kind "PRESET or CUSTOM"
+        bigint seed
+        timestamptz created_at
+        timestamptz archived_at "custom scenarios only"
+    }
+    PROVIDER_SCENARIO_SETTING {
+        string scenario_id PK
+        string provider_id PK
+        decimal cost
+        bigint latency_ms
+        bigint latency_jitter_ms
+        bigint timeout_ms
+        double failure_rate
+        boolean available
+    }
 ```
+
+Sessions reference their scenario only by ID and keep a full snapshot, so there is no foreign key
+from sessions to the catalog.
 
 Database constraints enforce: one attempt per provider per session; unique step and prediction
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V5).
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V6). The catalog tables also
+check every value range, and triggers refuse to change or delete stored scenarios.
 
 ## 9. API
 
 | Method and path | Purpose |
 |---|---|
 | `GET /api/v1/policies` | Policies with their versions, descriptions and decision parameters |
-| `GET /api/v1/scenarios` | Predefined scenarios with every provider's characteristics |
+| `GET /api/v1/scenarios` | Selectable catalog scenarios (default first, then presets, then custom ones) with every provider's characteristics |
+| `GET /api/v1/scenarios/{id}` | One scenario, also after it was deleted (archived) |
+| `POST /api/v1/scenarios` | Create a custom scenario |
+| `DELETE /api/v1/scenarios/{id}` | Delete (archive) a custom scenario |
 | `GET /api/v1/providers?scenarioId=` | Providers with their features and characteristics in a scenario (default if omitted) |
 | `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId"}` | Start a session (`scenarioId` optional); returns 201 with the initial prediction |
 | `GET /api/v1/sessions/{id}` | Observed values and mask, provider characteristics, acquired and remaining providers, predictions, steps with decision details, totals, stop reason and explanation |
@@ -442,14 +483,14 @@ managed by Flyway (`backend/src/main/resources/db/migration`, V1–V5).
 | `POST /internal/v1/acquisition-value` (ML service) | Expected information gain of candidate providers for observed values and mask |
 
 The two ML endpoints are not exposed outside the backend network. Errors have the form
-`{"error": "...", "message": "..."}`:
+`{"error": "...", "message": "..."}`, plus `details` when there are several problems:
 
 | Status | Codes |
 |---|---|
-| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `UNSUPPORTED_SCENARIO` |
-| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `NOT_FOUND` (unknown path) |
+| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `UNSUPPORTED_SCENARIO`, `INVALID_SCENARIO` (every invalid value in `details`) |
+| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `NOT_FOUND` (unknown path) |
 | 405 | `METHOD_NOT_ALLOWED` |
-| 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED` |
+| 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED`, `SCENARIO_PROTECTED` (a preset or the default cannot be deleted) |
 | 415 | `INVALID_REQUEST` (body is not JSON) |
 | 500 | `INTERNAL_ERROR` (a provider broke its contract, or an unexpected error; details only in the log) |
 | 502 | `ML_SERVICE_REJECTED` |
@@ -460,7 +501,7 @@ The two ML endpoints are not exposed outside the backend network. Errors have th
 | File | Content |
 |---|---|
 | `config/feature-groups.json` | Initial features, provider groups, excluded columns (read by Java and Python) |
-| `config/scenarios/*.json` | Provider cost, latency, jitter, timeout, availability and failure rate, plus a seed |
+| `config/archive/scenarios-v1/*.json` | The original Phase 3 scenario files (history; the scenarios now live in the database catalog) |
 | `config/policies/adaptive-v1.json` | Versioned parameters of the adaptive policy |
 | `data/dataset-source.json` | Dataset URL, checksum, split method and seed |
 | `backend/src/main/resources/application.yaml` | Backend settings; every path and URL can be overridden by environment variables |
@@ -498,9 +539,9 @@ locally and mounted.
 | Part | Tests | Main tools |
 |---|---|---|
 | ML service | 208 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 256, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| Backend | 268, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
-| Whole system | `scripts/smoke_test.py` (36 checks, 37 with `--compose`) | A fixed-order session and the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage) through the public API |
+| Whole system | `scripts/smoke_test.py` (42 checks, 43 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
 
@@ -524,12 +565,15 @@ locally and mounted.
 | D16 | Explicit `FULL_ACQUISITION` reference; `FIXED_ORDER` kept unchanged |
 | D17 | Scenarios chosen per session and stored as a snapshot; simulated timeouts and seeded jitter, separate from real HTTP timeouts |
 | D18 | Every acquire and stop decision stored with its details and explanation |
+| D19 | Replicate index in the seed of simulated outcomes; replicate 0 for interactive sessions keeps all earlier outcomes |
+| D20 | All provider scenarios in one PostgreSQL catalog: immutable presets and custom scenarios, archiving instead of deleting, session snapshots unchanged |
 
 ## 14. Not implemented yet
 
 - Budgeted baselines and further comparison strategies (random, cost-first, latency-first).
 - Batch experiment runner, experiment-run storage, offline evaluation of stored sessions with
   ROC-AUC, PR-AUC, cost, calls and time; sensitivity analysis of the adaptive parameters.
-- Calibrated experimental scenarios and the final evaluation on the test split.
+- The experimental scenario matrix and the final evaluation on the test split.
+- Catalog pages in the frontend (the API exists).
 - Comparison views in the frontend.
 - Authentication (the platform is a local research tool).

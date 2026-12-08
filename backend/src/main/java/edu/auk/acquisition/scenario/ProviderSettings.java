@@ -20,6 +20,17 @@ import java.math.BigDecimal;
 public record ProviderSettings(BigDecimal cost, long latencyMs, boolean available, double failureRate, Long timeoutMs,
 		long latencyJitterMs) {
 
+	/**
+	 * The cost is kept in one form (no trailing zeros, at least one decimal place: 1.0, 2.5, 10.0), so
+	 * equal costs from a file, the database or a request compare and serialize the same.
+	 */
+	public ProviderSettings {
+		if (cost != null) {
+			BigDecimal plain = cost.stripTrailingZeros();
+			cost = plain.scale() < 1 ? plain.setScale(1) : plain;
+		}
+	}
+
 	/** Settings without timeout and jitter. */
 	public ProviderSettings(BigDecimal cost, long latencyMs, boolean available, double failureRate) {
 		this(cost, latencyMs, available, failureRate, null, 0);
