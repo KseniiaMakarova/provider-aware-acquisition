@@ -32,6 +32,15 @@ public final class ExperimentExceptions {
 
 	}
 
+	/** The run has not been evaluated yet. */
+	public static class EvaluationNotFoundException extends RuntimeException {
+
+		public EvaluationNotFoundException(UUID id) {
+			super("Experiment " + id + " has not been evaluated yet");
+		}
+
+	}
+
 	/** Only one run can be queued or running at a time. */
 	public static class ExperimentInProgressException extends RuntimeException {
 

@@ -227,6 +227,72 @@ public class ExperimentService {
 		return repository.list(limit);
 	}
 
+	/** JSON keys that would carry per-record data; an evaluation holds aggregates only. */
+	static final Set<String> PER_RECORD_KEYS = Set.of("recordId", "recordIds", "label", "labels",
+			"finalProbability", "probabilities");
+
+	/**
+	 * Stores the offline evaluation of a completed validation run (or why it could not be evaluated),
+	 * replacing an earlier one. Test runs are refused until the freeze manifest exists.
+	 *
+	 * @param body the evaluator's payload, or {@code {"error": "..."}}
+	 */
+	public void storeEvaluation(UUID id, Map<String, Object> body) {
+		ExperimentRun run = get(id);
+		if (run.status() != ExperimentRun.Status.COMPLETED) {
+			throw new ExperimentStateException("Experiment " + id + " is " + run.status() + "; only completed runs"
+					+ " are evaluated");
+		}
+		if (!"validation".equals(run.datasetSplit())) {
+			throw new ExperimentStateException("Test runs are evaluated only with the freeze manifest");
+		}
+		if (body.containsKey("error")) {
+			repository.storeEvaluation(id, new ExperimentRepository.StoredEvaluation("ERROR", null, null, null,
+					String.valueOf(body.get("error")), clock.instant()));
+			return;
+		}
+		List<String> problems = new ArrayList<>();
+		if (!id.toString().equals(body.get("experimentId"))) {
+			problems.add("experimentId: must be " + id);
+		}
+		if (!run.configHash().equals(body.get("configHash"))) {
+			problems.add("configHash: does not match the run");
+		}
+		if (!(body.get("evaluatorVersion") instanceof String) || !(body.get("labelsSha256") instanceof String)
+				|| !(body.get("groups") instanceof List<?>)) {
+			problems.add("evaluatorVersion, labelsSha256 and groups are required");
+		}
+		perRecordKeys(body, "", problems);
+		if (!problems.isEmpty()) {
+			throw new InvalidExperimentException(problems);
+		}
+		repository.storeEvaluation(id, new ExperimentRepository.StoredEvaluation("OK",
+				(String) body.get("evaluatorVersion"), (String) body.get("labelsSha256"), JSON.writeValueAsString(body),
+				null, clock.instant()));
+		log.info("Stored the evaluation of experiment {}", id);
+	}
+
+	private static void perRecordKeys(Object value, String path, List<String> problems) {
+		if (value instanceof Map<?, ?> map) {
+			map.forEach((k, v) -> {
+				if (PER_RECORD_KEYS.contains(String.valueOf(k))) {
+					problems.add(path + k + ": an evaluation holds aggregates only, no per-record values");
+				}
+				perRecordKeys(v, path + k + ".", problems);
+			});
+		}
+		else if (value instanceof List<?> list) {
+			list.forEach(v -> perRecordKeys(v, path, problems));
+		}
+	}
+
+	/** @throws ExperimentStateException if the run has no evaluation yet */
+	public ExperimentRepository.StoredEvaluation evaluation(UUID id) {
+		get(id);
+		return repository.evaluation(id)
+			.orElseThrow(() -> new ExperimentExceptions.EvaluationNotFoundException(id));
+	}
+
 	/** Asks a queued or running run to stop after its current batch; finished units are kept. */
 	public ExperimentRun cancel(UUID id) {
 		ExperimentRun run = get(id);

@@ -54,6 +54,9 @@ class JdbcExperimentRepository implements ExperimentRepository {
 	private static final TypeReference<List<UnitResult.StepTrace>> STEPS = new TypeReference<>() {
 	};
 
+	private static final String EVALUATED =
+			"EXISTS (SELECT 1 FROM experiment_evaluation e WHERE e.run_id = r.id) AS evaluated";
+
 	/** Results read per query when exporting a whole run. */
 	static final int EXPORT_CHUNK = 5000;
 
@@ -103,12 +106,15 @@ class JdbcExperimentRepository implements ExperimentRepository {
 
 	@Override
 	public Optional<ExperimentRun> find(UUID id) {
-		return jdbc.sql("SELECT * FROM experiment_run WHERE id = :id").param("id", id).query(this::mapRun).optional();
+		return jdbc.sql("SELECT r.*, " + EVALUATED + " FROM experiment_run r WHERE r.id = :id")
+			.param("id", id)
+			.query(this::mapRun)
+			.optional();
 	}
 
 	@Override
 	public List<ExperimentRun> list(int limit) {
-		return jdbc.sql("SELECT * FROM experiment_run ORDER BY created_at DESC LIMIT :limit")
+		return jdbc.sql("SELECT r.*, " + EVALUATED + " FROM experiment_run r ORDER BY r.created_at DESC LIMIT :limit")
 			.param("limit", limit)
 			.query(this::mapRun)
 			.list();
@@ -236,6 +242,36 @@ class JdbcExperimentRepository implements ExperimentRepository {
 		}
 		jdbc.sql("UPDATE experiment_run SET done_units = done_units + :done, failed_units = failed_units + :failed"
 				+ " WHERE id = :id").param("done", done).param("failed", failed).param("id", runId).update();
+	}
+
+	@Override
+	public void storeEvaluation(UUID runId, StoredEvaluation e) {
+		jdbc.sql("""
+				INSERT INTO experiment_evaluation (run_id, status, evaluator_version, labels_sha256, payload, error,
+				    evaluated_at)
+				VALUES (:id, :status, :version, :sha, CAST(:payload AS jsonb), :error, :at)
+				ON CONFLICT (run_id) DO UPDATE SET status = EXCLUDED.status,
+				    evaluator_version = EXCLUDED.evaluator_version, labels_sha256 = EXCLUDED.labels_sha256,
+				    payload = EXCLUDED.payload, error = EXCLUDED.error, evaluated_at = EXCLUDED.evaluated_at
+				""")
+			.param("id", runId)
+			.param("status", e.status())
+			.param("version", e.evaluatorVersion())
+			.param("sha", e.labelsSha256())
+			.param("payload", e.payloadJson())
+			.param("error", e.error())
+			.param("at", utc(e.evaluatedAt()))
+			.update();
+	}
+
+	@Override
+	public Optional<StoredEvaluation> evaluation(UUID runId) {
+		return jdbc.sql("SELECT * FROM experiment_evaluation WHERE run_id = :id")
+			.param("id", runId)
+			.query((rs, n) -> new StoredEvaluation(rs.getString("status"), rs.getString("evaluator_version"),
+					rs.getString("labels_sha256"), rs.getString("payload"), rs.getString("error"),
+					instant(rs, "evaluated_at")))
+			.optional();
 	}
 
 	@Override
@@ -388,7 +424,8 @@ class JdbcExperimentRepository implements ExperimentRepository {
 				rs.getString("feature_config_version"), rs.getString("model_version"), rs.getString("reference_version"),
 				rs.getString("code_version"), rs.getString("config_hash"), rs.getInt("total_units"),
 				rs.getInt("done_units"), rs.getInt("failed_units"), rs.getBoolean("cancel_requested"),
-				rs.getString("error"), instant(rs, "created_at"), instant(rs, "started_at"), instant(rs, "finished_at"));
+				rs.getString("error"), instant(rs, "created_at"), instant(rs, "started_at"), instant(rs, "finished_at"),
+				rs.getBoolean("evaluated"));
 	}
 
 	private static UnitResult mapResult(ResultSet rs) throws SQLException {

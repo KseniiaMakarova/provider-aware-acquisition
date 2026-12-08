@@ -23,8 +23,9 @@ importance and repayment first, cost first, latency first, random, a simple unce
 initial information only) with optional budgets; provider scenarios with simulated
 failures and timeouts, kept in a database catalog of presets and custom scenarios; persisted
 sessions with an explanation of every decision; batch experiment runs with stored, exportable
-results; and an Angular page to run and inspect sessions. The offline evaluation with labels, the
-experimental scenario matrix, the new interface and the final evaluation are being added in Phase 4.
+results and their offline evaluation with labels (aggregates only); and an Angular page to run and
+inspect sessions. The experimental scenario matrix, the new interface and the final evaluation are
+being added in Phase 4.
 
 ## Architecture
 
@@ -134,8 +135,8 @@ Open http://localhost:4200, choose a validation record (for example 4, 12, 18, 2
 and a provider scenario, start the session and press **Next step** or **Run to end**.
 
 Run the end-to-end checks (a fixed-order session, the MVP scenarios, the comparison strategies, a
-small batch experiment and the scenario catalog: 56 checks, plus one for the frontend page with
-`--compose`):
+small batch experiment and the scenario catalog: 56 checks, plus the frontend page and the
+evaluator with `--compose`):
 
 ```bash
 python scripts/smoke_test.py            # services already running (option A or B)

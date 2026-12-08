@@ -41,6 +41,7 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `POST /api/v1/experiments` | Start a batch run (records, policies, scenarios, replicates); 409 `EXPERIMENT_IN_PROGRESS` while another runs |
 | `GET /api/v1/experiments[/{id}]`, `POST /{id}/cancel`, `POST /{id}/resume` | Runs and their progress; cancel or resume |
 | `GET /api/v1/experiments/{id}/summary`, `/results`, `/export?format=csv` or `json` | Aggregates, unit results and exports (no feature values or labels) |
+| `GET /api/v1/experiments/{id}/evaluation`; `PUT` by the evaluator | Label-based metrics computed offline (aggregates only; per-record values and test runs are refused) |
 | `GET /actuator/health` | Health check |
 
 Every session runs with one scenario, chosen when it is created and stored with it as a snapshot, so later

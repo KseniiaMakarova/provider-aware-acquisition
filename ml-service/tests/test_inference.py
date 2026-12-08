@@ -195,7 +195,7 @@ def test_startup_fails_for_a_model_of_another_feature_configuration(artifacts, c
 
 # --- Boundary: online inference is independent of data, training and analysis code ---
 
-FORBIDDEN = ("ml_service.data", "ml_service.training", "ml_service.analysis")
+FORBIDDEN = ("ml_service.data", "ml_service.training", "ml_service.analysis", "ml_service.evaluation")
 INFERENCE_SOURCES = [
     *(Path(__file__).parents[1] / "src" / "ml_service" / "inference").glob("*.py"),
     Path(__file__).parents[1] / "src" / "ml_service" / "artifacts.py",

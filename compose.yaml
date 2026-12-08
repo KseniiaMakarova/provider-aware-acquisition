@@ -78,5 +78,22 @@ services:
     depends_on:
       - backend
 
+  # Offline evaluator: computes label-based quality metrics of completed validation runs and stores
+  # aggregates through the backend API. It is the only container with labels, and it gets only the
+  # validation label file (ID, label); no features, no test labels.
+  evaluator:
+    profiles: [app]
+    image: provider-aware-acquisition/ml-service:local
+    command: ["python", "-m", "ml_service.evaluation", "watch", "--backend", "http://backend:8080",
+              "--labels-dir", "/labels"]
+    volumes:
+      - ./data/labels/validation.csv:/labels/validation.csv:ro
+    # Not a web server: the image's health check of port 8000 does not apply.
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_started
+
 volumes:
   postgres-data:

@@ -41,6 +41,8 @@ flowchart TB
         ART[("Model artifacts and value reference<br/>ml-service/artifacts")]
         CFG[("Shared configuration<br/>config/")]
         OFF["Offline Python pipeline<br/>prepare data, train, build reference, analyse"]
+        EV["Evaluator<br/>Python: label-based metrics<br/>of experiment runs"]
+        LAB[("Label-only file<br/>data/labels/validation.csv")]
         RAW[("Restricted files<br/>data/restricted: features + labels")]
     end
     U --> FE
@@ -54,6 +56,9 @@ flowchart TB
     OFF --> RAW
     OFF --> FEAT
     OFF --> ART
+    OFF --> LAB
+    LAB -->|"read-only"| EV
+    EV -->|"GET results, PUT aggregates<br/>(REST)"| BE
 ```
 
 | Container | Technology | Responsibility |
@@ -63,6 +68,7 @@ flowchart TB
 | ML service | Python 3.13, FastAPI, scikit-learn | Predicts the probability of default from any legal partial observation and estimates the expected information gain of each candidate provider |
 | PostgreSQL | PostgreSQL 18 | Sessions with scenario snapshots, provider attempts with decision details, prediction snapshots, the provider scenario catalog |
 | Offline pipeline | Python, pandas, scikit-learn | Downloads and splits the dataset, trains and selects the model, builds the value reference, analyses provider value and the estimator |
+| Evaluator | Python (same image as the ML service) | Joins the results of completed validation runs with the label-only file and stores label-based metrics (aggregates only) through the backend API |
 
 The ML service receives **only observed values, their mask and candidate provider IDs**, never a
 record identifier, so it cannot look up anything else. The frontend talks only to the backend.
@@ -164,7 +170,8 @@ flowchart LR
 | Policies cannot reach data or outcomes | `AcquisitionContext` has no record identifier; policies see scenario-derived probabilities, never the simulated draw of a call; ArchUnit rules | Architecture tests, including a rule against `PredictionClient` |
 | Missing ≠ zero | Missing values come only from the mask; masks must be whole groups | Java and Python mask tests; zero-value tests |
 | Online inference independent of training data | `ml_service.inference` imports no data/training/analysis code | Static and runtime import tests |
-| Physical separation in containers | Backend container mounts only the validation feature file; ML container mounts only model artifacts and has no published port | Verified in the running Compose stack |
+| Physical separation in containers | Backend container mounts only the validation feature file; ML container mounts only model artifacts and has no published port; the evaluator container mounts only the validation label file (ID, label) | Verified in the running Compose stack |
+| Labels reach the platform only as aggregates | The evaluator sends metrics with intervals; the backend refuses evaluation payloads with per-record keys (`recordId`, `label`, `finalProbability`, ...) and test-split runs (until the freeze manifest) | Python and backend tests; smoke test checks the stored evaluation |
 
 ## 6. Feature grouping, model and value estimation
 
@@ -434,7 +441,27 @@ flowchart LR
   failures, timeouts, the stop reason and every call (provider, outcome, probability after, EIG and
   score at the decision); never feature values or labels. The summary gives cost and simulated time
   (mean, median, 95th percentile), calls, stop reasons and provider use per policy and scenario.
-  Label-based quality metrics are computed offline by the evaluator (planned).
+  Label-based quality metrics are computed by the evaluator (below).
+
+### 7.7 Offline evaluation
+
+The evaluator (`python -m ml_service.evaluation`, and the `evaluator` container that watches for
+completed validation runs) reads a run's results through the API, joins them with the label-only
+file of the run's split and stores aggregates through `PUT /api/v1/experiments/{id}/evaluation`:
+
+- per policy and scenario: ROC-AUC, PR-AUC (average precision), log loss (nats) and Brier score
+  of the final probabilities, plus cost, simulated time, attempts, acquisitions, failures and
+  timeouts; each with a 95% interval;
+- paired differences of every configuration against full acquisition without a budget, in the same
+  scenario;
+- groups of configurations whose provider calls are identical for every record and replicate, so
+  the same behavior is never counted as two baselines (decision 003);
+- the label file's SHA-256, the bootstrap settings and the evaluator version.
+
+Every metric is computed within a replicate over all records and averaged over replicates.
+Intervals come from a paired bootstrap over records (2,000 samples): one set of record weights is
+used for every configuration, scenario and replicate, so differences stay paired by record and by
+simulated outcome. Test-split runs are refused until the freeze manifest exists.
 
 ## 8. Data model
 
@@ -561,7 +588,7 @@ Database constraints enforce: one attempt per provider per session; unique step 
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V8). The catalog tables also
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V9; V9 stores one evaluation per run). The catalog tables also
 check every value range, and triggers refuse to change or delete stored scenarios.
 
 ## 9. API
@@ -585,6 +612,7 @@ check every value range, and triggers refuse to change or delete stored scenario
 | `GET /api/v1/experiments/{id}/summary` | Cost, simulated time, calls, stop reasons and provider use per policy and scenario |
 | `GET /api/v1/experiments/{id}/results?page=&size=&policyIndex=&scenarioIndex=&recordId=` | Unit results |
 | `GET /api/v1/experiments/{id}/export?format=csv` or `json` | All results (CSV), or the run with record IDs and all results (JSON) |
+| `GET /api/v1/experiments/{id}/evaluation`, `PUT` (evaluator only) | Label-based metrics with intervals, paired differences and groups of identical behavior (aggregates only) |
 | `POST /internal/v1/predict` (ML service) | Probability for observed values and mask |
 | `POST /internal/v1/acquisition-value` (ML service) | Expected information gain of candidate providers for observed values and mask |
 
@@ -594,7 +622,7 @@ The two ML endpoints are not exposed outside the backend network. Errors have th
 | Status | Codes |
 |---|---|
 | 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `INVALID_POLICY`, `INVALID_SCENARIO` and `INVALID_EXPERIMENT` (every invalid value in `details`), `UNSUPPORTED_SCENARIO` |
-| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `EXPERIMENT_NOT_FOUND`, `NOT_FOUND` (unknown path) |
+| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `EXPERIMENT_NOT_FOUND`, `EVALUATION_NOT_FOUND`, `NOT_FOUND` (unknown path) |
 | 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED`, `SCENARIO_PROTECTED` (a preset or the default cannot be deleted), `EXPERIMENT_IN_PROGRESS` (another run is active), `EXPERIMENT_STATE` (for example resuming a completed run) |
 | 415 | `INVALID_REQUEST` (body is not JSON) |
@@ -642,16 +670,17 @@ users. The dataset, model and value reference are not part of any image; they ar
 locally and mounted. The ML service runs several worker processes (`ML_WORKERS`, default 4 in
 Compose) with one computation thread each (`OMP_NUM_THREADS=1`): the model scores small batches, and
 one Python process serves one CPU-bound request at a time, so parallel experiment units need
-parallel processes.
+parallel processes. The `evaluator` container uses the same image with another command and mounts
+only `data/labels/validation.csv`.
 
 ## 12. Testing
 
 | Part | Tests | Main tools |
 |---|---|---|
-| ML service | 213 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 315, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| ML service | 224 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
+| Backend | 316, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
-| Whole system | `scripts/smoke_test.py` (56 checks, 57 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
+| Whole system | `scripts/smoke_test.py` (56 checks; 58 with `--compose`, which adds the frontend page and the evaluator) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
 
@@ -679,11 +708,11 @@ parallel processes.
 | D20 | All provider scenarios in one PostgreSQL catalog: immutable presets and custom scenarios, archiving instead of deleting, session snapshots unchanged |
 | D21 | Comparison strategies as policy families with presets; budgets enforced centrally for every policy; complete policy configuration stored per session (decision 003) |
 | D22 | Experiment units run through the session service and orchestrator with in-memory storage and a run cache; one active run; resumable batches; results without feature values or labels |
+| D23 | Label-based metrics only from the offline evaluator, which alone reads a label-only file and stores aggregates through the API; per-replicate metrics and a paired record bootstrap |
 
 ## 14. Not implemented yet
 
-- Offline evaluation of experiment results with labels (ROC-AUC, PR-AUC, log loss, Brier score
-  with intervals); sensitivity analysis of the adaptive parameters.
+- Sensitivity analysis of the adaptive parameters and the validation study.
 - The experimental scenario matrix and the final evaluation on the test split.
 - Catalog pages in the frontend (the API exists).
 - Experiment and comparison views in the frontend (the API exists).
