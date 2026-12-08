@@ -16,6 +16,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentInProgressException;
+import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentNotFoundException;
+import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentStateException;
+import edu.auk.acquisition.experiment.ExperimentExceptions.InvalidExperimentException;
 import edu.auk.acquisition.policy.PolicyExceptions.InvalidPolicyException;
 import edu.auk.acquisition.policy.PolicyExceptions.UnknownPolicyException;
 import edu.auk.acquisition.prediction.PredictionRejectedException;
@@ -67,6 +71,32 @@ class ApiExceptionHandler {
 	@ExceptionHandler(UnknownPolicyException.class)
 	ResponseEntity<ApiError> unsupportedPolicy(UnknownPolicyException e) {
 		return error(HttpStatus.BAD_REQUEST, "UNSUPPORTED_POLICY", e.getMessage());
+	}
+
+	@ExceptionHandler(InvalidExperimentException.class)
+	ResponseEntity<ApiError> invalidExperiment(InvalidExperimentException e) {
+		return ResponseEntity.badRequest()
+			.body(new ApiError("INVALID_EXPERIMENT", "The experiment has invalid or missing values", e.problems()));
+	}
+
+	@ExceptionHandler(ExperimentNotFoundException.class)
+	ResponseEntity<ApiError> experimentNotFound(ExperimentNotFoundException e) {
+		return error(HttpStatus.NOT_FOUND, "EXPERIMENT_NOT_FOUND", e.getMessage());
+	}
+
+	@ExceptionHandler(ExperimentInProgressException.class)
+	ResponseEntity<ApiError> experimentInProgress(ExperimentInProgressException e) {
+		return error(HttpStatus.CONFLICT, "EXPERIMENT_IN_PROGRESS", e.getMessage());
+	}
+
+	@ExceptionHandler(ExperimentStateException.class)
+	ResponseEntity<ApiError> experimentState(ExperimentStateException e) {
+		return error(HttpStatus.CONFLICT, "EXPERIMENT_STATE", e.getMessage());
+	}
+
+	@ExceptionHandler(Paging.InvalidPagingException.class)
+	ResponseEntity<ApiError> invalidPaging(Paging.InvalidPagingException e) {
+		return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", e.getMessage());
 	}
 
 	@ExceptionHandler(InvalidPolicyException.class)

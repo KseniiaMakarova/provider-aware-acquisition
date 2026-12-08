@@ -22,9 +22,9 @@ provider is worth its price; full acquisition and simple comparison strategies (
 importance and repayment first, cost first, latency first, random, a simple uncertainty threshold,
 initial information only) with optional budgets; provider scenarios with simulated
 failures and timeouts, kept in a database catalog of presets and custom scenarios; persisted
-sessions with an explanation of every decision; and an Angular page to run and inspect sessions.
-The batch experiment runner, the experimental scenario matrix and the final evaluation are
-being added in Phase 4.
+sessions with an explanation of every decision; batch experiment runs with stored, exportable
+results; and an Angular page to run and inspect sessions. The offline evaluation with labels, the
+experimental scenario matrix, the new interface and the final evaluation are being added in Phase 4.
 
 ## Architecture
 
@@ -133,8 +133,9 @@ the Python interpreter of the `ml-service` module.
 Open http://localhost:4200, choose a validation record (for example 4, 12, 18, 27 or 150), a policy
 and a provider scenario, start the session and press **Next step** or **Run to end**.
 
-Run the end-to-end checks (a fixed-order session, the MVP scenarios, the comparison strategies and
-the scenario catalog: 49 checks, plus one for the frontend page with `--compose`):
+Run the end-to-end checks (a fixed-order session, the MVP scenarios, the comparison strategies, a
+small batch experiment and the scenario catalog: 56 checks, plus one for the frontend page with
+`--compose`):
 
 ```bash
 python scripts/smoke_test.py            # services already running (option A or B)
@@ -150,6 +151,8 @@ curl http://localhost:8080/api/v1/scenarios/unreliable-v1
 curl -X POST http://localhost:8080/api/v1/sessions -H "Content-Type: application/json" -d "{\"recordId\": \"4\", \"policyId\": \"ADAPTIVE\", \"scenarioId\": \"costly-repayment-v1\"}"
 curl -X POST http://localhost:8080/api/v1/sessions/<sessionId>/advance
 curl http://localhost:8080/api/v1/sessions/<sessionId>
+curl -X POST http://localhost:8080/api/v1/experiments -H "Content-Type: application/json" -d "{\"name\": \"first run\", \"records\": {\"mode\": \"SAMPLE\", \"sampleSize\": 100, \"seed\": 1}, \"scenarioIds\": [\"default-v1\"], \"policies\": [{\"policyId\": \"ADAPTIVE\"}, {\"policyId\": \"REPAYMENT_FIRST\"}]}"
+curl http://localhost:8080/api/v1/experiments/<experimentId>/summary
 ```
 
 In Windows PowerShell write `curl.exe` instead of `curl`.

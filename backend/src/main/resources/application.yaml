@@ -32,6 +32,15 @@ acquisition:
     read-timeout: 3s
   # A crashed /advance releases its claim on the session after this time.
   advance-lease: 30s
+  experiments:
+    # Units run in parallel and units stored per batch (cancellation is checked between batches).
+    threads: ${EXPERIMENT_THREADS:4}
+    batch-size: ${EXPERIMENT_BATCH_SIZE:500}
+    max-units: ${EXPERIMENT_MAX_UNITS:5000000}
+    # Attempts of a unit while the ML service is temporarily unavailable.
+    retries: 3
+    # Stored with every run; set CODE_VERSION to the Git commit, e.g. CODE_VERSION=$(git rev-parse --short HEAD).
+    code-version: ${CODE_VERSION:not-set}
 
 management:
   endpoints:

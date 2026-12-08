@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
@@ -49,9 +51,20 @@ public class SessionService {
 
 	private final Clock clock;
 
+	private final boolean logSessions;
+
+	@Autowired
 	public SessionService(InitialInformationLoader initialLoader, PredictionClient predictionClient,
 			SessionRepository repository, ProviderRegistry providers, ScenarioCatalog scenarios, PolicyCatalog policies,
 			FeatureConfiguration config, Clock clock) {
+		this(initialLoader, predictionClient, repository, providers, scenarios, policies, config, clock, true);
+	}
+
+	/** @param logSessions whether new sessions are logged at INFO level (batch experiments: DEBUG) */
+	public SessionService(InitialInformationLoader initialLoader, PredictionClient predictionClient,
+			SessionRepository repository, ProviderRegistry providers, ScenarioCatalog scenarios, PolicyCatalog policies,
+			FeatureConfiguration config, Clock clock, boolean logSessions) {
+		this.logSessions = logSessions;
 		this.initialLoader = initialLoader;
 		this.predictionClient = predictionClient;
 		this.repository = repository;
@@ -91,15 +104,24 @@ public class SessionService {
 	 * parameters or a budget). The configuration is stored with the session.
 	 */
 	public SessionHistory create(String recordId, PolicyConfiguration policy, String scenarioId, int replicate) {
+		ProviderScenario scenario = scenarioId == null ? scenarios.defaultScenario()
+				: scenarios.find(scenarioId)
+					.orElseThrow(() -> new UnsupportedScenarioException(scenarioId,
+							scenarios.all().stream().map(ProviderScenario::version).toList()));
+		return create(recordId, policy, scenario, replicate);
+	}
+
+	/**
+	 * Creates a session that runs with the given scenario snapshot, whether or not it is still
+	 * selectable in the catalog (experiment runs keep the scenarios they were started with).
+	 */
+	public SessionHistory create(String recordId, PolicyConfiguration policy, ProviderScenario scenario,
+			int replicate) {
 		if (replicate < 0) {
 			throw new IllegalArgumentException("replicate must be zero or positive");
 		}
 		long start = System.nanoTime();
 		String policyId = policy.presetId() != null ? policy.presetId() : policy.family();
-		ProviderScenario scenario = scenarioId == null ? scenarios.defaultScenario()
-				: scenarios.find(scenarioId)
-					.orElseThrow(() -> new UnsupportedScenarioException(scenarioId,
-							scenarios.all().stream().map(ProviderScenario::version).toList()));
 		ObservedFeatures observed;
 		try {
 			observed = initialLoader.load(recordId);
@@ -118,9 +140,19 @@ public class SessionService {
 		PredictionSnapshot initial = new PredictionSnapshot(0, prediction.probability(), observed.mask(),
 				prediction.modelVersion(), prediction.featureConfigVersion(), now);
 		repository.insertNew(session, initial);
-		log.info("Created session {} for record {} with policy {} ({}) and scenario {}: initial probability {}",
+		log.atLevel(logSessions ? Level.INFO : Level.DEBUG)
+			.log("Created session {} for record {} with policy {} ({}) and scenario {}: initial probability {}",
 				session.id(), recordId, policyId, policy.key(), scenario.version(), prediction.probability());
 		return new SessionHistory(session, List.of(initial), List.of());
+	}
+
+	/** Sessions, newest first. */
+	public List<SessionSummary> list(SessionSummary.Filter filter, int offset, int limit) {
+		return repository.list(filter, offset, limit);
+	}
+
+	public int count(SessionSummary.Filter filter) {
+		return repository.count(filter);
 	}
 
 	/** @throws SessionNotFoundException if no such session exists */

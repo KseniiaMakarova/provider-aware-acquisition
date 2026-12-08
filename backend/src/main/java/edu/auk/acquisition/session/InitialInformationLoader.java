@@ -1,5 +1,7 @@
 package edu.auk.acquisition.session;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import edu.auk.acquisition.dataset.RestrictedRecordReader;
@@ -23,6 +25,11 @@ public class InitialInformationLoader {
 	 */
 	public ObservedFeatures load(String recordId) {
 		return ObservedFeatures.of(reader.initialFeatures(recordId), config);
+	}
+
+	/** IDs of the records sessions can be created for, in numeric order. */
+	public List<String> recordIds() {
+		return reader.recordIds();
 	}
 
 	/** Dataset split whose records sessions are created from. */

@@ -28,6 +28,12 @@ services:
     profiles: [app]
     build: ./ml-service
     image: provider-aware-acquisition/ml-service:local
+    environment:
+      # One thread per request: the model scores small batches, and per-request thread pools
+      # compete with each other when several requests run at once.
+      OMP_NUM_THREADS: "1"
+      # Worker processes, so requests of parallel experiment units run in parallel.
+      ML_WORKERS: ${ML_WORKERS:-4}
     volumes:
       - ./config/feature-groups.json:/config/feature-groups.json:ro
       - ./ml-service/artifacts:/artifacts:ro
@@ -50,6 +56,7 @@ services:
       DATASET_ACCESS_MODE: DEVELOPMENT
       DATASET_FEATURES_DIR: /data/features
       ML_SERVICE_URL: http://ml-service:8000
+      CODE_VERSION: ${CODE_VERSION:-not-set}
     volumes:
       - ./config/feature-groups.json:/config/feature-groups.json:ro
       - ./config/policies:/config/policies:ro

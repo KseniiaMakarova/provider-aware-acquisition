@@ -392,8 +392,49 @@ with the highest strictly positive score (ties: configuration order) and stops w
 
 Every decision stores its details: policy and version, parameters, the estimate's method and
 versions and, for every provider, its status (`FEASIBLE`, `ACQUIRED`, `FAILED_EARLIER`,
-`UNAVAILABLE`), characteristics, success probability, expected time and, for the adaptive policy,
-expected information gain, price, score and whether it was chosen.
+`UNAVAILABLE`, `OVER_BUDGET`), characteristics, success probability, expected time and, for the
+adaptive policy, expected information gain, price, score and whether it was chosen.
+
+### 7.6 Experiment runs
+
+A run evaluates policy configurations on records of the served split under scenario snapshots. A
+**unit** is one record under one policy configuration, scenario and replicate. Replicates (1, 2, ...)
+are used only where outcomes can differ: in stochastic scenarios (a failure rate strictly between
+0 and 1, or latency jitter) and for the `RANDOM` policy; other units run once.
+
+```mermaid
+flowchart LR
+    REQ["POST /experiments<br/>records, policies, scenarios, replicates"] --> VAL["Validate everything,<br/>store run with snapshots,<br/>config hash, versions"]
+    VAL --> Q[("experiment_run<br/>QUEUED")]
+    Q --> RUN["Runner (background):<br/>units in batches, small thread pool"]
+    RUN --> UNIT["Unit = normal session:<br/>SessionService + AcquisitionOrchestrator<br/>(in-memory storage, cached ML client)"]
+    UNIT --> RES[("experiment_result<br/>one row per unit")]
+    RES --> SUM["Summary and export<br/>(no labels)"]
+```
+
+- **Same code path.** Each unit is created and advanced by the same `SessionService` and
+  `AcquisitionOrchestrator` as interactive sessions, with the same policies, budgets, executor and
+  simulated providers. Only two parts differ: sessions are kept in memory (not written to the
+  session tables) and the ML client is cached for the run. Tests and the smoke test check that
+  units give exactly the results of interactive sessions.
+- **Cache.** Predictions and value estimates are deterministic functions of their inputs, so each
+  is computed once per run. The key holds the observed values and mask, `K` and the candidate; EIG of
+  a candidate does not depend on the other candidates. The first response fixes the model, reference
+  and method versions; a response with other versions stops the run instead of mixing them.
+- **Lifecycle.** `QUEUED`, `RUNNING`, then `COMPLETED`, `CANCELLED` (between batches) or `FAILED`
+  (for example when the ML service stays unavailable after retries). Results are stored per batch
+  and are unique per unit, so a failed or cancelled run can be **resumed** and only missing units
+  run. Runs that were active when the backend stopped are marked failed at startup and can be
+  resumed. Only one run can be queued or running at a time (a database index enforces it);
+  interactive sessions keep working meanwhile.
+- **Provenance.** A run stores its record IDs, complete policy configurations (with keys), scenario
+  snapshots, replicates, feature configuration, model and reference versions, the code version
+  (`CODE_VERSION`) and a SHA-256 hash of its configuration.
+- **Results** hold probabilities, costs, simulated and real times, attempts, acquisitions,
+  failures, timeouts, the stop reason and every call (provider, outcome, probability after, EIG and
+  score at the decision); never feature values or labels. The summary gives cost and simulated time
+  (mean, median, 95th percentile), calls, stop reasons and provider use per policy and scenario.
+  Label-based quality metrics are computed offline by the evaluator (planned).
 
 ## 8. Data model
 
@@ -472,6 +513,45 @@ erDiagram
         double failure_rate
         boolean available
     }
+    EXPERIMENT_RUN ||--o{ EXPERIMENT_RESULT : "one per unit"
+    EXPERIMENT_RUN {
+        uuid id PK
+        string name
+        string status "QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED"
+        string dataset_split
+        jsonb record_selection
+        jsonb record_ids
+        int replicates
+        jsonb policies "complete configurations"
+        jsonb scenarios "snapshots"
+        string model_version
+        string reference_version
+        string code_version
+        string config_hash
+        int total_units
+        int done_units
+        int failed_units
+        boolean cancel_requested
+    }
+    EXPERIMENT_RESULT {
+        uuid run_id PK
+        int policy_index PK
+        int scenario_index PK
+        string record_id PK
+        int replicate PK
+        string status "OK or ERROR"
+        double initial_probability
+        double final_probability
+        decimal total_cost
+        bigint simulated_ms
+        int attempts
+        int acquisitions
+        int failures
+        int timeouts
+        string stop_reason
+        jsonb steps "provider, outcome, probability after, EIG, score"
+        bigint execution_us
+    }
 ```
 
 Sessions reference their scenario only by ID and keep a full snapshot, so there is no foreign key
@@ -481,7 +561,7 @@ Database constraints enforce: one attempt per provider per session; unique step 
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V7). The catalog tables also
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V8). The catalog tables also
 check every value range, and triggers refuse to change or delete stored scenarios.
 
 ## 9. API
@@ -497,6 +577,14 @@ check every value range, and triggers refuse to change or delete stored scenario
 | `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId", "policyParameters", "budget"}` | Start a session with a policy preset (`scenarioId`, `policyParameters` and `budget` optional); returns 201 with the initial prediction |
 | `GET /api/v1/sessions/{id}` | Observed values and mask, provider characteristics, acquired and remaining providers, predictions, steps with decision details, totals, stop reason and explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
+| `GET /api/v1/records?page=&size=&search=` | Records of the served split with their initial information only (no risk score) |
+| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=` | Stored sessions, newest first, with their outcome so far |
+| `POST /api/v1/experiments` | Start a run: `name`, `records` (`ALL`, `SAMPLE` with size and seed, or `LIST`), `policies` (presets with optional parameters and budget), `scenarioIds`, `replicates` |
+| `GET /api/v1/experiments`, `GET /api/v1/experiments/{id}` | Runs with configuration, versions and progress |
+| `POST /api/v1/experiments/{id}/cancel`, `/resume` | Stop after the current batch; continue a failed or cancelled run |
+| `GET /api/v1/experiments/{id}/summary` | Cost, simulated time, calls, stop reasons and provider use per policy and scenario |
+| `GET /api/v1/experiments/{id}/results?page=&size=&policyIndex=&scenarioIndex=&recordId=` | Unit results |
+| `GET /api/v1/experiments/{id}/export?format=csv` or `json` | All results (CSV), or the run with record IDs and all results (JSON) |
 | `POST /internal/v1/predict` (ML service) | Probability for observed values and mask |
 | `POST /internal/v1/acquisition-value` (ML service) | Expected information gain of candidate providers for observed values and mask |
 
@@ -505,10 +593,10 @@ The two ML endpoints are not exposed outside the backend network. Errors have th
 
 | Status | Codes |
 |---|---|
-| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `INVALID_POLICY` and `INVALID_SCENARIO` (every invalid value in `details`), `UNSUPPORTED_SCENARIO` |
-| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `NOT_FOUND` (unknown path) |
+| 400 | `INVALID_REQUEST` (including unknown fields), `UNSUPPORTED_POLICY`, `INVALID_POLICY`, `INVALID_SCENARIO` and `INVALID_EXPERIMENT` (every invalid value in `details`), `UNSUPPORTED_SCENARIO` |
+| 404 | `RECORD_NOT_AVAILABLE` (not in the served split), `SESSION_NOT_FOUND`, `SCENARIO_NOT_FOUND`, `EXPERIMENT_NOT_FOUND`, `NOT_FOUND` (unknown path) |
 | 405 | `METHOD_NOT_ALLOWED` |
-| 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED`, `SCENARIO_PROTECTED` (a preset or the default cannot be deleted) |
+| 409 | `SESSION_NOT_ACTIVE`, `ADVANCE_IN_PROGRESS`, `ADVANCE_DISCARDED`, `SCENARIO_PROTECTED` (a preset or the default cannot be deleted), `EXPERIMENT_IN_PROGRESS` (another run is active), `EXPERIMENT_STATE` (for example resuming a completed run) |
 | 415 | `INVALID_REQUEST` (body is not JSON) |
 | 500 | `INTERNAL_ERROR` (a provider broke its contract, or an unexpected error; details only in the log) |
 | 502 | `ML_SERVICE_REJECTED` |
@@ -551,16 +639,19 @@ flowchart TB
 Without the `app` profile, `docker compose up -d` starts only PostgreSQL, for development where
 the other services run from the IDE or a terminal. Images use pinned versions and run as non-root
 users. The dataset, model and value reference are not part of any image; they are generated
-locally and mounted.
+locally and mounted. The ML service runs several worker processes (`ML_WORKERS`, default 4 in
+Compose) with one computation thread each (`OMP_NUM_THREADS=1`): the model scores small batches, and
+one Python process serves one CPU-bound request at a time, so parallel experiment units need
+parallel processes.
 
 ## 12. Testing
 
 | Part | Tests | Main tools |
 |---|---|---|
-| ML service | 208 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 297, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| ML service | 213 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
+| Backend | 315, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
-| Whole system | `scripts/smoke_test.py` (49 checks, 50 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
+| Whole system | `scripts/smoke_test.py` (56 checks, 57 with `--compose`) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
 
@@ -587,12 +678,13 @@ locally and mounted.
 | D19 | Replicate index in the seed of simulated outcomes; replicate 0 for interactive sessions keeps all earlier outcomes |
 | D20 | All provider scenarios in one PostgreSQL catalog: immutable presets and custom scenarios, archiving instead of deleting, session snapshots unchanged |
 | D21 | Comparison strategies as policy families with presets; budgets enforced centrally for every policy; complete policy configuration stored per session (decision 003) |
+| D22 | Experiment units run through the session service and orchestrator with in-memory storage and a run cache; one active run; resumable batches; results without feature values or labels |
 
 ## 14. Not implemented yet
 
-- Batch experiment runner, experiment-run storage, offline evaluation of stored sessions with
-  ROC-AUC, PR-AUC, cost, calls and time; sensitivity analysis of the adaptive parameters.
+- Offline evaluation of experiment results with labels (ROC-AUC, PR-AUC, log loss, Brier score
+  with intervals); sensitivity analysis of the adaptive parameters.
 - The experimental scenario matrix and the final evaluation on the test split.
 - Catalog pages in the frontend (the API exists).
-- Comparison views in the frontend.
+- Experiment and comparison views in the frontend (the API exists).
 - Authentication (the platform is a local research tool).

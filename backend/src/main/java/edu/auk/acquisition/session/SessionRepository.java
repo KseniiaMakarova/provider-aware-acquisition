@@ -1,6 +1,7 @@
 package edu.auk.acquisition.session;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,5 +30,15 @@ public interface SessionRepository {
 	 * @throws SessionExceptions.ClaimLostException if the token no longer holds the claim; nothing is saved
 	 */
 	void saveAdvance(UUID token, AcquisitionSession updated, AcquisitionStep step, PredictionSnapshot prediction);
+
+	/** Sessions, newest first, one page at a time. */
+	default List<SessionSummary> list(SessionSummary.Filter filter, int offset, int limit) {
+		throw new UnsupportedOperationException("This repository does not list sessions");
+	}
+
+	/** Number of sessions matching the filter. */
+	default int count(SessionSummary.Filter filter) {
+		throw new UnsupportedOperationException("This repository does not list sessions");
+	}
 
 }

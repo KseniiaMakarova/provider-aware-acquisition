@@ -7,7 +7,8 @@ appear in any response, failed and timed-out calls reveal nothing and cost nothi
 decision is explained, a finished session cannot be advanced, and records outside the served
 split are refused. The comparison strategies and budgets behave as described. The scenario
 catalog keeps the original presets unchanged, refuses invalid scenarios and the deletion of
-presets, and keeps the sessions of a deleted custom scenario.
+presets, and keeps the sessions of a deleted custom scenario. A small batch experiment gives the same
+results as interactive sessions, and its results and exports contain no feature values or labels.
 
 The MVP checks find suitable validation records themselves (an adaptive session that stops
 early, one that stops without any provider, one whose choice changes when Repayment History is
@@ -401,6 +402,69 @@ def run_baseline_checks(api: str, config: dict, results: Results) -> None:
     results.note(f"no unacquired feature, label or demographic in any response of {sessions.count} baseline sessions")
 
 
+def run_experiment_checks(api: str, config: dict, results: Results) -> None:
+    """A small batch experiment, the account list and the session list."""
+    provider_ids = [p["id"] for p in config["providers"]]
+    hidden = [f for p in config["providers"] for f in p["features"]] + [config["dataset"]["targetColumn"]]
+
+    status, records = request("GET", f"{api}/api/v1/records?size=5")
+    initial = set(config["initialFeatures"])
+    results.check(status == 200 and records["total"] > 0
+                  and all(set(r["initialFeatures"]) == initial for r in records["records"]),
+                  "GET /records lists records with their initial information only")
+
+    status, listed = request("GET", f"{api}/api/v1/sessions?size=5")
+    results.check(status == 200 and listed["total"] > 0 and listed["sessions"][0]["createdAt"]
+                  >= listed["sessions"][-1]["createdAt"], "GET /sessions lists stored sessions, newest first")
+
+    body = {"name": "smoke test", "records": {"mode": "SAMPLE", "sampleSize": 20, "seed": 1}, "replicates": 2,
+            "scenarioIds": ["default-v1", "unreliable-v1"],
+            "policies": [{"policyId": "ADAPTIVE"}, {"policyId": "FULL_ACQUISITION"}, {"policyId": "REPAYMENT_FIRST"}]}
+    status, run = request("POST", f"{api}/api/v1/experiments", body)
+    if status == 409:
+        raise SmokeTestFailure("another experiment is running; wait for it to finish and run the smoke test again")
+    results.check(status == 201 and run["totalUnits"] == 20 * (3 + 3 * 2),
+                  "POST /experiments starts a run (one replicate where outcomes cannot differ)", f"{status} {run}")
+    deadline = time.time() + 300
+    while run["status"] in ("QUEUED", "RUNNING") and time.time() < deadline:
+        time.sleep(1)
+        _, run = request("GET", f"{api}/api/v1/experiments/{run['id']}")
+    results.check(run["status"] == "COMPLETED" and run["doneUnits"] == run["totalUnits"] and run["failedUnits"] == 0
+                  and run["modelVersion"] and run["referenceVersion"],
+                  "the run completes every unit and records the model and reference versions",
+                  f"{run['status']} {run['doneUnits']}/{run['totalUnits']} {run.get('error')}")
+
+    # Deterministic units must equal interactive sessions of the same record, policy and scenario.
+    _, page = request("GET", f"{api}/api/v1/experiments/{run['id']}/results?scenarioIndex=0&size=200")
+    mismatches = []
+    for unit in page["results"][:: max(1, len(page["results"]) // 6)]:
+        policy = run["policies"][unit["policyIndex"]]["presetId"]
+        _, final = request("POST", f"{api}/api/v1/sessions", {"recordId": unit["recordId"], "policyId": policy})
+        for _ in range(len(provider_ids) + 2):
+            _, step = request("POST", f"{api}/api/v1/sessions/{final['sessionId']}/advance")
+            if step["outcome"] == "STOPPED":
+                break
+        _, final = request("GET", f"{api}/api/v1/sessions/{final['sessionId']}")
+        same = ([s["providerId"] for s in unit["steps"]] == [s["providerId"] for s in final["steps"]]
+                and abs(unit["finalProbability"] - final["latestPrediction"]["probability"]) < 1e-12
+                and float(unit["totalCost"]) == float(final["totalCost"]))
+        if not same:
+            mismatches.append((policy, unit["recordId"]))
+    results.check(not mismatches, "experiment units give the same results as interactive sessions", str(mismatches))
+
+    _, summary = request("GET", f"{api}/api/v1/experiments/{run['id']}/summary")
+    full = next(g for g in summary["groups"] if g["policyIndex"] == 1 and g["scenarioIndex"] == 0)
+    results.check(len(summary["groups"]) == 6 and full["summary"]["cost"]["mean"] == len(provider_ids),
+                  "the run summary has every policy and scenario (full acquisition costs every provider)")
+
+    status, csv_text = request("GET", f"{api}/api/v1/experiments/{run['id']}/export?format=csv")
+    lines = str(csv_text).strip().splitlines()
+    exported = json.dumps(summary) + json.dumps(page) + str(csv_text)
+    leaked_names = [name for name in hidden if name in exported]
+    results.check(status == 200 and len(lines) == run["totalUnits"] + 1 and not leaked_names,
+                  "the export has one line per unit and no feature values or labels", str(leaked_names))
+
+
 def run_catalog_checks(api: str, config: dict, results: Results) -> None:
     """The scenario catalog: preserved presets, custom scenarios, deletion that keeps history."""
     provider_ids = [p["id"] for p in config["providers"]]
@@ -507,6 +571,8 @@ def main(argv: list[str] | None = None) -> int:
         run_mvp_checks(api, config, results)
         print(f"Running the comparison strategy checks through {api}")
         run_baseline_checks(api, config, results)
+        print(f"Running the experiment checks through {api}")
+        run_experiment_checks(api, config, results)
         print(f"Running the scenario catalog checks through {api}")
         run_catalog_checks(api, config, results)
     except (SmokeTestFailure, urllib.error.URLError, ConnectionError, TimeoutError) as failure:

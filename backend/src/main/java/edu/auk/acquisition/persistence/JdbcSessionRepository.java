@@ -5,6 +5,8 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +34,7 @@ import edu.auk.acquisition.session.SessionExceptions;
 import edu.auk.acquisition.session.SessionHistory;
 import edu.auk.acquisition.session.SessionRepository;
 import edu.auk.acquisition.session.SessionStatus;
+import edu.auk.acquisition.session.SessionSummary;
 
 /**
  * Stores sessions with plain SQL. JSONB columns hold only observed values and masks, the session's
@@ -257,6 +260,77 @@ class JdbcSessionRepository implements SessionRepository {
 				rs.getBigDecimal("total_cost"), rs.getLong("accumulated_simulated_ms"), rs.getLong("execution_ms"),
 				instant(rs, "created_at"), instant(rs, "updated_at"), rs.getInt("replicate"),
 				policyConfig(rs.getString("policy_config")));
+	}
+
+	@Override
+	public List<SessionSummary> list(SessionSummary.Filter filter, int offset, int limit) {
+		return jdbc.sql("""
+				SELECT s.id, s.record_id, s.policy_id, s.scenario_version, s.status, s.stop_reason, s.total_cost,
+				    s.accumulated_simulated_ms, s.created_at, s.updated_at, s.policy_config,
+				    jsonb_array_length(s.acquired_providers) AS acquired,
+				    (SELECT count(*) FROM acquisition_step st WHERE st.session_id = s.id) AS steps,
+				    (SELECT p.probability FROM prediction_snapshot p WHERE p.session_id = s.id
+				     ORDER BY p.sequence_number LIMIT 1) AS initial_probability,
+				    (SELECT p.probability FROM prediction_snapshot p WHERE p.session_id = s.id
+				     ORDER BY p.sequence_number DESC LIMIT 1) AS latest_probability
+				FROM acquisition_session s
+				""" + where(filter) + " ORDER BY s.created_at DESC, s.id LIMIT :limit OFFSET :offset")
+			.params(filterParams(filter))
+			.param("limit", limit)
+			.param("offset", offset)
+			.query((rs, n) -> {
+				String config = rs.getString("policy_config");
+				return new SessionSummary(rs.getObject("id", UUID.class), rs.getString("record_id"),
+						rs.getString("policy_id"),
+						config == null ? null : JSON.readValue(config, PolicyConfiguration.class).key(),
+						rs.getString("scenario_version"), rs.getString("status"), rs.getString("stop_reason"),
+						rs.getDouble("initial_probability"), rs.getDouble("latest_probability"), rs.getInt("steps"),
+						rs.getInt("acquired"), rs.getBigDecimal("total_cost"), rs.getLong("accumulated_simulated_ms"),
+						instant(rs, "created_at"), instant(rs, "updated_at"));
+			})
+			.list();
+	}
+
+	@Override
+	public int count(SessionSummary.Filter filter) {
+		return jdbc.sql("SELECT count(*) FROM acquisition_session s" + where(filter))
+			.params(filterParams(filter))
+			.query(Integer.class)
+			.single();
+	}
+
+	private static String where(SessionSummary.Filter f) {
+		List<String> conditions = new ArrayList<>();
+		if (f.policyId() != null) {
+			conditions.add("s.policy_id = :policyId");
+		}
+		if (f.scenarioId() != null) {
+			conditions.add("s.scenario_version = :scenarioId");
+		}
+		if (f.status() != null) {
+			conditions.add("s.status = :status");
+		}
+		if (f.recordId() != null) {
+			conditions.add("s.record_id = :recordId");
+		}
+		return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+	}
+
+	private static Map<String, Object> filterParams(SessionSummary.Filter f) {
+		Map<String, Object> params = new HashMap<>();
+		if (f.policyId() != null) {
+			params.put("policyId", f.policyId());
+		}
+		if (f.scenarioId() != null) {
+			params.put("scenarioId", f.scenarioId());
+		}
+		if (f.status() != null) {
+			params.put("status", f.status());
+		}
+		if (f.recordId() != null) {
+			params.put("recordId", f.recordId());
+		}
+		return params;
 	}
 
 	/** JSONB does not keep key order; masks are returned in canonical feature order. */
