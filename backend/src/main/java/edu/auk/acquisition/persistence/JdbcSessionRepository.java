@@ -61,10 +61,11 @@ class JdbcSessionRepository implements SessionRepository {
 		jdbc.sql("""
 				INSERT INTO acquisition_session (id, record_id, dataset_split, access_mode, policy_id, scenario_version,
 				    scenario_snapshot, feature_config_version, model_version, status, stop_reason, observed_features,
-				    acquired_providers, total_cost, accumulated_simulated_ms, execution_ms, created_at, updated_at)
+				    acquired_providers, total_cost, accumulated_simulated_ms, execution_ms, created_at, updated_at,
+				    replicate)
 				VALUES (:id, :recordId, :split, :accessMode, :policyId, :scenario, CAST(:scenarioSnapshot AS jsonb),
 				    :featureConfig, :model, :status, :stopReason, CAST(:observed AS jsonb), CAST(:acquired AS jsonb),
-				    :totalCost, :simulatedMs, :executionMs, :createdAt, :updatedAt)
+				    :totalCost, :simulatedMs, :executionMs, :createdAt, :updatedAt, :replicate)
 				""")
 			.param("id", s.id())
 			.param("recordId", s.recordId())
@@ -84,6 +85,7 @@ class JdbcSessionRepository implements SessionRepository {
 			.param("executionMs", s.executionMs())
 			.param("createdAt", utc(s.createdAt()))
 			.param("updatedAt", utc(s.updatedAt()))
+			.param("replicate", s.replicate())
 			.update();
 		insertSnapshot(s.id(), initial);
 	}
@@ -151,10 +153,10 @@ class JdbcSessionRepository implements SessionRepository {
 		jdbc.sql("""
 				INSERT INTO acquisition_step (id, session_id, step_number, provider_id, decision_reason, status,
 				    failure_type, failure_reason, returned_features, configured_cost, charged_cost, simulated_latency_ms,
-				    execution_ms, prediction_sequence_number, decision_details, created_at)
+				    execution_ms, prediction_sequence_number, decision_details, created_at, provider_execution_us)
 				VALUES (:id, :sessionId, :stepNumber, :providerId, :reason, :status, :failureType, :failure,
 				    CAST(:features AS jsonb), :configuredCost, :chargedCost, :simulatedMs, :executionMs, :sequence,
-				    CAST(:details AS jsonb), :createdAt)
+				    CAST(:details AS jsonb), :createdAt, :providerMicros)
 				""")
 			.param("id", UUID.randomUUID())
 			.param("sessionId", sessionId)
@@ -172,6 +174,7 @@ class JdbcSessionRepository implements SessionRepository {
 			.param("sequence", step.predictionSequenceNumber())
 			.param("details", json(step.decisionDetails()))
 			.param("createdAt", utc(step.createdAt()))
+			.param("providerMicros", step.providerExecutionMicros())
 			.update();
 	}
 
@@ -227,7 +230,8 @@ class JdbcSessionRepository implements SessionRepository {
 						features == null ? null : canonicalOrder(JSON.readValue(features, VALUES)),
 						rs.getBigDecimal("configured_cost"),
 						rs.getBigDecimal("charged_cost"), rs.getLong("simulated_latency_ms"), rs.getLong("execution_ms"),
-						sequence, details(rs, "decision_details"), instant(rs, "created_at"));
+						sequence, details(rs, "decision_details"), instant(rs, "created_at"),
+						(Long) rs.getObject("provider_execution_us"));
 			})
 			.list();
 	}
@@ -248,7 +252,7 @@ class JdbcSessionRepository implements SessionRepository {
 				SessionStatus.valueOf(rs.getString("status")), rs.getString("stop_reason"), rs.getString("stop_explanation"),
 				details(rs, "stop_decision_details"), observed,
 				rs.getBigDecimal("total_cost"), rs.getLong("accumulated_simulated_ms"), rs.getLong("execution_ms"),
-				instant(rs, "created_at"), instant(rs, "updated_at"));
+				instant(rs, "created_at"), instant(rs, "updated_at"), rs.getInt("replicate"));
 	}
 
 	/** JSONB does not keep key order; masks are returned in canonical feature order. */

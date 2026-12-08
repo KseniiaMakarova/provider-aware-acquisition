@@ -74,6 +74,17 @@ public class SessionService {
 	 * @throws edu.auk.acquisition.prediction.PredictionException if the ML service fails
 	 */
 	public SessionHistory create(String recordId, String policyId, String scenarioId) {
+		return create(recordId, policyId, scenarioId, 0);
+	}
+
+	/**
+	 * Creates a session whose simulated provider outcomes come from the given replicate. Interactive
+	 * sessions use replicate 0; experiment runs use further replicates for repeated stochastic trials.
+	 */
+	public SessionHistory create(String recordId, String policyId, String scenarioId, int replicate) {
+		if (replicate < 0) {
+			throw new IllegalArgumentException("replicate must be zero or positive");
+		}
 		long start = System.nanoTime();
 		if (policies.find(policyId).isEmpty()) {
 			throw new UnsupportedPolicyException(policyId, policies.ids());
@@ -96,7 +107,7 @@ public class SessionService {
 		AcquisitionSession session = new AcquisitionSession(UUID.randomUUID(), recordId, initialLoader.split(),
 				initialLoader.accessMode(), policyId, scenario.version(), scenario, config.version(),
 				prediction.modelVersion(), SessionStatus.ACTIVE, null, null, null, observed, BigDecimal.ZERO, 0, executionMs,
-				now, now);
+				now, now, replicate);
 		PredictionSnapshot initial = new PredictionSnapshot(0, prediction.probability(), observed.mask(),
 				prediction.modelVersion(), prediction.featureConfigVersion(), now);
 		repository.insertNew(session, initial);

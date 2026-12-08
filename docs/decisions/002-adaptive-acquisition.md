@@ -121,8 +121,31 @@ fixes both.
   sample; gains below about 0.005 bits are mostly noise.
 - **Depends on the model's probabilities** and on the training and validation data coming from the
   same population.
-- **Neighbors come from the model's own training records:** the sampled predictions may therefore
-  be somewhat more confident than on new data, which could bias EIG; this has not been measured.
+- **Neighbors come from the model's own training records:** the sampled predictions could be more
+  confident than on new data, which would bias EIG. Checked on December 8, 2026 with
+  `python -m ml_service.analysis.reference_bias` (diagnostic only; validation split; the test split
+  was not read): 500 validation records, K = 100, EIG computed with 20 references of 4,499 randomly
+  drawn training rows and with one reference of the other 4,499 validation rows, which the model
+  never saw (the record itself left out). Same features, transforms and scaling for all.
+  - *Sample variability:* the mean EIG of a provider moves between the training references by up
+    to about ±10% (Repayment History from the initial state: 0.0886–0.0999 bits, mean 0.0931); for a
+    single record the standard deviation across references is about 0.016 bits for Repayment
+    History and 0.001–0.004 bits for the others.
+  - *In-sample effect:* for every state and provider, the validation reference's mean EIG lies
+    inside the 95% range of the training references (|z| ≤ 1.6); mean `H(p_k)` and `p̄` differ by
+    at most 0.004 and are inside or within 0.0003 of that range. No sign that sampled predictions
+    from training rows are more confident.
+  - *Decisions* (neutral scenario, price 0.011 bits): a training reference agrees with the
+    validation reference on 90–99% of records per state, and two training references agree on
+    93–99%. The lower agreement is concentrated where Repayment History is still missing: with the
+    validation reference the policy stops somewhat more often (for example 17.6% vs 12.4% after
+    Billing and Payment History). Training references share part of their rows, which makes their
+    mutual agreement slightly higher than for independent samples, so this gap, if anything,
+    overstates the effect of the reference rows.
+
+  Conclusion: within the precision of this check, no in-sample bias of EIG beyond ordinary sample
+  variability was found; the reference is kept. The diagnostic reference is not used for tuning,
+  selection or any primary result.
 - **Uncertainty, not decisions:** EIG measures uncertainty reduction; no misclassification costs
   are defined, and the coefficients are not calibrated economic values.
 

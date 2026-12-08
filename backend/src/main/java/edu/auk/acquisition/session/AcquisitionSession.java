@@ -19,12 +19,30 @@ import edu.auk.acquisition.scenario.ProviderScenario;
  * @param stopDecision           the details of the stop decision; {@code null} while active
  * @param accumulatedSimulatedMs sum of simulated provider latencies (virtual time)
  * @param executionMs            real processing time spent in the backend
+ * @param replicate              replicate of the simulated provider outcomes; 0 for interactive sessions
  */
 public record AcquisitionSession(UUID id, String recordId, String datasetSplit, String accessMode, String policyId,
 		String scenarioVersion, ProviderScenario scenario, String featureConfigVersion, String modelVersion,
 		SessionStatus status, String stopReason, String stopExplanation, DecisionDetails stopDecision,
 		ObservedFeatures observed, BigDecimal totalCost, long accumulatedSimulatedMs, long executionMs, Instant createdAt,
-		Instant updatedAt) {
+		Instant updatedAt, int replicate) {
+
+	public AcquisitionSession {
+		if (replicate < 0) {
+			throw new IllegalArgumentException("replicate must be zero or positive");
+		}
+	}
+
+	/** A session with replicate 0, as every interactive session. */
+	public AcquisitionSession(UUID id, String recordId, String datasetSplit, String accessMode, String policyId,
+			String scenarioVersion, ProviderScenario scenario, String featureConfigVersion, String modelVersion,
+			SessionStatus status, String stopReason, String stopExplanation, DecisionDetails stopDecision,
+			ObservedFeatures observed, BigDecimal totalCost, long accumulatedSimulatedMs, long executionMs,
+			Instant createdAt, Instant updatedAt) {
+		this(id, recordId, datasetSplit, accessMode, policyId, scenarioVersion, scenario, featureConfigVersion,
+				modelVersion, status, stopReason, stopExplanation, stopDecision, observed, totalCost,
+				accumulatedSimulatedMs, executionMs, createdAt, updatedAt, 0);
+	}
 
 	/** Successfully acquired providers, in feature-configuration order. */
 	public List<String> acquiredProviders(List<String> providerOrder) {

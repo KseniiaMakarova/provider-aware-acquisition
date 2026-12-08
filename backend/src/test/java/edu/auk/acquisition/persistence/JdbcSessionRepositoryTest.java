@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import edu.auk.acquisition.SharedFeatureConfig;
@@ -221,6 +222,44 @@ class JdbcSessionRepositoryTest {
 		assertThat(loaded.simulatedLatencyMs()).isEqualTo(600);
 		assertThat(repository.find(session.id()).orElseThrow().session().scenario().settings("PAYMENT_HISTORY").timeoutMs())
 			.isEqualTo(600L);
+	}
+
+	@Test
+	void replicateAndProviderExecutionTimeRoundTrip() {
+		AcquisitionSession base = session(initialValues());
+		AcquisitionSession session = new AcquisitionSession(base.id(), base.recordId(), base.datasetSplit(),
+				base.accessMode(), base.policyId(), base.scenarioVersion(), base.scenario(), base.featureConfigVersion(),
+				base.modelVersion(), base.status(), null, null, null, base.observed(), base.totalCost(), 0, 4, NOW, NOW, 3);
+		repository.insertNew(session, new PredictionSnapshot(0, 0.3, config.initialFeatures(), "mask-hgb-test",
+				config.version(), NOW));
+		UUID token = UUID.randomUUID();
+		repository.claim(session.id(), token, NOW, NOW.minusSeconds(30));
+		AcquisitionStep step = new AcquisitionStep(1, "BILLING_HISTORY", "test", "FAILED", "FAILURE", "down", null,
+				BigDecimal.ONE, BigDecimal.ZERO, 200, 1, null, null, NOW, 1234L);
+		repository.saveAdvance(token, session, step, null);
+
+		SessionHistory loaded = repository.find(session.id()).orElseThrow();
+		assertThat(loaded.session().replicate()).isEqualTo(3);
+		assertThat(loaded.steps().getFirst().providerExecutionMicros()).isEqualTo(1234L);
+	}
+
+	@Test
+	void sessionsAndStepsWithoutTheNewValuesReadAsReplicateZeroAndUnknownTime() {
+		AcquisitionSession session = session(initialValues());
+		repository.insertNew(session, new PredictionSnapshot(0, 0.3, config.initialFeatures(), "mask-hgb-test",
+				config.version(), NOW));
+		UUID token = UUID.randomUUID();
+		repository.claim(session.id(), token, NOW, NOW.minusSeconds(30));
+		repository.saveAdvance(token, session, new AcquisitionStep(1, "BILLING_HISTORY", "test", "FAILED", "FAILURE",
+				"down", null, BigDecimal.ONE, BigDecimal.ZERO, 200, 1, null, null, NOW), null);
+		// Rows written before V5 have the column defaults.
+		jdbc.update("UPDATE acquisition_step SET provider_execution_us = NULL WHERE session_id = ?", session.id());
+
+		SessionHistory loaded = repository.find(session.id()).orElseThrow();
+		assertThat(loaded.session().replicate()).isZero();
+		assertThat(loaded.steps().getFirst().providerExecutionMicros()).isNull();
+		assertThatThrownBy(() -> jdbc.update("UPDATE acquisition_session SET replicate = -1 WHERE id = ?", session.id()))
+			.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
 	@Test

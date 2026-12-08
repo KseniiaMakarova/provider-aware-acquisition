@@ -31,6 +31,7 @@ and indirect, are pinned in `requirements.txt` (runtime) and `requirements-dev.t
 | `python -m ml_service.training.reference` | Builds the value-estimation reference from the training split (model features only: no IDs, labels or demographics); the model is not retrained |
 | `python -m ml_service.analysis.provider_value` | Contribution of each provider for the deployed model, on the validation split |
 | `python -m ml_service.analysis.value_estimator` | Exploratory check of the value estimator on validation records (`--records`, `--sample-size`) |
+| `python -m ml_service.analysis.reference_bias` | Diagnostic only: compares EIG from size-matched training references with a validation reference, separating sample variability from a possible in-sample effect (`--records`, `--subsets`, `--sample-size`) |
 | `python -m ml_service.inference` | Starts the prediction service on http://127.0.0.1:8000 (`--host`, `--port` to change) |
 
 Use the virtual environment's Python (`.venv\Scripts\python` or `.venv/bin/python`). Training is

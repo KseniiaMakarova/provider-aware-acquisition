@@ -293,8 +293,21 @@ stays separate from real processing time (NFR-12) and from the real HTTP timeout
 (1 s connect, 3 s read). The duration of a call is `latencyMs + j` with `j` uniform in
 `0..latencyJitterMs`; a call longer than `timeoutMs` times out (checked first); otherwise it fails
 with the configured failure rate. Jitter and failures are drawn from separate streams seeded by the
-scenario seed, record and provider, so the same scenario always gives the same outcomes (NFR-6). A
-failed or timed-out provider is not retried in the same session. Costs are experimental units.
+scenario seed, the session's replicate, the record and the provider, so the same scenario and
+replicate always give the same outcomes (NFR-6). A failed or timed-out provider is not retried in
+the same session. Costs are experimental units.
+
+**Replicates and pairing.** Interactive sessions use replicate 0, whose seed is the scenario seed
+itself, so all sessions keep the outcomes they had before replicates existed. Experiment runs use
+replicates 1, 2, … for repeated stochastic trials; each gets its own seed derived from the scenario
+seed. The outcome of a call depends only on the seed, the record and the provider, never on the
+policy, the call order or earlier outcomes, so two policies that call the same provider for the
+same record in the same replicate see the same outcome (paired comparisons). Scenarios with the
+same seed but different failure rates compare the same random number with different rates, so
+their failures are nested.
+
+The real time spent inside each provider call is stored per step in microseconds, separately from
+the simulated latency.
 
 ### 7.4 Scenarios
 
@@ -378,6 +391,7 @@ erDiagram
         bigint execution_ms
         uuid advance_token "claim"
         timestamptz advance_claimed_at
+        int replicate "0 for interactive sessions"
     }
     ACQUISITION_STEP {
         uuid id PK
@@ -394,6 +408,7 @@ erDiagram
         decimal charged_cost
         bigint simulated_latency_ms
         bigint execution_ms
+        bigint provider_execution_us "real time of the provider call"
         int prediction_sequence_number
     }
     PREDICTION_SNAPSHOT {
@@ -411,7 +426,7 @@ Database constraints enforce: one attempt per provider per session; unique step 
 numbers (predictions are never overwritten); a successful step has values and no failure type, a
 failed step has a reason and a failure type; probabilities between 0 and 1; a finished session has
 a stop reason and a stop explanation. Decision details contain no feature values. The schema is
-managed by Flyway (`backend/src/main/resources/db/migration`, V1–V4).
+managed by Flyway (`backend/src/main/resources/db/migration`, V1–V5).
 
 ## 9. API
 
@@ -482,8 +497,8 @@ locally and mounted.
 
 | Part | Tests | Main tools |
 |---|---|---|
-| ML service | 199 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
-| Backend | 246, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
+| ML service | 208 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
+| Backend | 256, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
 | Whole system | `scripts/smoke_test.py` (36 checks, 37 with `--compose`) | A fixed-order session and the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage) through the public API |
 

@@ -41,7 +41,7 @@ public final class SimulatedProvider implements InformationProvider {
 
 	@Override
 	public ProviderResult acquire(ProviderRequest request) {
-		long seed = request.scenario().seed();
+		long seed = outcomeSeed(request.scenario().seed(), request.replicate());
 		ProviderSettings settings = request.scenario().settings(group.id());
 		long latencyMs = settings.latencyMs() + jitter(seed, request.recordId(), group.id(), settings.latencyJitterMs());
 		if (fails(seed, request.recordId(), group.id(), settings.failureRate())) {
@@ -51,8 +51,28 @@ public final class SimulatedProvider implements InformationProvider {
 	}
 
 	/**
-	 * Whether the call fails: the same scenario seed, record and provider always give the same
-	 * answer, so repeated runs reproduce the same failures.
+	 * Seed of the simulated outcomes for one replicate. Replicate 0 uses the scenario seed itself,
+	 * so sessions stored before replicates existed keep their outcomes; every other replicate gets a
+	 * different, well-mixed seed derived from the scenario seed and the replicate number.
+	 *
+	 * <p>The outcome of a call depends only on this seed, the record and the provider, never on the
+	 * policy, the call order or earlier outcomes. Two policies that call the same provider for the
+	 * same record in the same replicate therefore see the same outcome (paired comparisons).
+	 */
+	static long outcomeSeed(long scenarioSeed, int replicate) {
+		if (replicate < 0) {
+			throw new IllegalArgumentException("replicate must be zero or positive");
+		}
+		if (replicate == 0) {
+			return scenarioSeed;
+		}
+		return new SplittableRandom(scenarioSeed ^ (0xBF58476D1CE4E5B9L * replicate)).nextLong();
+	}
+
+	/**
+	 * Whether the call fails: the same seed, record and provider always give the same answer, so
+	 * repeated runs reproduce the same failures. Scenarios that share a seed but differ in failure
+	 * rate compare the same random number with different rates, so their failures are nested.
 	 */
 	static boolean fails(long seed, String recordId, String providerId, double failureRate) {
 		if (failureRate <= 0) {
