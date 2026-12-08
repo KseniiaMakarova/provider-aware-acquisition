@@ -13,6 +13,9 @@ Definitions (docs/phase4-5-plan.md, sections 6.1 to 6.4):
   paired by record and by simulated outcome. Within a sample, a metric is computed per replicate and
   averaged, exactly as the point estimate.
 * Log loss uses natural logarithms (nats).
+* Completeness: every unit of the run must have a result. A configuration and scenario with a failed
+  unit (or a record without every replicate) gets no metrics and no comparisons; it is listed under
+  ``incompleteGroups`` and the payload says ``complete: false``.
 """
 
 from __future__ import annotations
@@ -124,6 +127,13 @@ def evaluate(run: dict, results: list[dict], labels: dict[str, int], labels_sha2
         raise EvaluationError(f"{len(missing)} records of the run have no label, e.g. {missing[:5]}; wrong label file?")
     if len(records) != run["recordCount"]:
         raise EvaluationError(f"The results cover {len(records)} records, the run has {run['recordCount']}")
+    # Every unit of the run must have a result; a missing record, replicate or group is never skipped silently.
+    if len(results) != run["totalUnits"]:
+        raise EvaluationError(f"The run has {run['totalUnits']} units but {len(results)} results; it is incomplete")
+    expected = {(p["index"], s["index"]) for p in run["policies"] for s in run["scenarios"]}
+    present = {(r["policyIndex"], r["scenarioIndex"]) for r in results}
+    if present != expected:
+        raise EvaluationError(f"Policy and scenario combinations without results: {sorted(expected - present)}")
     y = np.array([labels[r] for r in records], dtype="float64")
     groups, incomplete = _groups(run, results, records)
 
@@ -191,6 +201,8 @@ def evaluate(run: dict, results: list[dict], labels: dict[str, int], labels_sha2
             "interval": "paired bootstrap over records, percentile 95%",
         },
         "bootstrap": {"samples": samples, "seed": seed},
+        "units": len(results),
+        "complete": not incomplete,
         "groups": group_rows,
         "comparisons": comparisons,
         "equivalentBehavior": equivalence,

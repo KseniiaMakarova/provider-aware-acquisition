@@ -461,7 +461,9 @@ file of the run's split and stores aggregates through `PUT /api/v1/experiments/{
 Every metric is computed within a replicate over all records and averaged over replicates.
 Intervals come from a paired bootstrap over records (2,000 samples): one set of record weights is
 used for every configuration, scenario and replicate, so differences stay paired by record and by
-simulated outcome. Test-split runs are refused until the freeze manifest exists.
+simulated outcome. A run is evaluated only if every unit has a result; a configuration with a failed
+unit gets no metrics and no comparisons and is listed as incomplete (`complete: false`). Test-split
+runs are refused until the freeze manifest exists.
 
 ## 8. Data model
 
@@ -677,7 +679,7 @@ only `data/labels/validation.csv`.
 
 | Part | Tests | Main tools |
 |---|---|---|
-| ML service | 224 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
+| ML service | 228 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
 | Backend | 316, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
 | Frontend | 16 | Vitest, Angular HTTP testing |
 | Whole system | `scripts/smoke_test.py` (56 checks; 58 with `--compose`, which adds the frontend page and the evaluator) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
