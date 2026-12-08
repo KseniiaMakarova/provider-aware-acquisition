@@ -1,7 +1,6 @@
 package edu.auk.acquisition.session;
 
 import java.util.Collection;
-import java.util.Set;
 import java.util.UUID;
 
 /** Errors a client can cause when creating or reading sessions. */
@@ -23,14 +22,6 @@ public final class SessionExceptions {
 
 		public SessionNotFoundException(UUID id) {
 			super("Session " + id + " does not exist");
-		}
-
-	}
-
-	public static class UnsupportedPolicyException extends RuntimeException {
-
-		public UnsupportedPolicyException(String policyId, Set<String> supported) {
-			super("Policy " + policyId + " is not supported; available: " + supported);
 		}
 
 	}

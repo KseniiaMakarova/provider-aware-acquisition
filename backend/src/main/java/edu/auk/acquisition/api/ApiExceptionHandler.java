@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import edu.auk.acquisition.policy.PolicyExceptions.InvalidPolicyException;
+import edu.auk.acquisition.policy.PolicyExceptions.UnknownPolicyException;
 import edu.auk.acquisition.prediction.PredictionRejectedException;
 import edu.auk.acquisition.prediction.PredictionUnavailableException;
 import edu.auk.acquisition.provider.ProviderContractException;
@@ -27,7 +29,6 @@ import edu.auk.acquisition.session.SessionExceptions.ClaimLostException;
 import edu.auk.acquisition.session.SessionExceptions.SessionNotActiveException;
 import edu.auk.acquisition.session.SessionExceptions.SessionNotFoundException;
 import edu.auk.acquisition.session.SessionExceptions.UnknownRecordException;
-import edu.auk.acquisition.session.SessionExceptions.UnsupportedPolicyException;
 import edu.auk.acquisition.session.SessionExceptions.UnsupportedScenarioException;
 
 /** Maps failures to HTTP statuses with a consistent {@code {error, message}} body. */
@@ -63,9 +64,15 @@ class ApiExceptionHandler {
 		return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", e.getName() + " has an invalid format");
 	}
 
-	@ExceptionHandler(UnsupportedPolicyException.class)
-	ResponseEntity<ApiError> unsupportedPolicy(UnsupportedPolicyException e) {
+	@ExceptionHandler(UnknownPolicyException.class)
+	ResponseEntity<ApiError> unsupportedPolicy(UnknownPolicyException e) {
 		return error(HttpStatus.BAD_REQUEST, "UNSUPPORTED_POLICY", e.getMessage());
+	}
+
+	@ExceptionHandler(InvalidPolicyException.class)
+	ResponseEntity<ApiError> invalidPolicy(InvalidPolicyException e) {
+		return ResponseEntity.badRequest()
+			.body(new ApiError("INVALID_POLICY", "The policy parameters or budget are invalid", e.problems()));
 	}
 
 	@ExceptionHandler(UnsupportedScenarioException.class)

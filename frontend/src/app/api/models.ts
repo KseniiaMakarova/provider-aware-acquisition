@@ -1,11 +1,32 @@
 /** Types of the backend REST API (/api/v1). */
 
+/** Limits of a session; every limit is optional. */
+export interface Budget {
+  maxAttempts: number | null;
+  maxCost: number | null;
+  maxSimulatedMs: number | null;
+}
+
+/** A policy preset (from /policies). */
 export interface PolicyInfo {
   id: string;
+  family: string;
   version: string;
   description: string;
   usesValueEstimates: boolean;
   parameters: Record<string, unknown>;
+  budget: Budget | null;
+  key: string;
+}
+
+/** The complete policy configuration a session runs with. */
+export interface SessionPolicy {
+  presetId: string | null;
+  family: string;
+  version: string;
+  parameters: Record<string, unknown>;
+  budget: Budget | null;
+  key: string;
 }
 
 /** Characteristics of a provider in one scenario. */
@@ -47,7 +68,7 @@ export interface ScenariosResponse {
 
 export interface DecisionCandidate {
   providerId: string;
-  status: 'FEASIBLE' | 'ACQUIRED' | 'FAILED_EARLIER' | 'UNAVAILABLE';
+  status: 'FEASIBLE' | 'ACQUIRED' | 'FAILED_EARLIER' | 'UNAVAILABLE' | 'OVER_BUDGET';
   cost: number;
   latencyMs: number;
   latencyJitterMs: number;
@@ -69,6 +90,7 @@ export interface DecisionDetails {
   policyVersion: string;
   parameters: Record<string, unknown>;
   action: 'ACQUIRE' | 'STOP';
+  budget?: Budget | null;
   estimation: {
     method: string;
     sampleSize: number;
@@ -125,6 +147,7 @@ export interface Session {
   stopExplanation: string | null;
   stopDecision: DecisionDetails | null;
   createdAt: string;
+  policy: SessionPolicy;
 }
 
 export interface AdvanceResponse {

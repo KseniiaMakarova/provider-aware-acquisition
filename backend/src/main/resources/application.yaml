@@ -19,6 +19,8 @@ acquisition:
   default-scenario: ${DEFAULT_SCENARIO:default-v1}
   # Versioned parameters of the ADAPTIVE policy (provisional experimental values).
   adaptive-policy-config: ${ADAPTIVE_POLICY_CONFIG:../config/policies/adaptive-v1.json}
+  # Versioned provider order of the STATIC_IMPORTANCE policy (from validation results).
+  static-importance-config: ${STATIC_IMPORTANCE_CONFIG:../config/policies/static-importance-v1.json}
   dataset:
     # DEVELOPMENT reads validation records. FINAL_EVALUATION reads test records and is only
     # accepted together with the "final-evaluation" Spring profile.

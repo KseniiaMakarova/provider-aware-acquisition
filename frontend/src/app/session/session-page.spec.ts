@@ -115,6 +115,14 @@ function session(overrides: Partial<Session> = {}): Session {
     stopExplanation: null,
     stopDecision: null,
     createdAt: '2026-11-23T10:00:00Z',
+    policy: {
+      presetId: 'ADAPTIVE',
+      family: 'ADAPTIVE',
+      version: 'adaptive-v1',
+      parameters: { sampleSize: 100, costWeightBitsPerUnit: 0.01, latencyWeightBitsPerSecond: 0.005 },
+      budget: null,
+      key: 'ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.01,latencyWeightBitsPerSecond=0.005,sampleSize=100]',
+    },
     ...overrides,
   };
 }

@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.auk.acquisition.feature.FeatureConfiguration;
 import edu.auk.acquisition.feature.ObservedFeatures;
 import edu.auk.acquisition.policy.DecisionDetails;
+import edu.auk.acquisition.policy.PolicyConfiguration;
 import edu.auk.acquisition.scenario.ProviderScenario;
 import edu.auk.acquisition.session.AcquisitionSession;
 import edu.auk.acquisition.session.AcquisitionStep;
@@ -62,10 +63,11 @@ class JdbcSessionRepository implements SessionRepository {
 				INSERT INTO acquisition_session (id, record_id, dataset_split, access_mode, policy_id, scenario_version,
 				    scenario_snapshot, feature_config_version, model_version, status, stop_reason, observed_features,
 				    acquired_providers, total_cost, accumulated_simulated_ms, execution_ms, created_at, updated_at,
-				    replicate)
+				    replicate, policy_config)
 				VALUES (:id, :recordId, :split, :accessMode, :policyId, :scenario, CAST(:scenarioSnapshot AS jsonb),
 				    :featureConfig, :model, :status, :stopReason, CAST(:observed AS jsonb), CAST(:acquired AS jsonb),
-				    :totalCost, :simulatedMs, :executionMs, :createdAt, :updatedAt, :replicate)
+				    :totalCost, :simulatedMs, :executionMs, :createdAt, :updatedAt, :replicate,
+				    CAST(:policyConfig AS jsonb))
 				""")
 			.param("id", s.id())
 			.param("recordId", s.recordId())
@@ -86,6 +88,7 @@ class JdbcSessionRepository implements SessionRepository {
 			.param("createdAt", utc(s.createdAt()))
 			.param("updatedAt", utc(s.updatedAt()))
 			.param("replicate", s.replicate())
+			.param("policyConfig", s.policyConfig() == null ? null : JSON.writeValueAsString(s.policyConfig()))
 			.update();
 		insertSnapshot(s.id(), initial);
 	}
@@ -252,7 +255,8 @@ class JdbcSessionRepository implements SessionRepository {
 				SessionStatus.valueOf(rs.getString("status")), rs.getString("stop_reason"), rs.getString("stop_explanation"),
 				details(rs, "stop_decision_details"), observed,
 				rs.getBigDecimal("total_cost"), rs.getLong("accumulated_simulated_ms"), rs.getLong("execution_ms"),
-				instant(rs, "created_at"), instant(rs, "updated_at"), rs.getInt("replicate"));
+				instant(rs, "created_at"), instant(rs, "updated_at"), rs.getInt("replicate"),
+				policyConfig(rs.getString("policy_config")));
 	}
 
 	/** JSONB does not keep key order; masks are returned in canonical feature order. */
@@ -264,6 +268,10 @@ class JdbcSessionRepository implements SessionRepository {
 		Map<String, Double> ordered = new LinkedHashMap<>();
 		config.modelFeatures().stream().filter(values::containsKey).forEach(f -> ordered.put(f, values.get(f)));
 		return ordered;
+	}
+
+	private static PolicyConfiguration policyConfig(String stored) {
+		return stored == null ? null : JSON.readValue(stored, PolicyConfiguration.class);
 	}
 
 	private static ProviderScenario scenario(String snapshot) {

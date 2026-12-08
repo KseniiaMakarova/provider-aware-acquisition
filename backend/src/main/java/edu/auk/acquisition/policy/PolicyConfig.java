@@ -1,7 +1,5 @@
 package edu.auk.acquisition.policy;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -15,17 +13,17 @@ class PolicyConfig {
 
 	private static final Logger log = LoggerFactory.getLogger(PolicyConfig.class);
 
-	/**
-	 * The fixed-order baseline (configuration order), the full-acquisition reference and the
-	 * adaptive policy with its versioned settings.
-	 */
 	@Bean
-	PolicyRegistry policyRegistry(FeatureConfiguration config, AcquisitionProperties properties) {
+	PolicyCatalog policyCatalog(FeatureConfiguration config, AcquisitionProperties properties) {
 		AdaptivePolicySettings adaptive = AdaptivePolicySettings.load(properties.adaptivePolicyConfigPath());
+		StaticImportanceSettings importance = StaticImportanceSettings.load(properties.staticImportanceConfigPath(),
+				config);
 		log.info("Loaded adaptive policy settings {}: K={}, cost weight {}, latency weight {}", adaptive.version(),
 				adaptive.sampleSize(), adaptive.costWeightBitsPerUnit(), adaptive.latencyWeightBitsPerSecond());
-		return new PolicyRegistry(List.of(new AdaptivePolicy(adaptive), new FixedOrderPolicy(config.providerIds()),
-				new FullAcquisitionPolicy()));
+		log.info("Loaded static importance order {}: {}", importance.version(), importance.order());
+		PolicyCatalog catalog = new PolicyCatalog(config, adaptive, importance);
+		log.info("Policy presets: {}", catalog.presets().stream().map(PolicyCatalog.PolicyPreset::id).toList());
+		return catalog;
 	}
 
 }

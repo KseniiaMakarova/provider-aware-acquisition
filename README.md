@@ -18,11 +18,13 @@ simulated from the complete records; the platform does not make real credit deci
 **Current state (Phase 4 in progress):** data pipeline, partial-information model and prediction
 service; estimation of the expected information gain of each provider; a provider-aware adaptive
 policy that weighs this gain against cost, latency, reliability and availability and stops when no
-provider is worth its price; fixed-order and full-acquisition strategies; provider scenarios with
-simulated failures and timeouts, kept in a database catalog of presets and custom scenarios;
-persisted sessions with an explanation of every decision; and an Angular page to run and inspect
-sessions. The batch experiment runner, budgeted baselines, the experimental scenario matrix and the
-final evaluation are being added in Phase 4.
+provider is worth its price; full acquisition and simple comparison strategies (fixed order, static
+importance and repayment first, cost first, latency first, random, a simple uncertainty threshold,
+initial information only) with optional budgets; provider scenarios with simulated
+failures and timeouts, kept in a database catalog of presets and custom scenarios; persisted
+sessions with an explanation of every decision; and an Angular page to run and inspect sessions.
+The batch experiment runner, the experimental scenario matrix and the final evaluation are
+being added in Phase 4.
 
 ## Architecture
 
@@ -131,8 +133,8 @@ the Python interpreter of the `ml-service` module.
 Open http://localhost:4200, choose a validation record (for example 4, 12, 18, 27 or 150), a policy
 and a provider scenario, start the session and press **Next step** or **Run to end**.
 
-Run the end-to-end checks (a fixed-order session, the MVP scenarios and the scenario catalog: 42 checks,
-plus one for the frontend page with `--compose`):
+Run the end-to-end checks (a fixed-order session, the MVP scenarios, the comparison strategies and
+the scenario catalog: 49 checks, plus one for the frontend page with `--compose`):
 
 ```bash
 python scripts/smoke_test.py            # services already running (option A or B)

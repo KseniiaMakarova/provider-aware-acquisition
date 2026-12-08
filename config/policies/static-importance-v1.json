@@ -1,0 +1,6 @@
+{
+  "policyVersion": "static-importance-v1",
+  "description": "One fixed provider order for every record, by average contribution on the validation split: Repayment History, then Payment History, then Billing History. With a budget of one call it is the repayment-first baseline.",
+  "order": ["REPAYMENT_HISTORY", "PAYMENT_HISTORY", "BILLING_HISTORY"],
+  "source": "docs/decisions/001-feature-grouping-fg-2.md: Shapley values of the providers for ROC-AUC on the validation split with the deployed model mask-hgb-fg-2-d17dd85b (Repayment +0.0684, Payment +0.0141, Billing +0.0068). The test split was not used."
+}
