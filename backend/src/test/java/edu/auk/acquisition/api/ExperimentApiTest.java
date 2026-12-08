@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -258,6 +259,46 @@ class ExperimentApiTest extends AdvanceTestSupport {
 		mvc.perform(post("/api/v1/experiments/" + id + "/resume")).andExpect(status().isConflict());
 		mvc.perform(get("/api/v1/experiments")).andExpect(status().isOk())
 			.andExpect(jsonPath("$.experiments[*].id").value(hasItem(id.toString())));
+	}
+
+	@Test
+	void evaluationsHoldAggregatesOnlyAndAreReadBack() throws Exception {
+		fakeEstimates(ExperimentApiTest::gains);
+		UUID id = started(RUN);
+		ExperimentRun run = waitFor(id);
+		mvc.perform(get("/api/v1/experiments/" + id + "/evaluation")).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.error").value("EVALUATION_NOT_FOUND"));
+
+		String payload = """
+				{"evaluatorVersion": "eval-v1", "experimentId": "%s", "configHash": "%s", "labelsSha256": "abc",
+				 "records": 2, "groups": [{"policyIndex": 0, "scenarioIndex": 0, "metrics": {"rocAuc": {"value": 0.7}}}]}
+				""".formatted(id, run.configHash());
+		mvc.perform(put("/api/v1/experiments/" + id + "/evaluation").contentType(MediaType.APPLICATION_JSON)
+			.content(payload)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/experiments/" + id + "/evaluation")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("OK"))
+			.andExpect(jsonPath("$.evaluation.groups[0].metrics.rocAuc.value").value(0.7))
+			.andExpect(jsonPath("$.evaluation.labelsSha256").value("abc"));
+		mvc.perform(get("/api/v1/experiments/" + id)).andExpect(jsonPath("$.evaluated").value(true));
+
+		// Per-record values and evaluations of another run are refused; nothing is replaced.
+		String perRecord = payload.replace("\"records\": 2", "\"records\": [{\"recordId\": \"101\", \"label\": 1}]");
+		mvc.perform(put("/api/v1/experiments/" + id + "/evaluation").contentType(MediaType.APPLICATION_JSON)
+			.content(perRecord))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.error").value("INVALID_EXPERIMENT"))
+			.andExpect(jsonPath("$.details").value(hasItem("records.recordId: an evaluation holds aggregates only, no"
+					+ " per-record values")));
+		mvc.perform(put("/api/v1/experiments/" + id + "/evaluation").contentType(MediaType.APPLICATION_JSON)
+			.content(payload.replace(run.configHash(), "0".repeat(64))))
+			.andExpect(status().isBadRequest());
+		mvc.perform(get("/api/v1/experiments/" + id + "/evaluation"))
+			.andExpect(jsonPath("$.evaluation.labelsSha256").value("abc"));
+
+		mvc.perform(put("/api/v1/experiments/" + id + "/evaluation").contentType(MediaType.APPLICATION_JSON)
+			.content("{\"error\": \"labels missing\"}")).andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/experiments/" + id + "/evaluation")).andExpect(jsonPath("$.status").value("ERROR"))
+			.andExpect(jsonPath("$.error").value("labels missing"));
 	}
 
 }

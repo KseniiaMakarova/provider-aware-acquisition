@@ -35,6 +35,9 @@ SERVED_SPLITS = ("validation", "test")
 
 FEATURES_DIR = "features"
 RESTRICTED_DIR = "restricted"
+# ID and label only, for the offline evaluator; no features.
+LABELS_DIR = "labels"
+LABEL_COLUMN = "label"
 RAW_DIR = "raw"
 SOURCE_FILE = "dataset-source.json"
 
@@ -187,7 +190,8 @@ def write_csv(frame: pd.DataFrame, path: Path) -> None:
 def write_split_files(
     records: pd.DataFrame, manifest: pd.DataFrame, config: FeatureConfig, out_dir: Path
 ) -> dict[str, Path]:
-    """Write the label-free files the backend may read and the restricted offline files."""
+    """Write the label-free files the backend may read, the restricted offline files, and the label-only
+    files of the served splits for the offline evaluator."""
     id_col = config.record_id_column
     features = [id_col, *config.model_features]
     restricted = [*features, config.target_column]
@@ -200,6 +204,9 @@ def write_split_files(
             path = out_dir / FEATURES_DIR / f"{split}.csv"
             write_csv(rows[features], path)
             written[f"{FEATURES_DIR}/{split}"] = path
+            path = out_dir / LABELS_DIR / f"{split}.csv"
+            write_csv(rows[[id_col, config.target_column]].rename(columns={config.target_column: LABEL_COLUMN}), path)
+            written[f"{LABELS_DIR}/{split}"] = path
         path = out_dir / RESTRICTED_DIR / f"{split}.csv"
         write_csv(rows[restricted], path)
         written[f"{RESTRICTED_DIR}/{split}"] = path

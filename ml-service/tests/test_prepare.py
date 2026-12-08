@@ -140,3 +140,17 @@ def test_checksum_mismatch_stops_the_pipeline(tmp_path):
     )
     with pytest.raises(DataValidationError, match="Checksum mismatch"):
         ensure_archive(source, tmp_path)
+
+
+def test_label_files_hold_only_id_and_label_of_the_served_splits(config, records, tmp_path):
+    from ml_service.data.prepare import LABEL_COLUMN, LABELS_DIR, RESTRICTED_DIR
+
+    manifest = make_split_manifest(records, config, seed=42, validation_fraction=0.15, test_fraction=0.15)
+    write_split_files(records, manifest, config, tmp_path)
+    assert sorted(p.name for p in (tmp_path / LABELS_DIR).iterdir()) == ["test.csv", "validation.csv"]
+    for split in ("validation", "test"):
+        labels = pd.read_csv(tmp_path / LABELS_DIR / f"{split}.csv")
+        restricted = pd.read_csv(tmp_path / RESTRICTED_DIR / f"{split}.csv")
+        assert list(labels.columns) == [config.record_id_column, LABEL_COLUMN]
+        assert labels[config.record_id_column].tolist() == restricted[config.record_id_column].tolist()
+        assert labels[LABEL_COLUMN].tolist() == restricted[config.target_column].tolist()

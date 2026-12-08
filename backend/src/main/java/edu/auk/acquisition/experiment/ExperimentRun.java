@@ -21,12 +21,13 @@ import edu.auk.acquisition.scenario.ProviderScenario;
  * @param totalUnits       units (record, policy, scenario, replicate) in the run
  * @param doneUnits        units with a stored result
  * @param failedUnits      units whose result is an error
+ * @param evaluated        whether the offline evaluator has stored an evaluation (or why it could not)
  */
 public record ExperimentRun(UUID id, String name, Status status, String datasetSplit, String accessMode,
 		RecordSelection recordSelection, List<String> recordIds, int replicates, List<PolicyConfiguration> policies,
 		List<ProviderScenario> scenarios, String featureConfigVersion, String modelVersion, String referenceVersion,
 		String codeVersion, String configHash, int totalUnits, int doneUnits, int failedUnits, boolean cancelRequested,
-		String error, Instant createdAt, Instant startedAt, Instant finishedAt) {
+		String error, Instant createdAt, Instant startedAt, Instant finishedAt, boolean evaluated) {
 
 	public enum Status {
 		QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED;
@@ -40,6 +41,17 @@ public record ExperimentRun(UUID id, String name, Status status, String datasetS
 		recordIds = List.copyOf(recordIds);
 		policies = List.copyOf(policies);
 		scenarios = List.copyOf(scenarios);
+	}
+
+	/** A run without an evaluation. */
+	public ExperimentRun(UUID id, String name, Status status, String datasetSplit, String accessMode,
+			RecordSelection recordSelection, List<String> recordIds, int replicates, List<PolicyConfiguration> policies,
+			List<ProviderScenario> scenarios, String featureConfigVersion, String modelVersion, String referenceVersion,
+			String codeVersion, String configHash, int totalUnits, int doneUnits, int failedUnits, boolean cancelRequested,
+			String error, Instant createdAt, Instant startedAt, Instant finishedAt) {
+		this(id, name, status, datasetSplit, accessMode, recordSelection, recordIds, replicates, policies, scenarios,
+				featureConfigVersion, modelVersion, referenceVersion, codeVersion, configHash, totalUnits, doneUnits,
+				failedUnits, cancelRequested, error, createdAt, startedAt, finishedAt, false);
 	}
 
 }

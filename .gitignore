@@ -48,3 +48,6 @@ dist/
 .angular/
 coverage/
 npm-debug.log*
+
+# Evaluation outputs (experiments/<run id>/); final aggregate results are added explicitly.
+/experiments/

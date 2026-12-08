@@ -62,6 +62,21 @@ public interface ExperimentRepository {
 	/** Operational aggregates per policy and scenario, computed from successful units. */
 	List<ExperimentSummary.Group> summary(UUID runId);
 
+	/** Stores the evaluation of a run, replacing an earlier one. */
+	void storeEvaluation(UUID runId, StoredEvaluation evaluation);
+
+	Optional<StoredEvaluation> evaluation(UUID runId);
+
+	/**
+	 * An evaluation computed offline from held-out labels: aggregates only.
+	 *
+	 * @param payloadJson the evaluator's output, or {@code null} if the run could not be evaluated
+	 * @param error       why the run could not be evaluated, or {@code null}
+	 */
+	record StoredEvaluation(String status, String evaluatorVersion, String labelsSha256, String payloadJson,
+			String error, Instant evaluatedAt) {
+	}
+
 	/** @param policyIndex, scenarioIndex, recordId optional filters ({@code null} = all) */
 	record ResultFilter(Integer policyIndex, Integer scenarioIndex, String recordId) {
 

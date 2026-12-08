@@ -31,6 +31,8 @@ and indirect, are pinned in `requirements.txt` (runtime) and `requirements-dev.t
 | `python -m ml_service.training.reference` | Builds the value-estimation reference from the training split (model features only: no IDs, labels or demographics); the model is not retrained |
 | `python -m ml_service.analysis.provider_value` | Contribution of each provider for the deployed model, on the validation split |
 | `python -m ml_service.analysis.value_estimator` | Exploratory check of the value estimator on validation records (`--records`, `--sample-size`) |
+| `python -m ml_service.evaluation evaluate --run <id>` | Label-based metrics of a completed validation run (ROC-AUC, PR-AUC, log loss, Brier with paired bootstrap intervals); writes `experiments/<id>/evaluation.json` and stores the aggregates in the backend (`--backend`, `--samples`) |
+| `python -m ml_service.evaluation watch` | Evaluates every completed validation run that has no evaluation yet (the `evaluator` container) |
 | `python -m ml_service.analysis.reference_bias` | Diagnostic only: compares EIG from size-matched training references with a validation reference, separating sample variability from a possible in-sample effect (`--records`, `--subsets`, `--sample-size`) |
 | `python -m ml_service.inference` | Starts the prediction service on http://127.0.0.1:8000 (`--host`, `--port` to change; `--workers N` or `ML_WORKERS` for several worker processes, used by Docker Compose for parallel experiment units) |
 

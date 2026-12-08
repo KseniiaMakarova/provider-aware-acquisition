@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import edu.auk.acquisition.experiment.ExperimentExceptions.EvaluationNotFoundException;
 import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentInProgressException;
 import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentNotFoundException;
 import edu.auk.acquisition.experiment.ExperimentExceptions.ExperimentStateException;
@@ -82,6 +83,11 @@ class ApiExceptionHandler {
 	@ExceptionHandler(ExperimentNotFoundException.class)
 	ResponseEntity<ApiError> experimentNotFound(ExperimentNotFoundException e) {
 		return error(HttpStatus.NOT_FOUND, "EXPERIMENT_NOT_FOUND", e.getMessage());
+	}
+
+	@ExceptionHandler(EvaluationNotFoundException.class)
+	ResponseEntity<ApiError> evaluationNotFound(EvaluationNotFoundException e) {
+		return error(HttpStatus.NOT_FOUND, "EVALUATION_NOT_FOUND", e.getMessage());
 	}
 
 	@ExceptionHandler(ExperimentInProgressException.class)

@@ -8,6 +8,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -109,6 +111,30 @@ class ExperimentController {
 	@PostMapping("/{id}/resume")
 	RunView resume(@PathVariable UUID id) {
 		return RunView.of(experiments.resume(id), false);
+	}
+
+	/**
+	 * Stores an evaluation computed offline by the evaluator from held-out labels: aggregates only
+	 * (per-record values are refused). Only completed validation runs; replaces an earlier one.
+	 */
+	@PutMapping("/{id}/evaluation")
+	ResponseEntity<Void> storeEvaluation(@PathVariable UUID id, @RequestBody Map<String, Object> body) {
+		experiments.storeEvaluation(id, body);
+		return ResponseEntity.noContent().build();
+	}
+
+	/** The run's label-based quality metrics with intervals, as computed by the offline evaluator. */
+	@GetMapping(value = "/{id}/evaluation", produces = MediaType.APPLICATION_JSON_VALUE)
+	String evaluation(@PathVariable UUID id) {
+		ExperimentRepository.StoredEvaluation e = experiments.evaluation(id);
+		Map<String, Object> head = new LinkedHashMap<>();
+		head.put("experimentId", id);
+		head.put("status", e.status());
+		head.put("evaluatedAt", e.evaluatedAt().toString());
+		head.put("error", e.error());
+		String json = JSON.writeValueAsString(head);
+		return e.payloadJson() == null ? json
+				: json.substring(0, json.length() - 1) + ",\"evaluation\":" + e.payloadJson() + "}";
 	}
 
 	/** Operational aggregates (cost, simulated time, calls, stop reasons) per policy and scenario. */
@@ -234,7 +260,7 @@ class ExperimentController {
 			List<PolicyView> policies, List<ScenarioView> scenarios, String featureConfigVersion, String modelVersion,
 			String referenceVersion, String codeVersion, String configHash, int totalUnits, int doneUnits,
 			int failedUnits, double progress, boolean cancelRequested, String error, Instant createdAt,
-			Instant startedAt, Instant finishedAt) {
+			Instant startedAt, Instant finishedAt, boolean evaluated) {
 
 		static RunView of(ExperimentRun r, boolean withRecordIds) {
 			List<PolicyView> policies = new ArrayList<>();
@@ -250,7 +276,7 @@ class ExperimentController {
 					r.featureConfigVersion(), r.modelVersion(), r.referenceVersion(), r.codeVersion(), r.configHash(),
 					r.totalUnits(), r.doneUnits(), r.failedUnits(),
 					r.totalUnits() == 0 ? 1.0 : (double) r.doneUnits() / r.totalUnits(), r.cancelRequested(), r.error(),
-					r.createdAt(), r.startedAt(), r.finishedAt());
+					r.createdAt(), r.startedAt(), r.finishedAt(), r.evaluated());
 		}
 
 	}

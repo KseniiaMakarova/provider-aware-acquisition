@@ -8,7 +8,8 @@ decision is explained, a finished session cannot be advanced, and records outsid
 split are refused. The comparison strategies and budgets behave as described. The scenario
 catalog keeps the original presets unchanged, refuses invalid scenarios and the deletion of
 presets, and keeps the sessions of a deleted custom scenario. A small batch experiment gives the same
-results as interactive sessions, and its results and exports contain no feature values or labels.
+results as interactive sessions, and its results and exports contain no feature values or labels;
+with --compose, the evaluator container stores its label-based metrics.
 
 The MVP checks find suitable validation records themselves (an adaptive session that stops
 early, one that stops without any provider, one whose choice changes when Repayment History is
@@ -44,6 +45,7 @@ ARCHIVED_SCENARIOS = REPO_ROOT / "config" / "archive" / "scenarios-v1"
 SPLIT_MANIFEST = REPO_ROOT / "data" / "split-manifest.csv"
 REQUIRED_FOR_COMPOSE = [
     REPO_ROOT / "data" / "features" / "validation.csv",
+    REPO_ROOT / "data" / "labels" / "validation.csv",
     REPO_ROOT / "ml-service" / "artifacts" / "deployed.json",
     REPO_ROOT / "ml-service" / "artifacts" / "value-reference" / "metadata.json",
 ]
@@ -402,7 +404,7 @@ def run_baseline_checks(api: str, config: dict, results: Results) -> None:
     results.note(f"no unacquired feature, label or demographic in any response of {sessions.count} baseline sessions")
 
 
-def run_experiment_checks(api: str, config: dict, results: Results) -> None:
+def run_experiment_checks(api: str, config: dict, results: Results, evaluator: bool) -> None:
     """A small batch experiment, the account list and the session list."""
     provider_ids = [p["id"] for p in config["providers"]]
     hidden = [f for p in config["providers"] for f in p["features"]] + [config["dataset"]["targetColumn"]]
@@ -463,6 +465,20 @@ def run_experiment_checks(api: str, config: dict, results: Results) -> None:
     leaked_names = [name for name in hidden if name in exported]
     results.check(status == 200 and len(lines) == run["totalUnits"] + 1 and not leaked_names,
                   "the export has one line per unit and no feature values or labels", str(leaked_names))
+
+    if evaluator:
+        # The evaluator container evaluates completed validation runs by itself.
+        deadline = time.time() + 180
+        status, evaluation = request("GET", f"{api}/api/v1/experiments/{run['id']}/evaluation")
+        while status == 404 and time.time() < deadline:
+            time.sleep(3)
+            status, evaluation = request("GET", f"{api}/api/v1/experiments/{run['id']}/evaluation")
+        groups = evaluation.get("evaluation", {}).get("groups", []) if isinstance(evaluation, dict) else []
+        text = json.dumps(evaluation)
+        results.check(status == 200 and evaluation["status"] == "OK" and len(groups) == 6
+                      and all(0.5 < g["metrics"]["rocAuc"]["value"] < 1 for g in groups)
+                      and "recordId" not in text and "finalProbability" not in text,
+                      "the evaluator stores label-based metrics with intervals (aggregates only)", f"{status} {text[:300]}")
 
 
 def run_catalog_checks(api: str, config: dict, results: Results) -> None:
@@ -572,7 +588,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Running the comparison strategy checks through {api}")
         run_baseline_checks(api, config, results)
         print(f"Running the experiment checks through {api}")
-        run_experiment_checks(api, config, results)
+        run_experiment_checks(api, config, results, evaluator=args.compose)
         print(f"Running the scenario catalog checks through {api}")
         run_catalog_checks(api, config, results)
     except (SmokeTestFailure, urllib.error.URLError, ConnectionError, TimeoutError) as failure:
