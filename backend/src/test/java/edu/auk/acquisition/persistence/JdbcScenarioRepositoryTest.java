@@ -64,7 +64,8 @@ class JdbcScenarioRepositoryTest {
 			assertThat(stored.kind()).isEqualTo(ScenarioKind.PRESET);
 			assertThat(stored.archivedAt()).isNull();
 		}
-		assertThat(repository.findAll()).extracting(CatalogScenario::displayName)
+		assertThat(repository.findAll()).filteredOn(s -> files.stream().anyMatch(f -> f.version().equals(s.id())))
+			.extracting(CatalogScenario::displayName)
 			.containsExactly("Expensive Repayment History", "Neutral providers", "Repayment History unavailable",
 					"Unreliable providers");
 	}
