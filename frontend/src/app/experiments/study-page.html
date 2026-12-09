@@ -1,0 +1,267 @@
+<header class="page-header head">
+  <div>
+    <h1 class="page-title">Validation study</h1>
+    <p class="page-subtitle">
+      How prediction quality and acquisition cost change when provider conditions change: every
+      strategy on every account of the validation data, in simulated provider scenarios. These are
+      validation results; the final evaluation on held-out test data is done once, at the end, and
+      will appear as a separate study.
+    </p>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+@if (mismatched().length > 0) {
+  <div class="error" role="alert">
+    {{ mismatched().length }} stored run(s) have a study run's ID but a different configuration;
+    they are not shown as part of the study.
+  </div>
+}
+
+@if (scenarios(); as all) {
+  @if (all.length === 0) {
+    <section class="card empty-study" data-testid="no-study">
+      <p>
+        The validation study's runs are not in this database, so there is nothing to show here yet.
+      </p>
+    </section>
+  } @else {
+    <section class="card summary" data-testid="study">
+      <p class="scope">
+        {{ all.length }} scenarios · {{ all[0].run.policies.length }} strategy configurations ·
+        {{ all[0].run.recordCount | number }} accounts
+      </p>
+      <div class="tiles">
+        <div class="tile result">
+          <span class="label">Quality-preservation criterion met</span>
+          <span class="value" data-testid="study-met"
+            >{{ met() }} <small>of {{ all.length }} scenarios</small></span
+          >
+          <span class="sub">Selected adaptive strategy against calling every provider</span>
+        </div>
+        @if (primary(); as p) {
+          <div class="tile">
+            <span class="label">Cost with neutral providers</span>
+            <span class="value">{{ change(p.selectedCost.value, p.fullCost.value) }}</span>
+            <span class="sub">
+              {{ p.selectedCost.value | number: '1.2-2' }} instead of
+              {{ p.fullCost.value | number: '1.2-2' }} units per account
+            </span>
+          </div>
+          <div class="tile">
+            <span class="label">ROC-AUC with neutral providers</span>
+            <span class="value"
+              >{{ p.selectedRoc.value | number: '1.4-4' }}
+              <small>vs {{ p.fullRoc.value | number: '1.4-4' }}</small></span
+            >
+            <span class="sub">
+              Adaptive vs all providers; paired difference
+              {{ signed(p.rocDiff.difference, 4) }} (95% {{ signed(p.rocDiff.low, 4) }} to
+              {{ signed(p.rocDiff.high, 4) }})
+            </span>
+          </div>
+        }
+      </div>
+
+      @if (primary(); as p) {
+        <div class="findings" data-testid="findings">
+          <h2 class="findings-title">Key findings</h2>
+          <ul>
+            <li>
+              With neutral providers, the adaptive strategy cut the mean acquisition cost per
+              account by
+              {{ change(p.selectedCost.value, p.fullCost.value).replace('−', '') }}
+              ({{ p.selectedCost.value | number: '1.2-2' }} instead of
+              {{ p.fullCost.value | number: '1.2-2' }} units) and met the predefined
+              quality-preservation criterion.
+            </li>
+            @if (p.repayment; as r) {
+              <li>
+                Repayment first, a single call to Repayment History, was cheaper there ({{
+                  r.cost.value | number: '1.2-2'
+                }}
+                unit{{ r.cost.value === 1 ? '' : 's' }}), with a similar observed ROC-AUC ({{
+                  r.roc.value | number: '1.4-4'
+                }}
+                against {{ p.selectedRoc.value | number: '1.4-4' }}).
+              </li>
+            }
+            @if (adaptiveOnly().length > 0) {
+              <li>
+                Adaptive acquisition can be more effective than repayment first under certain
+                provider availability and reliability conditions. Over all
+                {{ withRepayment().length }} scenarios, the adaptive strategy met the criterion in
+                {{ met() }} and repayment first in {{ repaymentMet() }}. In
+                {{ adaptiveOnly().length }}
+                scenarios, the adaptive strategy met it while repayment first did not:
+                @for (s of adaptiveOnly(); track s.scenarioId; let last = $last) {
+                  <a [routerLink]="[]" [queryParams]="{ scenario: s.scenarioId }" replaceUrl>{{
+                    names.name(s.scenarioId)
+                  }}</a
+                  >{{ last ? '.' : ', ' }}
+                }
+              </li>
+            }
+          </ul>
+          <p class="hint">
+            Validation evidence only: the strategies were tuned on these data, and the one-time
+            evaluation on held-out test data is still to come.
+          </p>
+        </div>
+      }
+
+      @if (notMet().length > 0) {
+        <div class="limits" data-testid="not-met">
+          <h2 class="limits-title">
+            Limitations: quality-preservation criterion not met in {{ notMet().length }}
+            {{ notMet().length === 1 ? 'scenario' : 'scenarios' }}
+          </h2>
+          <ul>
+            @for (s of notMet(); track s.scenarioId) {
+              <li>
+                <a [routerLink]="[]" [queryParams]="{ scenario: s.scenarioId }" replaceUrl>{{
+                  names.name(s.scenarioId)
+                }}</a
+                >: ROC-AUC difference {{ signed(s.rocDiff.difference, 4) }} (paired 95% interval
+                {{ signed(s.rocDiff.low, 4) }} to {{ signed(s.rocDiff.high, 4) }}), log-loss
+                difference {{ signed(s.logLossDiff.difference, 4) }} ({{
+                  signed(s.logLossDiff.low, 4)
+                }}
+                to {{ signed(s.logLossDiff.high, 4) }}), at
+                {{ change(s.selectedCost.value, s.fullCost.value) }} cost.
+                @if (s.repayment?.met) {
+                  Repayment first meets the criterion here, at
+                  {{ s.repayment!.cost.value | number: '1.2-2' }} unit{{
+                    s.repayment!.cost.value === 1 ? '' : 's'
+                  }}
+                  per account.
+                }
+              </li>
+            }
+          </ul>
+          <p class="hint">
+            @if (allBelowZero()) {
+              In
+              {{
+                notMet().length === 1
+                  ? 'this scenario'
+                  : notMet().length === 2
+                    ? 'both scenarios'
+                    : 'these scenarios'
+              }}, the adaptive strategy has a lower ROC-AUC than full acquisition, with paired 95%
+              intervals entirely below zero.
+            } @else {
+              In these scenarios, the paired 95% interval of the ROC-AUC difference reaches below
+              the −0.01 limit.
+            }
+            The predefined quality-preservation criterion is not met. The observed differences are
+            relatively small, but should not be treated as negligible without further justification.
+            The scenarios are a fixed synthetic set, so the counts are not probabilities of success
+            elsewhere.
+          </p>
+        </div>
+      }
+      <p class="hint flush">{{ criterionText }}</p>
+    </section>
+
+    @if (current(); as c) {
+      <section class="card scenario-card">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="selector">
+          <mat-label>Provider scenario</mat-label>
+          <mat-select
+            [value]="c.scenarioId"
+            (valueChange)="select($event)"
+            data-testid="study-scenario"
+          >
+            @for (g of groups(); track g.name) {
+              <mat-optgroup [label]="g.name">
+                @for (s of g.scenarios; track s.scenarioId) {
+                  <mat-option [value]="s.scenarioId">
+                    {{ names.name(s.scenarioId) }}
+                  </mat-option>
+                }
+              </mat-optgroup>
+            }
+          </mat-select>
+        </mat-form-field>
+        <p class="description">{{ scenarioDescription(c) }}</p>
+      </section>
+
+      <app-scenario-results
+        [run]="c.run"
+        [scenarioIndex]="c.scenarioIndex"
+        [scenarioName]="names.name(c.scenarioId)"
+        [evaluation]="c.evaluation"
+        [summaryGroups]="currentSummary()?.groups ?? []"
+        [summaryLoading]="currentSummary() === null"
+      />
+    }
+
+    <mat-expansion-panel class="all" data-testid="all-scenarios">
+      <mat-expansion-panel-header>
+        <mat-panel-title>All {{ all.length }} scenarios</mat-panel-title>
+        <mat-panel-description
+          >Selected adaptive strategy against full acquisition in each
+          scenario</mat-panel-description
+        >
+      </mat-expansion-panel-header>
+      <div class="scroll">
+        <table class="plain-table" data-testid="study-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Category</th>
+              <th class="num">Cost: adaptive / full</th>
+              <th class="num">ROC-AUC difference [95%]</th>
+              <th class="num">Log-loss difference [95%]</th>
+              <th>Quality criterion</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of all; track s.scenarioId) {
+              <tr [class.not-met]="!s.met" [class.current]="s.scenarioId === current()?.scenarioId">
+                <td>
+                  <a
+                    [routerLink]="[]"
+                    [queryParams]="{ scenario: s.scenarioId }"
+                    replaceUrl
+                    class="strong"
+                    >{{ names.name(s.scenarioId) }}</a
+                  >
+                </td>
+                <td>{{ s.category }}</td>
+                <td class="num">
+                  {{ s.selectedCost.value | number: '1.2-2' }} /
+                  {{ s.fullCost.value | number: '1.2-2' }}
+                  <div class="ci">{{ change(s.selectedCost.value, s.fullCost.value) }}</div>
+                </td>
+                <td class="num">
+                  {{ signed(s.rocDiff.difference, 4) }}
+                  <div class="ci">
+                    {{ signed(s.rocDiff.low, 4) }} to {{ signed(s.rocDiff.high, 4) }}
+                  </div>
+                </td>
+                <td class="num">
+                  {{ signed(s.logLossDiff.difference, 4) }}
+                  <div class="ci">
+                    {{ signed(s.logLossDiff.low, 4) }} to {{ signed(s.logLossDiff.high, 4) }}
+                  </div>
+                </td>
+                <td>
+                  <span [class]="s.met ? 'badge ok' : 'badge warn'">
+                    <span aria-hidden="true">{{ s.met ? '✓' : '✕' }}</span
+                    >{{ s.met ? 'Met' : 'Not met' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-expansion-panel>
+  }
+} @else if (!error()) {
+  <p class="hint">Loading the validation study…</p>
+}

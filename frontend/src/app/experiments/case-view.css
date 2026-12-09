@@ -1,0 +1,38 @@
+.account {
+  width: 200px;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 6px 2px 0;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  background: var(--teal-soft);
+  color: #0a6b73;
+}
+
+.step.failure {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.step.timeout {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.plain-table tr.selected td {
+  background: var(--primary-soft);
+}

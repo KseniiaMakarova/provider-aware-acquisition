@@ -4,11 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { filter, switchMap } from 'rxjs';
+import { catchError, filter, of, switchMap } from 'rxjs';
 
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { ScenarioInfo } from '../api/models';
-import { providerLabel, scenarioGroup } from '../shared/labels';
+import { providerLabel, scenarioGroup, withScenarioNames } from '../shared/labels';
 import { DeleteScenarioDialog } from './delete-scenario-dialog';
 
 /** One scenario with every provider's settings and derived values; custom scenarios can be deleted. */
@@ -28,8 +28,17 @@ export class ScenarioPage {
   protected readonly scenario = signal<ScenarioInfo | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** The catalog, to name other scenarios that a description mentions by ID. */
+  private readonly catalog = signal<ScenarioInfo[]>([]);
 
   constructor() {
+    this.api
+      .scenarios()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((r) => this.catalog.set(r?.scenarios ?? []));
     inject(ActivatedRoute)
       .paramMap.pipe(
         switchMap((params) => this.api.scenario(params.get('id') ?? '')),
@@ -42,6 +51,13 @@ export class ScenarioPage {
         },
         error: (e) => this.error.set(errorMessage(e)),
       });
+  }
+
+  protected description(s: ScenarioInfo): string {
+    return withScenarioNames(
+      s.description ?? '',
+      (id) => this.catalog().find((c) => c.id === id)?.displayName,
+    );
   }
 
   protected remove(s: ScenarioInfo): void {

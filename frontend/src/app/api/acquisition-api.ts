@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 
 import {
   AdvanceResponse,
@@ -10,11 +10,14 @@ import {
   PolicyInfo,
   ProviderInfo,
   RecordsResponse,
+  RunEvaluation,
+  RunSummary,
   ScenarioInfo,
   ScenariosResponse,
   Session,
   SessionListResponse,
   SystemInfo,
+  UnitResult,
 } from './models';
 
 const BASE = '/api/v1';
@@ -56,6 +59,26 @@ export class AcquisitionApi {
     return this.http
       .get<{ experiments: ExperimentRunInfo[] }>(`${BASE}/experiments`, { params: { limit } })
       .pipe(map((r) => r.experiments));
+  }
+
+  /** Operational aggregates per configuration and scenario. */
+  experimentSummary(id: string): Observable<RunSummary> {
+    return this.http.get<RunSummary>(`${BASE}/experiments/${encodeURIComponent(id)}/summary`);
+  }
+
+  /** The evaluator's stored evaluation, or null if there is none yet (404). */
+  experimentEvaluation(id: string): Observable<RunEvaluation | null> {
+    return this.http.get<RunEvaluation>(`${BASE}/experiments/${encodeURIComponent(id)}/evaluation`).pipe(
+      catchError((e: unknown) => (e instanceof HttpErrorResponse && e.status === 404 ? of(null) : throwError(() => e))),
+    );
+  }
+
+  /** The units of one account in one scenario of a run (for the case view). */
+  experimentResults(id: string, recordId: string, scenarioIndex: number): Observable<{ total: number; results: UnitResult[] }> {
+    const params = new HttpParams().set('recordId', recordId).set('scenarioIndex', scenarioIndex).set('size', 200);
+    return this.http.get<{ total: number; results: UnitResult[] }>(`${BASE}/experiments/${encodeURIComponent(id)}/results`, {
+      params,
+    });
   }
 
   /** Providers with the features they supply (the same in every scenario). */

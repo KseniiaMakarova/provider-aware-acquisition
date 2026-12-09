@@ -8,6 +8,7 @@ import {
   parameterLabel,
   parameterValue,
   stopRule,
+  withProviderNames,
   strategyLabel,
   strategyRole,
 } from '../shared/labels';
@@ -42,6 +43,7 @@ export class StrategiesPage {
   protected readonly budgetText = budgetText;
   protected readonly parameterLabel = parameterLabel;
   protected readonly parameterValue = parameterValue;
+  protected readonly withProviderNames = withProviderNames;
 
   protected readonly policies = signal<PolicyInfo[]>([]);
   protected readonly loading = signal(true);

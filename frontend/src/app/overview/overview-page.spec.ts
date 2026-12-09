@@ -30,10 +30,7 @@ describe('OverviewPage', () => {
 
   afterEach(() => http.verify());
 
-  async function render(
-    system: SystemInfo,
-    experiments: 'ok' | 'error' = 'ok',
-  ): Promise<HTMLElement> {
+  async function render(system: SystemInfo): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(OverviewPage);
     http.expectOne('/api/v1/system').flush(system);
     http.expectOne('/api/v1/scenarios').flush({ defaultScenario: 'default-v1', scenarios: [] });
@@ -41,17 +38,11 @@ describe('OverviewPage', () => {
     const sessions = http.expectOne((r) => r.url === '/api/v1/sessions');
     expect(sessions.request.params.get('size')).toBe('5');
     sessions.flush({ page: 0, size: 5, total: 0, sessions: [] });
-    const runs = http.expectOne((r) => r.url === '/api/v1/experiments');
-    if (experiments === 'ok') {
-      runs.flush({ experiments: [] });
-    } else {
-      runs.flush({ error: 'X', message: 'down' }, { status: 500, statusText: 'Error' });
-    }
     await fixture.whenStable();
     return fixture.nativeElement;
   }
 
-  it('shows the served data, the loaded versions and empty lists', async () => {
+  it('shows the served data, the loaded versions, no assessments yet and the way to the study', async () => {
     const element = await render(SYSTEM);
     expect(element.querySelector('[data-testid="served-data"]')?.textContent).toContain(
       'Validation data',
@@ -65,30 +56,29 @@ describe('OverviewPage', () => {
     expect(versions).toContain('ref-fg-2-60c26635');
     expect(versions).not.toContain('Predictions will be refused');
     expect(element.textContent).toContain('No assessment yet');
-    expect(element.textContent).toContain('No experiment run yet');
+    // The research results are one study, not a list of technical runs.
+    expect(element.querySelector('[data-testid="study-link"] a')?.getAttribute('href')).toBe(
+      '/experiments',
+    );
   });
 
-  it('warns about the test data, an unreachable ML service and a failing experiment list', async () => {
-    const element = await render(
-      {
-        ...SYSTEM,
-        split: 'test',
-        modelService: {
-          available: false,
-          modelVersion: null,
-          featureConfigVersion: null,
-          valueReferenceVersion: null,
-        },
+  it('warns about the test data and an unreachable ML service', async () => {
+    const element = await render({
+      ...SYSTEM,
+      split: 'test',
+      modelService: {
+        available: false,
+        modelVersion: null,
+        featureConfigVersion: null,
+        valueReferenceVersion: null,
       },
-      'error',
-    );
+    });
     expect(element.querySelector('[data-testid="served-data"]')?.textContent).toContain(
       'Final evaluation',
     );
     expect(element.querySelector('[data-testid="versions"]')?.textContent).toContain(
       'Not reachable',
     );
-    expect(element.textContent).toContain('The experiment list could not be loaded');
   });
 
   it('warns when the ML service uses another feature configuration', async () => {

@@ -71,6 +71,13 @@ describe('Scenarios', () => {
 
   afterEach(() => http.verify());
 
+  /** The catalog, which the detail page and the form load to name scenarios mentioned in descriptions. */
+  function catalog(): void {
+    http
+      .expectOne((r) => r.method === 'GET' && r.url === '/api/v1/scenarios')
+      .flush({ defaultScenario: 'default-v1', scenarios: [scenario('default-v1')] });
+  }
+
   async function render(): Promise<HTMLElement> {
     await settle();
     harness.detectChanges();
@@ -106,7 +113,8 @@ describe('Scenarios', () => {
     expect(rows[2]).toContain('Default');
     expect(rows[2]).toContain('Original');
     expect(rows[2]).toContain('Preset');
-    expect(rows[2]).toContain('First sentence of default-v1.');
+    // Other scenarios are named, not referred to by ID.
+    expect(rows[2]).toContain('First sentence of “Name of default-v1”.');
     expect(rows[2]).not.toContain('Second sentence');
     expect(rows[3]).toContain('Latency');
   });
@@ -114,6 +122,7 @@ describe('Scenarios', () => {
   it('shows a preset with derived values and no delete action', async () => {
     await harness.navigateByUrl('/scenarios/default-v1');
     http.expectOne('/api/v1/scenarios/default-v1').flush(scenario('default-v1'));
+    catalog();
     const element = await render();
     expect(element.querySelector('[data-testid="kind"]')?.textContent).toContain('Preset');
     expect(element.querySelector('[data-testid="delete"]')).toBeNull();
@@ -128,6 +137,7 @@ describe('Scenarios', () => {
   it('deletes a custom scenario only after confirmation and returns to the list', async () => {
     await harness.navigateByUrl('/scenarios/custom-1');
     http.expectOne('/api/v1/scenarios/custom-1').flush(scenario('custom-1', { kind: 'CUSTOM' }));
+    catalog();
     const element = await render();
     (element.querySelector('[data-testid="delete"]') as HTMLButtonElement).click();
     await render();
@@ -153,6 +163,7 @@ describe('Scenarios', () => {
         ],
       }),
     );
+    catalog();
     const element = await render();
     const rows = Array.from(element.querySelectorAll('[data-testid="providers"] tbody tr'));
     expect(rows[0].textContent).toContain('Never called: unavailable');
@@ -188,6 +199,7 @@ describe('Scenarios', () => {
     http
       .expectOne('/api/v1/scenarios/custom-2')
       .flush(scenario('custom-2', { kind: 'CUSTOM', archivedAt: '2026-12-01T10:00:00Z' }));
+    catalog();
     const element = await render();
     expect(element.querySelector('[data-testid="deleted"]')?.textContent).toContain('Deleted');
     expect(element.querySelector('[data-testid="delete"]')).toBeNull();
@@ -197,6 +209,7 @@ describe('Scenarios', () => {
   it('duplicates a scenario: starts from its settings and sends every provider with the failure rate as a share', async () => {
     await harness.navigateByUrl('/scenarios/new?from=default-v1');
     http.expectOne('/api/v1/scenarios/default-v1').flush(scenario('default-v1'));
+    catalog();
     const element = await render();
     expect(element.querySelector('[data-testid="source"]')?.textContent).toContain(
       'Name of default-v1',
@@ -216,7 +229,8 @@ describe('Scenarios', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       displayName: 'Copy of Name of default-v1',
-      description: 'First sentence of default-v1. Second sentence.',
+      // The copied description names other scenarios instead of using their IDs.
+      description: 'First sentence of “Name of default-v1”. Second sentence.',
       seed: 42,
       providers: {
         REPAYMENT_HISTORY: {
@@ -241,6 +255,7 @@ describe('Scenarios', () => {
     await render();
     expect(TestBed.inject(Router).url).toBe('/scenarios/custom-9');
     http.expectOne('/api/v1/scenarios/custom-9').flush(scenario('custom-9', { kind: 'CUSTOM' }));
+    catalog();
   });
 
   it('does not send an invalid form and shows the backend message when it refuses', async () => {

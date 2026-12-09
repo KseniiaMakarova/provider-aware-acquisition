@@ -1,0 +1,388 @@
+@if (!evaluation()) {
+  <div class="notice" data-testid="no-evaluation">
+    Not evaluated yet: quality metrics appear when the offline evaluator has scored the completed
+    run. Cost, time, calls and stop reasons are shown.
+  </div>
+} @else {
+  @if (selected()?.criterion; as c) {
+    <p [class]="c.met ? 'verdict ok' : 'verdict warn'" data-testid="criterion">
+      <span aria-hidden="true">{{ c.met ? '✓' : '!' }}</span>
+      <span>
+        <strong>{{
+          c.met ? 'Quality-preservation criterion met.' : 'Quality-preservation criterion not met.'
+        }}</strong>
+        The selected adaptive strategy against full acquisition: the paired 95% confidence intervals
+        give a ROC-AUC difference lower bound of {{ signed(c.rocAucLow, 4) }} (required: above
+        −0.01) and a log-loss difference upper bound of {{ signed(c.logLossHigh, 4) }} (required:
+        below +0.01).
+      </span>
+    </p>
+  }
+
+  @if (keyRows().length > 0) {
+    <section class="key-strip" aria-label="The four key strategies">
+      @for (row of keyRows(); track row.policy.index) {
+        <div [class]="'key ' + row.role">
+          <span class="key-name">{{ row.label }}</span>
+          @if (row.quality?.rocAuc; as roc) {
+            <span class="key-value">{{ roc.value | number: '1.4-4' }}</span>
+            <span class="key-sub"
+              >ROC-AUC, 95% {{ roc.low | number: '1.4-4' }}–{{ roc.high | number: '1.4-4' }}</span
+            >
+          }
+          @if (cost(row) !== null) {
+            <span class="key-sub">
+              {{ cost(row) | number: '1.2-2' }} units · {{ seconds(row) | number: '1.2-2' }} s
+              @if (row.role !== 'full' && full() && cost(full()!)) {
+                <strong>({{ change(cost(row)!, cost(full()!)!) }} cost)</strong>
+              }
+            </span>
+          }
+        </div>
+      }
+    </section>
+  }
+}
+
+<section class="card">
+  <div class="card-toolbar">
+    <h2 class="section-title flush">
+      @if (evaluation()) {
+        Prediction quality against {{ axis() === 'cost' ? 'cost' : 'simulated time' }}
+      } @else {
+        Resource use
+      }
+    </h2>
+    <span class="spacer"></span>
+    @if (evaluation()) {
+      <mat-button-toggle-group
+        [value]="axis()"
+        (change)="axis.set($event.value)"
+        aria-label="Horizontal axis"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="cost" data-testid="axis-cost">Cost</mat-button-toggle>
+        <mat-button-toggle value="time" data-testid="axis-time">Time</mat-button-toggle>
+      </mat-button-toggle-group>
+    }
+    @if (keyRows().length > 0) {
+      <mat-slide-toggle
+        [checked]="showAll()"
+        (change)="showAll.set($event.checked)"
+        data-testid="show-all"
+      >
+        All {{ allRows().length }} configurations
+      </mat-slide-toggle>
+    }
+  </div>
+
+  @if (evaluation()) {
+    <app-tradeoff-chart
+      [points]="points()"
+      [xLabel]="
+        axis() === 'cost' ? 'Mean cost per account (units)' : 'Mean simulated time per account (s)'
+      "
+      yLabel="ROC-AUC"
+      [caption]="
+        'ROC-AUC against ' +
+        (axis() === 'cost' ? 'mean cost' : 'mean simulated time') +
+        ' with ' +
+        scenarioName()
+      "
+    />
+    <p class="hint">
+      {{ scenarioName() }} only; scenarios are never combined. Higher is better upward, less cost or
+      time is better to the left; bars are 95% intervals, and the vertical axis does not start at
+      zero.
+      @if (showAll()) {
+        Lines join the settings of one strategy: adaptive cost weights and uncertainty threshold
+        values.
+      } @else {
+        Switch on all configurations to see how quality and cost change with the strategies'
+        settings.
+      }
+    </p>
+  }
+
+  <div class="scroll">
+    <table class="plain-table compare" data-testid="comparison-table">
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          @if (evaluation()) {
+            <th class="num">ROC-AUC ↑</th>
+            <th class="num">Log loss ↓</th>
+          }
+          <th class="num">Cost ↓</th>
+          <th class="num">Time, s ↓</th>
+          @if (evaluation()) {
+            <th class="num">ROC-AUC against full</th>
+            <th>Quality criterion</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.policy.index) {
+          <tr [class]="row.role ?? ''">
+            <td>
+              <span class="strong">{{ row.label }}</span>
+              @if (row.sameAs.length) {
+                <div class="meta">Same decisions as {{ row.sameAs.join(', ') }}</div>
+              }
+            </td>
+            @if (evaluation()) {
+              @for (m of headlineMetrics; track m) {
+                <td class="num">
+                  @if (row.quality?.[m]; as q) {
+                    {{ q.value | number: '1.4-4' }}
+                    <div class="ci">
+                      {{ q.low | number: '1.4-4' }}–{{ q.high | number: '1.4-4' }}
+                    </div>
+                  } @else {
+                    –
+                  }
+                </td>
+              }
+            }
+            <td class="num">{{ cost(row) === null ? '–' : (cost(row) | number: '1.2-2') }}</td>
+            <td class="num">
+              {{ seconds(row) === null ? '–' : (seconds(row) | number: '1.2-2') }}
+            </td>
+            @if (evaluation()) {
+              <td class="num">
+                @if (row.isReference) {
+                  <span class="meta">reference</span>
+                } @else if (row.diff?.rocAuc; as x) {
+                  {{ signed(x.difference, 4) }}
+                  <div class="ci">{{ signed(x.low, 4) }} to {{ signed(x.high, 4) }}</div>
+                } @else {
+                  –
+                }
+              </td>
+              <td>
+                @if (row.criterion; as c) {
+                  <span [class]="c.met ? 'badge ok' : 'badge warn'">
+                    <span aria-hidden="true">{{ c.met ? '✓' : '✕' }}</span
+                    >{{ c.met ? 'Met' : 'Not met' }}
+                  </span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (evaluation()) {
+    <p class="hint">
+      ROC-AUC: how well the estimates rank accounts that defaulted above those that did not (0.5 is
+      chance, 1 is perfect). Log loss: how far the estimated probabilities are from what happened.
+      Cost and time are means per account. "Against full" is the paired difference on the same
+      accounts, with its 95% interval.
+      {{ criterionText }}
+    </p>
+  }
+</section>
+
+<section class="card">
+  <div class="card-toolbar">
+    <h2 class="section-title flush">Which providers were used, and why the strategies stopped</h2>
+    <span class="spacer"></span>
+    @if (keyRows().length > 0) {
+      <mat-slide-toggle
+        [checked]="showAllProviders()"
+        (change)="showAllProviders.set($event.checked)"
+        data-testid="show-all-providers"
+      >
+        All {{ allRows().length }} configurations
+      </mat-slide-toggle>
+    }
+  </div>
+  <div class="scroll">
+    <table class="plain-table" data-testid="providers-table">
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          @for (p of providers; track p) {
+            <th>{{ providerLabel(p) }}</th>
+          }
+          <th>Stopped because</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (summaryLoading()) {
+          <tr>
+            <td [attr.colspan]="providers.length + 2" class="meta" data-testid="providers-loading">
+              Loading which providers were used…
+            </td>
+          </tr>
+        }
+        @for (row of summaryLoading() ? [] : providerRows(); track row.policy.index) {
+          <tr [class]="row.role ?? ''">
+            <td class="strong">{{ row.label }}</td>
+            @for (p of providers; track p) {
+              <td class="use">
+                @if (row.ops?.providers?.[p]; as u) {
+                  <span class="bar" aria-hidden="true"
+                    ><span [style.width.%]="u.acquired * 100"></span
+                  ></span>
+                  {{ u.acquired | percent: '1.0-0' }}
+                  @if (u.attempted - u.acquired > 0.0005) {
+                    <span class="meta">({{ u.attempted | percent: '1.0-0' }} called)</span>
+                  }
+                } @else {
+                  <span class="meta">never</span>
+                }
+              </td>
+            }
+            <td class="stops">
+              @for (reason of row.ops?.stopReasons ?? {} | keyvalue: byShare; track reason.key) {
+                <div>
+                  {{ shortStopLabel(reason.key) }}
+                  <span class="meta">{{ reason.value | percent: '1.0-0' }}</span>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">
+    The share of accounts whose values were acquired. "Called" also counts calls that failed or
+    timed out; only acquired values reach the model.
+  </p>
+</section>
+
+<mat-accordion multi class="more">
+  @if (evaluation()) {
+    <mat-expansion-panel data-testid="all-metrics">
+      <mat-expansion-panel-header>
+        <mat-panel-title>All metrics and differences</mat-panel-title>
+        <mat-panel-description
+          >PR-AUC, Brier score, calls and paired differences for every metric</mat-panel-description
+        >
+      </mat-expansion-panel-header>
+      @if (keyRows().length > 0) {
+        <div class="panel-toolbar">
+          <mat-slide-toggle
+            [checked]="showAllMetrics()"
+            (change)="showAllMetrics.set($event.checked)"
+            data-testid="show-all-metrics"
+          >
+            All {{ allRows().length }} configurations
+          </mat-slide-toggle>
+        </div>
+      }
+      <div class="scroll">
+        <table class="plain-table" data-testid="quality-table">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th class="num">ROC-AUC ↑</th>
+              <th class="num">PR-AUC ↑</th>
+              <th class="num">Log loss ↓</th>
+              <th class="num">Brier score ↓</th>
+              <th class="num">Calls</th>
+              <th class="num">Failed</th>
+              <th class="num">Timed out</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of metricRows(); track row.policy.index) {
+              <tr [class]="row.role ?? ''">
+                <td class="strong">{{ row.label }}</td>
+                @for (m of qualityMetrics; track m) {
+                  <td class="num">
+                    @if (row.quality?.[m]; as q) {
+                      {{ q.value | number: '1.4-4' }}
+                      <div class="ci">
+                        {{ q.low | number: '1.4-4' }}–{{ q.high | number: '1.4-4' }}
+                      </div>
+                    } @else {
+                      –
+                    }
+                  </td>
+                }
+                <td class="num">{{ mean(row, 'attempts') }}</td>
+                <td class="num">{{ mean(row, 'failures') }}</td>
+                <td class="num">{{ mean(row, 'timeouts') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="subsection-title">Paired differences from full acquisition</h3>
+      <div class="scroll">
+        <table class="plain-table" data-testid="differences-table">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th class="num">ROC-AUC ↑</th>
+              <th class="num">Log loss ↓</th>
+              <th class="num">Brier ↓</th>
+              <th class="num">Cost ↓</th>
+              <th class="num">Time, s ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of metricRows(); track row.policy.index) {
+              <tr [class]="row.role ?? ''">
+                <td class="strong">{{ row.label }}</td>
+                @if (row.isReference) {
+                  <td colspan="5" class="meta">Reference</td>
+                } @else if (row.diff; as d) {
+                  @for (m of differenceMetrics; track m) {
+                    <td class="num">
+                      @if (d[m]; as x) {
+                        @let scale = m === 'simulatedMs' ? 1000 : 1;
+                        @let digits = m === 'cost' || m === 'simulatedMs' ? 2 : 4;
+                        {{ signed(x.difference / scale, digits) }}
+                        <div class="ci">
+                          {{ signed(x.low / scale, digits) }} to
+                          {{ signed(x.high / scale, digits) }}
+                        </div>
+                      } @else {
+                        –
+                      }
+                    </td>
+                  }
+                } @else {
+                  <td colspan="5" class="meta">No stored comparison</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">
+        Each strategy minus full acquisition on the same accounts, with paired 95% bootstrap
+        intervals. Only comparisons with full acquisition are stored; direct paired comparisons
+        between two other strategies are not available here.
+      </p>
+    </mat-expansion-panel>
+  }
+  <mat-expansion-panel data-testid="cases-panel">
+    <mat-expansion-panel-header>
+      <mat-panel-title>One account across strategies</mat-panel-title>
+      <mat-panel-description
+        >Which providers each strategy called for the same account, and why it
+        stopped</mat-panel-description
+      >
+    </mat-expansion-panel-header>
+    @if (keyRows().length > 0) {
+      <div class="panel-toolbar">
+        <mat-slide-toggle
+          [checked]="showAllCases()"
+          (change)="showAllCases.set($event.checked)"
+          data-testid="show-all-cases"
+        >
+          All {{ allRows().length }} configurations
+        </mat-slide-toggle>
+      </div>
+    }
+    <ng-template matExpansionPanelContent>
+      <app-case-view [run]="run()" [scenarioIndex]="scenarioIndex()" [rows]="caseRows()" />
+    </ng-template>
+  </mat-expansion-panel>
+</mat-accordion>

@@ -24,8 +24,9 @@ initial information only) with optional budgets; provider scenarios with simulat
 failures and timeouts, kept in a database catalog of presets (including an experimental scenario
 matrix) and custom scenarios; persisted sessions with an explanation of every decision; batch
 experiment runs with stored, exportable results and their offline evaluation with labels
-(aggregates only); and an Angular page to run and inspect sessions. The validation study, the new
-interface and the final evaluation are being added in Phase 4.
+(aggregates only); the validation study of decision 005; and an Angular application to assess accounts
+step by step, manage scenarios and inspect experiment results. The final evaluation is being added in
+Phase 4.
 
 ## Architecture
 
@@ -111,7 +112,7 @@ docker compose --profile app up -d --build
 
 | Address | Service |
 |---|---|
-| http://localhost:4200 | Frontend: the session page (the API is also available under `/api`) |
+| http://localhost:4200 | Frontend: overview, accounts and assessments, experiments, scenarios and strategies (the API is also available under `/api`) |
 | http://localhost:8080/api/v1/providers | Backend API |
 | http://localhost:8080/actuator/health | Backend health |
 

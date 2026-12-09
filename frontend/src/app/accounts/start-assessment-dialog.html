@@ -20,7 +20,7 @@
       </mat-select>
     </mat-form-field>
     @if (policy(); as p) {
-      <p class="explain">{{ p.description }}</p>
+      <p class="explain">{{ withProviderNames(p.description) }}</p>
     }
   </section>
 
@@ -43,7 +43,7 @@
     </mat-form-field>
     @if (scenario(); as s) {
       @if (s.description) {
-        <p class="explain">{{ s.description }}</p>
+        <p class="explain">{{ scenarioText(s.description) }}</p>
       }
       <table class="plain-table providers" aria-label="Providers in this scenario">
         <thead>

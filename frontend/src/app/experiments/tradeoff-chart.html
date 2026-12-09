@@ -1,0 +1,185 @@
+<figure class="chart">
+  <svg
+    [attr.viewBox]="'0 0 ' + width + ' ' + height"
+    role="group"
+    [attr.aria-label]="caption()"
+    data-testid="tradeoff-chart"
+  >
+    @for (t of yTicks(); track t) {
+      <line
+        class="grid"
+        [attr.x1]="m.left"
+        [attr.x2]="width - m.right"
+        [attr.y1]="y(t)"
+        [attr.y2]="y(t)"
+      />
+      <text class="tick" [attr.x]="m.left - 8" [attr.y]="y(t) + 4" text-anchor="end">
+        {{ t | number: yDigits() }}
+      </text>
+    }
+    @for (t of xTicks(); track t) {
+      <line
+        class="grid"
+        [attr.x1]="x(t)"
+        [attr.x2]="x(t)"
+        [attr.y1]="m.top"
+        [attr.y2]="height - m.bottom"
+      />
+      <text class="tick" [attr.x]="x(t)" [attr.y]="height - m.bottom + 18" text-anchor="middle">
+        {{ t | number }}
+      </text>
+    }
+    <line
+      class="axis"
+      [attr.x1]="m.left"
+      [attr.x2]="width - m.right"
+      [attr.y1]="height - m.bottom"
+      [attr.y2]="height - m.bottom"
+    />
+    <line
+      class="axis"
+      [attr.x1]="m.left"
+      [attr.x2]="m.left"
+      [attr.y1]="m.top"
+      [attr.y2]="height - m.bottom"
+    />
+    <text
+      class="axis-label"
+      [attr.x]="(m.left + width - m.right) / 2"
+      [attr.y]="height - 12"
+      text-anchor="middle"
+    >
+      {{ xLabel() }}
+    </text>
+    <text
+      class="axis-label"
+      [attr.transform]="'translate(18,' + (m.top + height - m.bottom) / 2 + ') rotate(-90)'"
+      text-anchor="middle"
+    >
+      {{ yLabel() }}
+    </text>
+
+    @for (l of lines(); track l.id) {
+      <polyline [attr.class]="l.cls" [attr.points]="l.path" />
+    }
+
+    @for (p of ordered(); track $index) {
+      <g
+        [attr.class]="pointClass(p)"
+        tabindex="0"
+        [attr.aria-label]="
+          p.label +
+          ': ' +
+          yLabel() +
+          ' ' +
+          (p.y | number: '1.4-4') +
+          ' (95% ' +
+          (p.yLow | number: '1.4-4') +
+          ' to ' +
+          (p.yHigh | number: '1.4-4') +
+          '), ' +
+          xLabel() +
+          ' ' +
+          (p.x | number: xDigits())
+        "
+      >
+        <title>
+          {{ p.label }} — {{ yLabel() }} {{ p.y | number: '1.4-4' }} [{{
+            p.yLow | number: '1.4-4'
+          }}, {{ p.yHigh | number: '1.4-4' }}]; {{ xLabel() }} {{ p.x | number: xDigits()
+          }}{{ alsoHere(p) }}
+        </title>
+        <line
+          class="ci"
+          [attr.x1]="x(p.x)"
+          [attr.x2]="x(p.x)"
+          [attr.y1]="y(p.yLow)"
+          [attr.y2]="y(p.yHigh)"
+        />
+        <line
+          class="ci"
+          [attr.x1]="x(p.xLow)"
+          [attr.x2]="x(p.xHigh)"
+          [attr.y1]="y(p.y)"
+          [attr.y2]="y(p.y)"
+        />
+        <path [attr.d]="shape(p)" />
+      </g>
+    }
+
+    @for (l of labels(); track l.text) {
+      <text
+        [attr.class]="'label ' + l.role"
+        [attr.x]="l.lx"
+        [attr.y]="l.ly"
+        [attr.text-anchor]="l.anchor"
+      >
+        {{ l.text }}
+      </text>
+    }
+  </svg>
+  <figcaption class="legend">
+    <span class="item">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" class="k-selected" />
+      </svg>
+      <span
+        ><strong>Selected adaptive</strong>: the adaptive strategy with the settings chosen in
+        tuning, the app's default</span
+      >
+    </span>
+    <span class="item">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1l7 7-7 7-7-7z" class="k-full" />
+      </svg>
+      <span><strong>Full acquisition</strong>: calls every available provider; the reference</span>
+    </span>
+    <span class="item">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1l7 13H1z" class="k-repayment" />
+      </svg>
+      <span
+        ><strong>Repayment first</strong>: one call only, to Repayment History or, if it is
+        unavailable, the next provider</span
+      >
+    </span>
+    <span class="item">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="2" width="12" height="12" class="k-threshold" />
+      </svg>
+      <span
+        ><strong>Uncertainty threshold 0.65</strong>: calls providers in a fixed order until the
+        estimate is certain enough; at this setting it has approximately the same mean acquisition
+        cost as the selected adaptive strategy with neutral providers (not in every scenario)</span
+      >
+    </span>
+    @if (hasAdaptiveSweep()) {
+      <span class="item">
+        <svg viewBox="0 0 24 16" aria-hidden="true">
+          <line x1="1" y1="8" x2="23" y2="8" class="k-line-adaptive" />
+        </svg>
+        <span>Adaptive strategy with other cost weights</span>
+      </span>
+    }
+    @if (hasThresholdSweep()) {
+      <span class="item">
+        <svg viewBox="0 0 24 16" aria-hidden="true">
+          <line x1="1" y1="8" x2="23" y2="8" class="k-line-threshold" />
+        </svg>
+        <span>Uncertainty threshold with other thresholds</span>
+      </span>
+    }
+    @if (hasOthers()) {
+      <span class="item">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="4" class="k-other" />
+        </svg>
+        <span
+          >Other configurations: the simpler baselines (fixed order, static importance, cheapest
+          first, fastest first, random order, initial information only) and versions limited by a
+          budget, including the adaptive strategy limited to one call</span
+        >
+      </span>
+    }
+  </figcaption>
+</figure>
