@@ -1,4 +1,4 @@
-"""Talks to the backend API: reads runs and their results, stores evaluations (aggregates only)."""
+"""Talks to the backend API: creates and reads runs and their results, stores evaluations (aggregates only)."""
 
 from __future__ import annotations
 
@@ -26,6 +26,9 @@ class BackendClient:
 
     def results(self, run_id: str) -> list[dict]:
         return self._request("GET", f"/api/v1/experiments/{run_id}/export?format=json")["results"]
+
+    def create_run(self, request: dict) -> dict:
+        return self._request("POST", "/api/v1/experiments", request)
 
     def store_evaluation(self, run_id: str, payload: dict) -> None:
         self._request("PUT", f"/api/v1/experiments/{run_id}/evaluation", payload)
