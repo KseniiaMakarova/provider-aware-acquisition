@@ -1,7 +1,7 @@
 """Evaluation of one experiment run: label-based quality metrics, operational means, intervals,
 paired differences and groups of configurations that behaved identically.
 
-Definitions (docs/phase4-5-plan.md, sections 6.1 to 6.4):
+Definitions (docs/decisions/004-evaluation-and-adaptive-selection.md):
 
 * Positive class: default (label 1). Probabilities are the final predictions of each unit.
 * A replicate is a full pass of all records with one set of simulated outcomes. Every metric is
@@ -116,9 +116,9 @@ def _is_full_reference(policy: dict) -> bool:
     return policy["family"] == "FULL_ACQUISITION" and not policy.get("budget")
 
 
-def evaluate(run: dict, results: list[dict], labels: dict[str, int], labels_sha256: str,
-             samples: int = DEFAULT_SAMPLES, seed: int = DEFAULT_SEED) -> dict:
-    """The evaluation payload of a completed run (aggregates only; no per-record labels or losses)."""
+def check_complete(run: dict, results: list[dict], labels: dict[str, int]) -> list[str]:
+    """The run's record IDs in a fixed order, after checking that the run is completed, every unit has a
+    result and every record has a label. A missing record, replicate or group is never skipped silently."""
     if run["status"] != "COMPLETED":
         raise EvaluationError(f"Run {run['id']} is {run['status']}; only completed runs are evaluated")
     records = sorted({r["recordId"] for r in results}, key=lambda x: (len(x), x))
@@ -127,13 +127,19 @@ def evaluate(run: dict, results: list[dict], labels: dict[str, int], labels_sha2
         raise EvaluationError(f"{len(missing)} records of the run have no label, e.g. {missing[:5]}; wrong label file?")
     if len(records) != run["recordCount"]:
         raise EvaluationError(f"The results cover {len(records)} records, the run has {run['recordCount']}")
-    # Every unit of the run must have a result; a missing record, replicate or group is never skipped silently.
     if len(results) != run["totalUnits"]:
         raise EvaluationError(f"The run has {run['totalUnits']} units but {len(results)} results; it is incomplete")
     expected = {(p["index"], s["index"]) for p in run["policies"] for s in run["scenarios"]}
     present = {(r["policyIndex"], r["scenarioIndex"]) for r in results}
     if present != expected:
         raise EvaluationError(f"Policy and scenario combinations without results: {sorted(expected - present)}")
+    return records
+
+
+def evaluate(run: dict, results: list[dict], labels: dict[str, int], labels_sha256: str,
+             samples: int = DEFAULT_SAMPLES, seed: int = DEFAULT_SEED) -> dict:
+    """The evaluation payload of a completed run (aggregates only; no per-record labels or losses)."""
+    records = check_complete(run, results, labels)
     y = np.array([labels[r] for r in records], dtype="float64")
     groups, incomplete = _groups(run, results, records)
 

@@ -9,7 +9,8 @@ import pytest
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 
 from ml_service.evaluation import metrics
-from ml_service.evaluation.__main__ import load_labels, main
+from ml_service.evaluation.__main__ import main
+from ml_service.evaluation.labels import load_labels
 from ml_service.evaluation.evaluate import EvaluationError, evaluate
 
 RNG = np.random.default_rng(5)
