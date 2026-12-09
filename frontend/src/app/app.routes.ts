@@ -11,7 +11,7 @@ export const routes: Routes = [
     // Links of the earlier single page (?session=<id>) open the assessment.
     redirectTo: ({ queryParams }) => {
       const session = queryParams['session'];
-      return inject(Router).createUrlTree(session ? ['/assessments', session] : ['/accounts']);
+      return inject(Router).createUrlTree(session ? ['/assessments', session] : ['/overview']);
     },
   },
   {
@@ -31,12 +31,8 @@ export const routes: Routes = [
   },
   {
     path: 'overview',
-    loadComponent: planned,
+    loadComponent: () => import('./overview/overview-page').then((m) => m.OverviewPage),
     title: 'Overview',
-    data: {
-      title: 'Overview',
-      purpose: 'What the system does, the served data split, the model and reference versions, and recent work.',
-    },
   },
   {
     path: 'experiments',
@@ -46,15 +42,23 @@ export const routes: Routes = [
   },
   {
     path: 'scenarios',
-    loadComponent: planned,
+    loadComponent: () => import('./scenarios/scenarios-page').then((m) => m.ScenariosPage),
     title: 'Scenarios',
-    data: { title: 'Scenarios', purpose: 'Browse the provider scenarios and create, duplicate or delete custom ones.' },
+  },
+  {
+    path: 'scenarios/new',
+    loadComponent: () => import('./scenarios/scenario-form-page').then((m) => m.ScenarioFormPage),
+    title: 'New scenario',
+  },
+  {
+    path: 'scenarios/:id',
+    loadComponent: () => import('./scenarios/scenario-page').then((m) => m.ScenarioPage),
+    title: 'Scenario',
   },
   {
     path: 'strategies',
-    loadComponent: planned,
+    loadComponent: () => import('./strategies/strategies-page').then((m) => m.StrategiesPage),
     title: 'Strategies',
-    data: { title: 'Strategies', purpose: 'What each acquisition strategy does, its parameters and when it stops.' },
   },
-  { path: '**', redirectTo: '/accounts' },
+  { path: '**', redirectTo: '/overview' },
 ];

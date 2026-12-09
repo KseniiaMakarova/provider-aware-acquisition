@@ -22,7 +22,12 @@
         <span
           ><span class="k">Strategy</span>{{ strategyLabel(s.policy.presetId ?? s.policyId) }}</span
         >
-        <span><span class="k">Provider scenario</span>{{ scenarioName() }}</span>
+        <span
+          ><span class="k">Provider scenario</span>{{ scenarioName() }}
+          @if (scenarioDeleted()) {
+            <span class="badge" data-testid="deleted-scenario">Deleted</span>
+          }
+        </span>
       </p>
     </div>
     @if (active()) {

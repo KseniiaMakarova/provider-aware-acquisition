@@ -8,10 +8,16 @@
 }
 
 .outcome,
-.mat-column-scenario {
+.mat-column-strategy,
+.mat-column-created {
   white-space: nowrap;
 }
 
-.mat-column-strategy .badge {
+.mat-column-scenario {
+  min-width: 160px;
+}
+
+.mat-column-strategy .badge,
+.mat-column-scenario .badge {
   margin-left: 6px;
 }

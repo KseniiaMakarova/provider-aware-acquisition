@@ -1,0 +1,60 @@
+<header class="page-header">
+  <h1 class="page-title">Strategies</h1>
+  <p class="page-subtitle">
+    A strategy decides, one step at a time, which provider to ask for more information about an
+    account, and when to stop. Each assessment and experiment uses one of these presets.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+@if (loading()) {
+  <p class="hint">Loading the strategies…</p>
+}
+
+@for (section of sections(); track section.role) {
+  <section class="role">
+    <h2 class="section-title">{{ section.title }}</h2>
+    <p class="hint role-hint">{{ section.hint }}</p>
+    <div class="grid">
+      @for (p of section.policies; track p.id) {
+        <article
+          class="card strategy"
+          [class.proposed]="section.role === 'Proposed'"
+          [attr.data-testid]="'strategy-' + p.id"
+        >
+          <div class="head">
+            <h3 class="name">{{ strategyLabel(p.id) }}</h3>
+            <span class="badge violet">{{ section.role }}</span>
+          </div>
+          <p class="description">{{ p.description }}</p>
+          <dl class="facts">
+            <dt>Stops</dt>
+            <dd>
+              {{ stopRule(p.family) }}
+              @if (p.budget) {
+                Or earlier, when its budget is used up.
+              }
+            </dd>
+            @if (budgetText(p.budget); as budget) {
+              <dt>Budget</dt>
+              <dd>{{ budget }}</dd>
+            }
+            @for (param of parameters(p); track param.name) {
+              <dt>{{ parameterLabel(param.name) }}</dt>
+              <dd>{{ parameterValue(param.value) }}</dd>
+            }
+            <dt>Uses value estimates</dt>
+            <dd>{{ p.usesValueEstimates ? 'Yes, from the ML service' : 'No' }}</dd>
+          </dl>
+          <details class="technical">
+            <summary>Technical configuration</summary>
+            <p class="hint">The key stored with each assessment and run that uses this preset:</p>
+            <p class="key mono" data-testid="key">{{ p.key }}</p>
+          </details>
+        </article>
+      }
+    </div>
+  </section>
+}

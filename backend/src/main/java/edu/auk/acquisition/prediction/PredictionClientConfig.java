@@ -18,6 +18,11 @@ class PredictionClientConfig {
 		return new HttpPredictionClient(mlServiceRestClient(properties.mlService()), featureConfiguration);
 	}
 
+	@Bean
+	ModelServiceStatus modelServiceStatus(AcquisitionProperties properties) {
+		return new ModelServiceStatus(mlServiceRestClient(properties.mlService()));
+	}
+
 	static RestClient mlServiceRestClient(AcquisitionProperties.MlService settings) {
 		HttpClient httpClient = HttpClient.newBuilder()
 			.version(HttpClient.Version.HTTP_1_1)

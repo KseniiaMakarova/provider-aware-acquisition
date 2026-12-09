@@ -203,3 +203,52 @@ export interface SessionListResponse {
   total: number;
   sessions: SessionSummary[];
 }
+
+/** What the backend serves (from /system): the data split, the record count and the versions in use. */
+export interface SystemInfo {
+  split: 'validation' | 'test';
+  records: number;
+  featureConfigVersion: string;
+  modelService: {
+    available: boolean;
+    modelVersion: string | null;
+    featureConfigVersion: string | null;
+    valueReferenceVersion: string | null;
+  };
+}
+
+/** An experiment run as listed by /experiments (configuration and progress; results are separate). */
+export interface ExperimentRunInfo {
+  id: string;
+  name: string;
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  datasetSplit: string;
+  recordCount: number;
+  replicates: number;
+  policies: { index: number; presetId: string | null; key: string }[];
+  scenarios: { index: number; scenario: { version: string } }[];
+  totalUnits: number;
+  doneUnits: number;
+  failedUnits: number;
+  progress: number;
+  createdAt: string;
+  finishedAt: string | null;
+  evaluated: boolean;
+}
+
+/** One provider's settings in a new custom scenario. */
+export interface ProviderSettingsInput {
+  cost: number;
+  latencyMs: number;
+  latencyJitterMs: number;
+  timeoutMs: number | null;
+  failureRate: number;
+  available: boolean;
+}
+
+export interface CreateScenarioRequest {
+  displayName: string;
+  description: string | null;
+  seed: number;
+  providers: Record<string, ProviderSettingsInput>;
+}

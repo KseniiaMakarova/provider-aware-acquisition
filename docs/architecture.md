@@ -618,6 +618,7 @@ check every value range, and triggers refuse to change or delete stored scenario
 | Method and path | Purpose |
 |---|---|
 | `GET /api/v1/policies` | Policy presets with their family, version, description, parameters, budget and key |
+| `GET /api/v1/system` | Served split, record count, feature configuration and the ML service's loaded model and value reference versions; no data values |
 | `GET /api/v1/scenarios` | Selectable catalog scenarios (default first, then presets, then custom ones) with every provider's characteristics |
 | `GET /api/v1/scenarios/{id}` | One scenario, also after it was deleted (archived) |
 | `POST /api/v1/scenarios` | Create a custom scenario |

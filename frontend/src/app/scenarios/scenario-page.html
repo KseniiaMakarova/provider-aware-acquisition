@@ -1,0 +1,128 @@
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+
+@if (scenario(); as s) {
+  <header class="page-header head">
+    <div>
+      <p class="crumb"><a routerLink="/scenarios">Scenarios</a> › {{ s.displayName }}</p>
+      <div class="title-row">
+        <h1 class="page-title">{{ s.displayName }}</h1>
+        <span [class]="s.kind === 'CUSTOM' ? 'badge teal' : 'badge'" data-testid="kind">{{
+          s.kind === 'CUSTOM' ? 'Custom' : 'Preset'
+        }}</span>
+        @if (s.isDefault) {
+          <span class="badge info">Default</span>
+        }
+        @if (s.archivedAt) {
+          <span class="badge bad" data-testid="deleted"
+            >Deleted {{ s.archivedAt | date: 'd MMM y' }}</span
+          >
+        }
+      </div>
+      @if (s.description) {
+        <p class="page-subtitle">{{ s.description }}</p>
+      }
+    </div>
+    @if (!s.archivedAt) {
+      <div class="actions">
+        @if (s.kind === 'CUSTOM') {
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="remove(s)"
+            [disabled]="busy()"
+            data-testid="delete"
+          >
+            Delete
+          </button>
+        }
+        <a
+          mat-flat-button
+          [routerLink]="['/scenarios/new']"
+          [queryParams]="{ from: s.id }"
+          data-testid="duplicate"
+        >
+          Duplicate
+        </a>
+      </div>
+    }
+  </header>
+
+  <section class="card">
+    <h2 class="section-title">Providers</h2>
+    <div class="scroll">
+      <table class="plain-table" data-testid="providers">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Available</th>
+            <th class="num">Cost</th>
+            <th class="num">Response time</th>
+            <th class="num">Timeout</th>
+            <th class="num">Fails</th>
+            <th class="num derived">Success probability</th>
+            <th class="num derived">Timeout probability</th>
+            <th class="num derived">Expected time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of s.providers; track p.id) {
+            <tr [class.off]="!p.available">
+              <td class="strong">{{ providerLabel(p.id) }}</td>
+              <td>{{ p.available ? 'Yes' : 'No' }}</td>
+              <td class="num">{{ p.cost | number: '1.0-4' }}</td>
+              <td class="num">
+                {{ p.latencyMs | number
+                }}{{
+                  p.latencyJitterMs > 0 ? '–' + (p.latencyMs + p.latencyJitterMs | number) : ''
+                }}
+                ms
+              </td>
+              <td class="num">
+                {{ p.timeoutMs === null ? 'None' : (p.timeoutMs | number) + ' ms' }}
+              </td>
+              <td class="num">{{ p.failureRate | percent: '1.0-1' }}</td>
+              @if (p.available) {
+                <td class="num derived">{{ p.successProbability | percent: '1.0-1' }}</td>
+                <td class="num derived">{{ p.timeoutProbability | percent: '1.0-1' }}</td>
+                <td class="num derived">{{ p.expectedLatencyMs | number: '1.0-0' }} ms</td>
+              } @else {
+                <td class="never" colspan="3" data-testid="never-called">
+                  Never called: unavailable
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">
+      The last three columns are derived from the settings: the chance that a call returns its
+      values, the chance that it runs past its timeout, and the simulated time a call is expected to
+      take. An unavailable provider is never called, so it has none. All costs and times are
+      experimental settings, not real prices; failures and response times are drawn reproducibly
+      from the seed.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Details</h2>
+    <dl class="versions">
+      <dt>Category</dt>
+      <dd>{{ scenarioGroup(s.id, s.kind) }}</dd>
+      <dt>Scenario ID</dt>
+      <dd>
+        <code>{{ s.id }}</code>
+      </dd>
+      <dt>Seed</dt>
+      <dd>
+        <code>{{ s.seed }}</code>
+      </dd>
+      <dt>Created</dt>
+      <dd>{{ s.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+    </dl>
+  </section>
+} @else if (!error()) {
+  <p class="hint">Loading the scenario…</p>
+}

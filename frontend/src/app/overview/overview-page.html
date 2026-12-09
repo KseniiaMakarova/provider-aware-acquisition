@@ -1,0 +1,206 @@
+<header class="page-header">
+  <h1 class="page-title">Overview</h1>
+  <p class="page-subtitle">
+    A decision-support prototype for credit risk assessment. It starts from an account's initial
+    information and decides, step by step, which simulated data provider is worth asking for more,
+    weighing the expected information against the provider's cost and response time.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+@if (loading()) {
+  <p class="hint">Loading the overview…</p>
+}
+
+@if (system(); as sys) {
+  <section class="metrics" aria-label="Summary">
+    <div class="metric blue" data-testid="served-data">
+      <span class="label">Data served</span>
+      @if (sys.split === 'test') {
+        <span class="value small">Test data</span>
+        <span class="badge bad">Final evaluation</span>
+      } @else {
+        <span class="value small">Validation data</span>
+        <span class="badge info">Development</span>
+      }
+    </div>
+    <a class="metric blue" routerLink="/accounts">
+      <span class="label">Accounts</span>
+      <span class="value">{{ sys.records | number }}</span>
+      <span class="more">Open accounts →</span>
+    </a>
+    <a class="metric blue" routerLink="/assessments">
+      <span class="label">Assessments</span>
+      <span class="value">{{ assessmentTotal() | number }}</span>
+      <span class="more">Open assessments →</span>
+    </a>
+    <a class="metric violet" routerLink="/strategies">
+      <span class="label">Strategies</span>
+      <span class="value">{{ strategies() }}</span>
+      <span class="more">Open strategies →</span>
+    </a>
+    <a class="metric teal" routerLink="/scenarios">
+      <span class="label">Provider scenarios</span>
+      <span class="value">{{ scenarios().length }}</span>
+      <span class="more">{{ customScenarios() }} custom · open scenarios →</span>
+    </a>
+  </section>
+
+  <div class="columns">
+    <section class="card">
+      <h2 class="section-title">How an assessment works</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-no" aria-hidden="true">1</span>
+          <div>
+            <strong>Initial information.</strong> The account's credit limit, latest bill and latest
+            payment give a first estimate of the probability of default.
+          </div>
+        </li>
+        <li>
+          <span class="step-no" aria-hidden="true">2</span>
+          <div>
+            <strong>Acquire or stop.</strong> The strategy considers the providers (repayment,
+            billing and payment history), each with its own cost, response time and reliability in
+            the chosen scenario.
+          </div>
+        </li>
+        <li>
+          <span class="step-no" aria-hidden="true">3</span>
+          <div>
+            <strong>Updated estimate.</strong> Each acquired group of values updates the estimate,
+            until the strategy stops. The estimate is an experimental model output, not a credit
+            decision.
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card" data-testid="versions">
+      <h2 class="section-title">System</h2>
+      <dl class="versions">
+        <dt>ML service</dt>
+        <dd>
+          @if (sys.modelService.available) {
+            <span class="badge ok"><span aria-hidden="true">✓</span>Available</span>
+          } @else {
+            <span class="badge bad"><span aria-hidden="true">✕</span>Not reachable</span>
+          }
+        </dd>
+        <dt>Model</dt>
+        <dd>
+          <code>{{ sys.modelService.modelVersion ?? '–' }}</code>
+        </dd>
+        <dt>Value reference</dt>
+        <dd>
+          <code>{{ sys.modelService.valueReferenceVersion ?? '–' }}</code>
+        </dd>
+        <dt>Feature configuration</dt>
+        <dd>
+          <code>{{ sys.featureConfigVersion }}</code>
+        </dd>
+        <dt>Data split</dt>
+        <dd>
+          <code>{{ sys.split }}</code>
+        </dd>
+      </dl>
+      @if (featureMismatch()) {
+        <p class="error mismatch" role="alert">
+          The ML service uses feature configuration {{ sys.modelService.featureConfigVersion }}, the
+          backend {{ sys.featureConfigVersion }}. Predictions will be refused until they match.
+        </p>
+      }
+    </section>
+  </div>
+
+  <div class="columns">
+    <section class="card">
+      <div class="card-toolbar">
+        <h2 class="section-title flush">Latest assessments</h2>
+        <span class="spacer"></span>
+        <a routerLink="/assessments" class="meta">All assessments →</a>
+      </div>
+      @if (assessments().length === 0) {
+        <p class="empty">
+          No assessment yet. <a routerLink="/accounts">Start one from Accounts.</a>
+        </p>
+      } @else {
+        <table class="plain-table" data-testid="latest-assessments">
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Strategy</th>
+              <th>Outcome</th>
+              <th class="num">Estimate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of assessments(); track s.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/assessments', s.id]" class="strong">{{ s.recordId }}</a>
+                </td>
+                <td>
+                  {{ strategyLabel(s.policyId) }}
+                  <div class="meta">
+                    {{ names.name(s.scenarioVersion)
+                    }}{{ names.deleted(s.scenarioVersion) ? ' (deleted)' : '' }}
+                  </div>
+                </td>
+                <td class="nowrap">
+                  {{ s.status === 'ACTIVE' ? 'In progress' : shortStopLabel(s.stopReason) }}
+                </td>
+                <td class="num">{{ s.latestProbability | percent: '1.1-1' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-toolbar">
+        <h2 class="section-title flush">Latest experiments</h2>
+        <span class="spacer"></span>
+        <a routerLink="/experiments" class="meta">All experiments →</a>
+      </div>
+      @if (experiments(); as runs) {
+        @if (runs.length === 0) {
+          <p class="empty">No experiment run yet.</p>
+        } @else {
+          <table class="plain-table" data-testid="latest-experiments">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th class="num">Units</th>
+                <th class="num">Started</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of runs; track run.id) {
+                <tr>
+                  <td>{{ run.name }}</td>
+                  <td>
+                    <span [class]="'badge ' + runStatuses[run.status].badge">{{
+                      runStatuses[run.status].label
+                    }}</span>
+                    @if (run.status === 'RUNNING') {
+                      <span class="meta">{{ run.progress | percent: '1.0-0' }}</span>
+                    }
+                  </td>
+                  <td class="num">{{ run.totalUnits | number }}</td>
+                  <td class="num">{{ run.createdAt | date: 'd MMM, HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      } @else {
+        <p class="empty">The experiment list could not be loaded.</p>
+      }
+    </section>
+  </div>
+}

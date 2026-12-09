@@ -1,0 +1,56 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.name {
+  flex: 1 1 360px;
+}
+
+.seed {
+  flex: 0 1 240px;
+}
+
+.full {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.providers td {
+  vertical-align: middle;
+}
+
+.cell {
+  width: 110px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  border-color: var(--primary);
+}
+
+.cell.ng-invalid.ng-touched {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.providers td:not(:first-child):not(:nth-child(2)) {
+  text-align: right;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

@@ -114,6 +114,16 @@ describe('AssessmentsPage', () => {
       ]),
     );
     await render();
+    // The deleted custom scenario is not in the catalog: its name is looked up once by its ID.
+    http.expectOne('/api/v1/scenarios/custom-gone').flush({
+      ...SCENARIOS.scenarios[0],
+      id: 'custom-gone',
+      displayName: 'Slow billing',
+      kind: 'CUSTOM',
+      isDefault: false,
+      archivedAt: '2026-12-09T18:00:00Z',
+    });
+    await render();
   });
 
   afterEach(() => http.verify());
@@ -125,7 +135,9 @@ describe('AssessmentsPage', () => {
     expect(rows[0]).toContain('Neutral providers');
     expect(rows[0]).toContain('Finished');
     expect(rows[0]).toContain('Not worth the price');
-    expect(rows[1]).toContain('custom-gone'); // a deleted custom scenario keeps its ID
+    expect(rows[1]).toContain('Slow billing'); // a deleted custom scenario shows its name, marked as deleted
+    expect(rows[1]).not.toContain('custom-gone');
+    expect(element.querySelectorAll('[data-testid="deleted-scenario"]').length).toBe(1);
     expect(rows[1]).toContain('In progress');
     // Only the assessment made with other settings than the strategy has now is marked.
     expect(rows[0]).not.toContain('Earlier settings');

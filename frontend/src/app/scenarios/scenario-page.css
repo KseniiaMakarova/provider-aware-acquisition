@@ -1,0 +1,32 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.plain-table th.derived {
+  background: var(--teal-soft);
+}
+
+.plain-table td.never {
+  text-align: center;
+  font-style: italic;
+}
+
+.plain-table tr.off td {
+  color: var(--text-3);
+}

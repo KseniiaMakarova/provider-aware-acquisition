@@ -1,5 +1,5 @@
 import { DecimalPipe, JsonPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -9,6 +9,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { DecisionDetails, ProviderInfo, ScenarioInfo, Session } from '../api/models';
 import { featureLabel, providerLabel, stopReasonLabel, strategyLabel } from '../shared/labels';
+import { ScenarioNames } from '../shared/scenario-names';
 import { initialFeatures, predictionRows, providerGroups, timeline } from '../shared/session-view';
 
 /** Upper limit for "Run to end"; every configured provider can be attempted at most once. */
@@ -43,11 +44,16 @@ export class AssessmentPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly active = computed(() => this.session()?.status === 'ACTIVE');
+  /** The scenario's name, also when it is a custom scenario deleted since. */
+  protected readonly names = new ScenarioNames(this.api);
+  private readonly catalogLoaded = signal(false);
   protected readonly scenarioName = computed(() => {
     const s = this.session();
-    return s
-      ? (this.scenarios().find((x) => x.id === s.scenarioVersion)?.displayName ?? s.scenarioVersion)
-      : '';
+    return s ? this.names.name(s.scenarioVersion) : '';
+  });
+  protected readonly scenarioDeleted = computed(() => {
+    const s = this.session();
+    return !!s && this.names.deleted(s.scenarioVersion);
   });
   protected readonly initial = computed(() => {
     const s = this.session();
@@ -73,9 +79,17 @@ export class AssessmentPage {
         next: ({ providers, scenarios }) => {
           this.providerInfo.set(providers);
           this.scenarios.set(scenarios.scenarios);
+          this.names.addCatalog(scenarios.scenarios);
+          this.catalogLoaded.set(true);
         },
         error: (e) => this.error.set(errorMessage(e)),
       });
+    effect(() => {
+      const s = this.session();
+      if (s && this.catalogLoaded()) {
+        this.names.resolve([s.scenarioVersion]);
+      }
+    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const id = params.get('id');
       if (id) {
