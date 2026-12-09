@@ -315,6 +315,16 @@ def current_runs(study: dict) -> dict[str, str]:
     return current
 
 
+def run_provenance(run: dict) -> dict:
+    """What identifies a run: ID, versions, configuration hash, configurations and scenarios."""
+    return {"id": run["id"], "name": run["name"], "datasetSplit": run["datasetSplit"],
+            "recordCount": run["recordCount"], "codeVersion": run["codeVersion"], "configHash": run["configHash"],
+            "modelVersion": run["modelVersion"], "referenceVersion": run["referenceVersion"],
+            "featureConfigVersion": run["featureConfigVersion"], "startedAt": run["startedAt"],
+            "finishedAt": run["finishedAt"], "configurations": [p["key"] for p in run["policies"]],
+            "scenarios": [s["scenario"]["version"] for s in run["scenarios"]]}
+
+
 # --- Study file -------------------------------------------------------------------------------
 
 def load_study(study_dir: Path = STUDY_DIR) -> dict:
@@ -392,6 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "threshold-result":
         costs: dict[float, float] = {}
         adaptive = []
+        provenance = []
         for run_id in args.run:
             run = client.run(run_id)
             if run["status"] != "COMPLETED" or run["datasetSplit"] != "validation":
@@ -400,11 +411,14 @@ def main(argv: list[str] | None = None) -> int:
             per_label = costs_from_summary(run, client.summary(run_id))
             adaptive.append(per_label.pop(SELECTED_ADAPTIVE))
             costs.update({float(label.split("h=")[1]): c for label, c in per_label.items()})
+            provenance.append(run_provenance(run))
         if max(adaptive) - min(adaptive) > 1e-9:
             print(f"The selected ADAPTIVE cost differs between check runs: {adaptive}", file=sys.stderr)
             return 1
         coverage = threshold_coverage(costs, adaptive[0])
-        study["thresholdChecks"] = [{"runs": args.run, **coverage}]
+        # Every step is kept: the costs seen so far and the decision taken from them.
+        study["thresholdChecks"] = [*study["thresholdChecks"],
+                                    {"step": len(study["thresholdChecks"]) + 1, "runs": provenance, **coverage}]
         if coverage["next"] is not None:
             study["thresholds"] = sorted(set(thresholds) | {coverage["next"]})
         study["matchedThreshold"] = coverage["chosen"] if coverage["next"] is None else None

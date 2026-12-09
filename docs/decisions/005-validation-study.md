@@ -68,6 +68,11 @@ threshold at a time is added and costed, until one is close enough or nothing mo
 - if every cost is too low, the next value below the grid, in steps of 0.05;
 - always within [0.05, 0.95].
 
+The check runs are a calibration step on validation, not evidence of the study. Only their operational
+summary (mean cost) is read. They are kept out of the automatic evaluation: the evaluator is paused
+while they run, and an evaluation record stating why is stored instead. Every step is recorded in
+`experiments/validation/study.json`, with its run IDs, versions, configurations, costs and decision.
+
 The matched threshold has the smallest absolute cost difference in `default-v1` (ties: the smaller
 h). It is used in every scenario, and the actual cost differences are reported. If the cost
 difference in `default-v1` exceeds 0.1, this is called the closest-cost comparison. Added thresholds

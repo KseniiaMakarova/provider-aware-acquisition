@@ -173,3 +173,52 @@ def test_nothing_is_started_without_confirmation_or_a_settled_threshold(tmp_path
     assert study["runs"][0]["runId"] == "run-1" and study["runs"][0]["scenarios"][0] == "default-v1"
     assert sm.main(["--study-dir", str(tmp_path), "submit", "--group", "original", "--confirm"]) == 1
     assert "already been started" in capsys.readouterr().err
+
+
+class CheckClient:
+    """Two completed check runs: the initial grid, then one added threshold."""
+
+    def __init__(self, costs_by_run):
+        self.costs_by_run = costs_by_run
+
+    def run(self, run_id):
+        thresholds = sorted(self.costs_by_run[run_id])
+        planned = {p.label: p for p in sm.configurations(tuple(thresholds))}
+        policies = [as_run_policy(0, planned[sm.SELECTED_ADAPTIVE])] + [
+            as_run_policy(i + 1, planned[sm.threshold_label(h)]) for i, h in enumerate(thresholds)]
+        return {"id": run_id, "name": "check", "status": "COMPLETED", "datasetSplit": "validation",
+                "recordCount": 4500, "codeVersion": "abc", "configHash": "h", "modelVersion": "m",
+                "referenceVersion": "r", "featureConfigVersion": "fg-2", "startedAt": "s", "finishedAt": "f",
+                "policies": policies, "scenarios": [{"index": 0, "scenario": {"version": "default-v1"}}]}
+
+    def summary(self, run_id):
+        thresholds = sorted(self.costs_by_run[run_id])
+        groups = [{"policyIndex": 0, "scenarioIndex": 0, "summary": {"cost": {"mean": 1.41}}}]
+        groups += [{"policyIndex": i + 1, "scenarioIndex": 0, "summary": {"cost": {"mean": self.costs_by_run[run_id][h]}}}
+                   for i, h in enumerate(thresholds)]
+        return {"groups": groups}
+
+
+def test_the_threshold_procedure_keeps_every_step_and_its_provenance(tmp_path, monkeypatch, capsys):
+    client = CheckClient({"c1": {0.5: 2.0, 0.6: 1.7, 0.7: 1.2, 0.8: 0.9, 0.9: 0.6}, "c2": {0.65: 1.45}})
+    monkeypatch.setattr(sm, "BackendClient", lambda *a, **k: client)
+    base = ["--study-dir", str(tmp_path)]
+    assert sm.main(base + ["threshold-result", "--run", "c1"]) == 0
+    study = sm.load_study(tmp_path)
+    assert study["thresholds"] == [0.5, 0.6, 0.65, 0.7, 0.8, 0.9] and study["matchedThreshold"] is None
+    first = study["thresholdChecks"][0]
+    assert first["step"] == 1 and first["next"] == 0.65 and first["runs"][0]["id"] == "c1"
+    assert first["runs"][0]["scenarios"] == ["default-v1"] and len(first["runs"][0]["configurations"]) == 6
+
+    capsys.readouterr()
+    assert sm.main(base + ["threshold-check"]) == 0  # only the new threshold is costed next
+    body = json.loads(capsys.readouterr().out.split("Not started")[0])
+    assert [p["policyParameters"].get("entropyThresholdBits") for p in body["policies"]] == [None, 0.65]
+
+    assert sm.main(base + ["threshold-result", "--run", "c1", "--run", "c2"]) == 0
+    study = sm.load_study(tmp_path)
+    assert [c["step"] for c in study["thresholdChecks"]] == [1, 2]
+    second = study["thresholdChecks"][1]
+    assert second["covered"] and second["chosen"] == 0.65 and study["matchedThreshold"] == 0.65
+    assert second["costs"]["0.65"] == 1.45 and [r["id"] for r in second["runs"]] == ["c1", "c2"]
+    assert len(sm.configurations(tuple(study["thresholds"]))) == 28
