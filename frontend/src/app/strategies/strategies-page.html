@@ -28,7 +28,7 @@
             <h3 class="name">{{ strategyLabel(p.id) }}</h3>
             <span class="badge violet">{{ section.role }}</span>
           </div>
-          <p class="description">{{ p.description }}</p>
+          <p class="description">{{ withProviderNames(p.description) }}</p>
           <dl class="facts">
             <dt>Stops</dt>
             <dd>

@@ -9,7 +9,7 @@ import { RouterLink } from '@angular/router';
 
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { ScenarioInfo } from '../api/models';
-import { scenarioGroup, scenariosByCategory } from '../shared/labels';
+import { scenarioGroup, scenariosByCategory, withScenarioNames } from '../shared/labels';
 
 /** The first sentence of a description, as a short summary in the list. */
 export function firstSentence(text: string | null): string {
@@ -35,7 +35,12 @@ export function firstSentence(text: string | null): string {
   styleUrl: './scenarios-page.css',
 })
 export class ScenariosPage {
-  protected readonly firstSentence = firstSentence;
+  /** The first sentence of a scenario's description, with other scenarios named instead of their IDs. */
+  protected summary(text: string | null): string {
+    return firstSentence(
+      withScenarioNames(text ?? '', (id) => this.scenarios().find((s) => s.id === id)?.displayName),
+    );
+  }
   protected readonly scenarioGroup = scenarioGroup;
   protected readonly columns = ['name', 'category', 'kind', 'created'];
   protected readonly scenarios = signal<ScenarioInfo[]>([]);

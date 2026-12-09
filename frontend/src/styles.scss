@@ -147,6 +147,25 @@ html {
       supporting-text-size: 14px,
     )
   );
+  // Material shows a focus halo on switches, checkboxes and toggle buttons on any focus, so it stays after a
+  // mouse click. It is off here and comes back for keyboard focus only (the :focus-visible rules below).
+  @include mat.slide-toggle-overrides(
+    (
+      selected-focus-state-layer-opacity: 0,
+      unselected-focus-state-layer-opacity: 0,
+    )
+  );
+  @include mat.checkbox-overrides(
+    (
+      selected-focus-state-layer-opacity: 0,
+      unselected-focus-state-layer-opacity: 0,
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      focus-state-layer-opacity: 0,
+    )
+  );
   @include mat.expansion-overrides(
     (
       container-shape: var(--radius),
@@ -176,6 +195,21 @@ a {
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Keyboard focus keeps Material's halo on switches, checkboxes and toggle buttons (switched off above for mouse). */
+.mdc-switch:focus-visible {
+  --mat-slide-toggle-selected-focus-state-layer-opacity: var(--mat-sys-focus-state-layer-opacity);
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: var(--mat-sys-focus-state-layer-opacity);
+}
+
+.mdc-checkbox:has(.mdc-checkbox__native-control:focus-visible) {
+  --mat-checkbox-selected-focus-state-layer-opacity: var(--mat-sys-focus-state-layer-opacity);
+  --mat-checkbox-unselected-focus-state-layer-opacity: var(--mat-sys-focus-state-layer-opacity);
+}
+
+.mat-button-toggle:has(:focus-visible) {
+  --mat-button-toggle-focus-state-layer-opacity: var(--mat-sys-focus-state-layer-opacity);
 }
 
 /* Page structure */

@@ -49,6 +49,11 @@ export class ScenarioNames {
     return this.entries().get(id)?.name ?? id;
   }
 
+  /** The display name, or undefined if it is not known (yet). */
+  known(id: string): string | undefined {
+    return this.entries().get(id)?.name;
+  }
+
   deleted(id: string): boolean {
     return this.entries().get(id)?.deleted ?? false;
   }

@@ -30,6 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 import tools.jackson.databind.json.JsonMapper;
 
 import edu.auk.acquisition.experiment.ExperimentRepository;
+import edu.auk.acquisition.experiment.ExperimentRepository.EvaluationState;
 import edu.auk.acquisition.experiment.ExperimentRepository.ResultFilter;
 import edu.auk.acquisition.experiment.ExperimentRequest;
 import edu.auk.acquisition.experiment.ExperimentRun;
@@ -74,7 +75,7 @@ class ExperimentController {
 	@PostMapping
 	ResponseEntity<RunView> create(@RequestBody CreateExperimentRequest request) {
 		ExperimentRun run = experiments.create(toRequest(request));
-		return ResponseEntity.status(HttpStatus.CREATED).body(RunView.of(run, false));
+		return ResponseEntity.status(HttpStatus.CREATED).body(view(run, false));
 	}
 
 	/**
@@ -127,28 +128,35 @@ class ExperimentController {
 	@GetMapping
 	RunsResponse list(@RequestParam(defaultValue = "50") int limit) {
 		Paging paging = Paging.of(0, limit);
-		return new RunsResponse(experiments.list(paging.size()).stream().map(r -> RunView.of(r, false)).toList());
+		List<ExperimentRun> runs = experiments.list(paging.size());
+		Map<UUID, EvaluationState> states = repository.evaluationStates(runs.stream().map(ExperimentRun::id).toList());
+		return new RunsResponse(runs.stream().map(r -> RunView.of(r, false, states.get(r.id()))).toList());
 	}
 
 	record RunsResponse(List<RunView> experiments) {
 	}
 
+	/** A run with its evaluation state. */
+	private RunView view(ExperimentRun run, boolean withRecordIds) {
+		return RunView.of(run, withRecordIds, repository.evaluationStates(List.of(run.id())).get(run.id()));
+	}
+
 	/** A run with its configuration and progress. */
 	@GetMapping("/{id}")
 	RunView get(@PathVariable UUID id) {
-		return RunView.of(experiments.get(id), false);
+		return view(experiments.get(id), false);
 	}
 
 	/** Stops a queued or running run after its current batch; finished units are kept. */
 	@PostMapping("/{id}/cancel")
 	RunView cancel(@PathVariable UUID id) {
-		return RunView.of(experiments.cancel(id), false);
+		return view(experiments.cancel(id), false);
 	}
 
 	/** Continues a failed or cancelled run with the units that have no result yet. */
 	@PostMapping("/{id}/resume")
 	RunView resume(@PathVariable UUID id) {
-		return RunView.of(experiments.resume(id), false);
+		return view(experiments.resume(id), false);
 	}
 
 	/**
@@ -232,7 +240,7 @@ class ExperimentController {
 				repository.forEachResult(id, r -> write(writer, csvLine(run, r)));
 			}
 			else {
-				String head = JSON.writeValueAsString(RunView.of(run, true));
+				String head = JSON.writeValueAsString(view(run, true));
 				writer.write("{\"experiment\":" + head + ",\"results\":[");
 				boolean[] first = { true };
 				repository.forEachResult(id, r -> {
@@ -303,15 +311,18 @@ class ExperimentController {
 	 * @param recordCount records evaluated
 	 * @param recordIds   the record IDs (only in the JSON export)
 	 * @param progress    share of units with a result
+	 * @param evaluationStatus {@code OK}, {@code ERROR} (could not or should not be evaluated), or {@code null} if
+	 *                    the evaluator has stored nothing yet
+	 * @param evaluationNote the evaluator's reason for {@code ERROR}, e.g. that a run is not evaluated by design
 	 */
 	record RunView(UUID id, String name, ExperimentRun.Status status, String datasetSplit, String accessMode,
 			RecordSelection recordSelection, int recordCount, List<String> recordIds, int replicates,
 			List<PolicyView> policies, List<ScenarioView> scenarios, String featureConfigVersion, String modelVersion,
 			String referenceVersion, String codeVersion, String configHash, int totalUnits, int doneUnits,
 			int failedUnits, double progress, boolean cancelRequested, String error, Instant createdAt,
-			Instant startedAt, Instant finishedAt, boolean evaluated) {
+			Instant startedAt, Instant finishedAt, boolean evaluated, String evaluationStatus, String evaluationNote) {
 
-		static RunView of(ExperimentRun r, boolean withRecordIds) {
+		static RunView of(ExperimentRun r, boolean withRecordIds, EvaluationState evaluation) {
 			List<PolicyView> policies = new ArrayList<>();
 			for (int i = 0; i < r.policies().size(); i++) {
 				policies.add(PolicyView.of(i, r.policies().get(i)));
@@ -325,7 +336,8 @@ class ExperimentController {
 					r.featureConfigVersion(), r.modelVersion(), r.referenceVersion(), r.codeVersion(), r.configHash(),
 					r.totalUnits(), r.doneUnits(), r.failedUnits(),
 					r.totalUnits() == 0 ? 1.0 : (double) r.doneUnits() / r.totalUnits(), r.cancelRequested(), r.error(),
-					r.createdAt(), r.startedAt(), r.finishedAt(), r.evaluated());
+					r.createdAt(), r.startedAt(), r.finishedAt(), r.evaluated(),
+					evaluation == null ? null : evaluation.status(), evaluation == null ? null : evaluation.note());
 		}
 
 	}

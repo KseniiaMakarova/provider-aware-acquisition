@@ -33,7 +33,7 @@ flowchart LR
 flowchart TB
     U["Browser"]
     subgraph Platform
-        FE["Frontend<br/>Angular session page, served by nginx"]
+        FE["Frontend<br/>Angular application, served by nginx"]
         BE["Backend<br/>Spring Boot: API, sessions, policies,<br/>scenarios, provider registry and simulators"]
         ML["ML service<br/>FastAPI: prediction and<br/>provider value estimation"]
         DB[("PostgreSQL<br/>sessions, steps, predictions, decisions,<br/>scenario catalog")]
@@ -63,7 +63,7 @@ flowchart TB
 
 | Container | Technology | Responsibility |
 |---|---|---|
-| Frontend | Angular 22, nginx | Session page: start a session with a record, policy and scenario; advance step by step or to the end; show decisions, observed information, predictions, costs and stop reasons. nginx forwards `/api` to the backend. |
+| Frontend | Angular 22, Angular Material, nginx | Overview (served split and versions); accounts and assessments (start a session with a record, strategy and scenario, advance step by step or to the end, show decisions, observed information, predictions, costs and stop reasons); strategies; the scenario catalog (create, duplicate, delete custom scenarios); experiment results, read-only: the validation study (its stored runs shown as one study, key findings and limitations first, then per-scenario results). Raw run history is not shown in the frontend; it stays available through the API. Experiment runs are started through the API and scripts, not from the frontend. nginx forwards `/api` to the backend. |
 | Backend | Java 25, Spring Boot 4.1 | Public REST API, session lifecycle, acquisition policies, scenarios, provider registry, simulated providers, persistence |
 | ML service | Python 3.13, FastAPI, scikit-learn | Predicts the probability of default from any legal partial observation and estimates the expected information gain of each candidate provider |
 | PostgreSQL | PostgreSQL 18 | Sessions with scenario snapshots, provider attempts with decision details, prediction snapshots, the provider scenario catalog |
@@ -631,7 +631,7 @@ check every value range, and triggers refuse to change or delete stored scenario
 | `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=&search=` | Stored sessions, newest first, with their outcome so far; `recordId` exact, `search` keeps record IDs that contain it |
 | `POST /api/v1/experiments` | Start a run: `name`, `records` (`ALL`, `SAMPLE` with size and seed, or `LIST`), `policies` (presets with optional parameters and budget), `scenarioIds`, `replicates` |
 | `POST /api/v1/experiments/preview` | The same request, validated without starting a run: unit count per scenario and in total, configuration hash |
-| `GET /api/v1/experiments`, `GET /api/v1/experiments/{id}` | Runs with configuration, versions and progress |
+| `GET /api/v1/experiments`, `GET /api/v1/experiments/{id}` | Runs with configuration, versions, progress and evaluation state (`evaluationStatus` `OK`/`ERROR` or none yet, with the evaluator's note) |
 | `POST /api/v1/experiments/{id}/cancel`, `/resume` | Stop after the current batch; continue a failed or cancelled run |
 | `GET /api/v1/experiments/{id}/summary` | Cost, simulated time, calls, stop reasons and provider use per policy and scenario |
 | `GET /api/v1/experiments/{id}/results?page=&size=&policyIndex=&scenarioIndex=&recordId=` | Unit results |
@@ -703,7 +703,7 @@ only `data/labels/validation.csv`.
 |---|---|---|
 | ML service | 228 | pytest; synthetic data for unit tests; real-data tests skip until the data and reference are prepared |
 | Backend | 319, including 3 contract tests that run when the ML service is up | JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL), ArchUnit |
-| Frontend | 16 | Vitest, Angular HTTP testing |
+| Frontend | 48 unit tests, 7 browser tests | Vitest, Angular HTTP testing; Playwright on a throwaway copy of the stack (`scripts/test_stack.py e2e`) |
 | Whole system | `scripts/smoke_test.py` (57 checks; 59 with `--compose`, which adds the frontend page and the evaluator) | A fixed-order session, the MVP checks (adaptive early stop, stop without providers, expensive and unavailable Repayment History, failures and timeouts, full acquisition, no leakage), the comparison strategy checks (repayment first, budgets, cost first, initial only, random, simple threshold), the experiment checks (record and session lists, a run equal to interactive sessions, summary, export without labels) and the scenario catalog checks (presets equal the original files, protected presets, invalid input, custom scenario in a session, deletion keeps history) through the public API |
 
 ## 13. Design decisions
@@ -736,8 +736,8 @@ only `data/labels/validation.csv`.
 
 ## 14. Not implemented yet
 
-- Sensitivity analysis of the adaptive parameters and the validation study.
 - The final evaluation on the test split.
-- Catalog pages in the frontend (the API exists).
-- Experiment and comparison views in the frontend (the API exists).
+- Starting, cancelling or resuming experiment runs, and the raw run history, in the frontend: by decision,
+  experiments are research runs over thousands of accounts, controlled and inspected through the API and
+  scripts; the frontend shows the study results only.
 - Authentication (the platform is a local research tool).

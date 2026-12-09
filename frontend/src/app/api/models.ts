@@ -223,17 +223,149 @@ export interface ExperimentRunInfo {
   name: string;
   status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
   datasetSplit: string;
+  accessMode: string;
+  recordSelection: { mode: string; sampleSize: number | null; seed: number | null };
   recordCount: number;
   replicates: number;
-  policies: { index: number; presetId: string | null; key: string }[];
-  scenarios: { index: number; scenario: { version: string } }[];
+  /** Complete policy configurations; results refer to them by index. */
+  policies: RunPolicy[];
+  /** Scenario snapshots taken when the run was created; results refer to them by index. */
+  scenarios: { index: number; scenario: { version: string; description: string | null; seed: number } }[];
+  featureConfigVersion: string;
+  modelVersion: string | null;
+  referenceVersion: string | null;
+  codeVersion: string;
+  configHash: string;
   totalUnits: number;
   doneUnits: number;
   failedUnits: number;
   progress: number;
+  error: string | null;
   createdAt: string;
+  startedAt: string | null;
   finishedAt: string | null;
   evaluated: boolean;
+  /** OK, ERROR (could not or should not be evaluated), or null if not evaluated yet. */
+  evaluationStatus: 'OK' | 'ERROR' | null;
+  evaluationNote: string | null;
+}
+
+export interface RunPolicy {
+  index: number;
+  presetId: string | null;
+  family: string;
+  version: string;
+  parameters: Record<string, unknown>;
+  budget: Budget | null;
+  key: string;
+}
+
+/** Operational aggregates of one configuration in one scenario (from /experiments/{id}/summary). */
+export interface RunSummaryGroup {
+  policyIndex: number;
+  policyKey: string;
+  scenarioIndex: number;
+  scenarioId: string;
+  summary: {
+    units: number;
+    errors: number;
+    records: number;
+    replicates: number;
+    cost: { mean: number; median: number; p95: number };
+    simulatedMs: { mean: number; median: number; p95: number };
+    attemptsMean: number;
+    acquisitionsMean: number;
+    failuresMean: number;
+    timeoutsMean: number;
+    /** Share of units per stop reason. */
+    stopReasons: Record<string, number>;
+    /** Mean calls attempted and values acquired per provider and unit. */
+    providers: Record<string, { attempted: number; acquired: number }>;
+  };
+}
+
+export interface RunSummary {
+  experimentId: string;
+  status: ExperimentRunInfo['status'];
+  doneUnits: number;
+  totalUnits: number;
+  groups: RunSummaryGroup[];
+}
+
+/** A metric with its 95% interval, as stored by the offline evaluator. */
+export interface MetricInterval {
+  value: number;
+  low: number;
+  high: number;
+  replicateSd: number;
+}
+
+/** A paired difference from the reference configuration with its 95% interval. */
+export interface MetricDifference {
+  difference: number;
+  low: number;
+  high: number;
+}
+
+export type MetricName =
+  | 'rocAuc'
+  | 'prAuc'
+  | 'logLoss'
+  | 'brier'
+  | 'cost'
+  | 'simulatedMs'
+  | 'attempts'
+  | 'acquisitions'
+  | 'failures'
+  | 'timeouts';
+
+/** The evaluator's stored evaluation of a run: aggregates only, never per-record values. */
+export interface RunEvaluation {
+  experimentId: string;
+  status: 'OK' | 'ERROR';
+  evaluatedAt: string;
+  error: string | null;
+  evaluation?: {
+    records: number;
+    complete: boolean;
+    evaluatorVersion: string;
+    bootstrap: { seed: number; samples: number };
+    conventions: Record<string, string>;
+    groups: {
+      policyIndex: number;
+      scenarioIndex: number;
+      policyKey: string;
+      scenarioId: string;
+      replicates: number;
+      metrics: Partial<Record<MetricName, MetricInterval>>;
+    }[];
+    comparisons: {
+      policyIndex: number;
+      scenarioIndex: number;
+      referencePolicyIndex: number;
+      scenarioId: string;
+      differences: Partial<Record<MetricName, MetricDifference>>;
+    }[];
+    equivalentBehavior: { scenarioIndex: number; scenarioId: string; policyIndices: number[] }[];
+  };
+}
+
+/** One unit of a run: one account under one configuration, scenario and replicate (no values, no labels). */
+export interface UnitResult {
+  policyIndex: number;
+  scenarioIndex: number;
+  recordId: string;
+  replicate: number;
+  status: 'OK' | 'ERROR';
+  initialProbability: number | null;
+  finalProbability: number | null;
+  totalCost: number;
+  simulatedMs: number;
+  attempts: number;
+  acquisitions: number;
+  stopReason: string | null;
+  steps: { providerId: string; outcome: 'SUCCESS' | 'FAILURE' | 'TIMEOUT'; probabilityAfter: number | null }[];
+  error: string | null;
 }
 
 /** One provider's settings in a new custom scenario. */

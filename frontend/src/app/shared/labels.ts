@@ -100,6 +100,31 @@ export function budgetText(
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const SCENARIO_ID = /\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v\d+\b/g;
+const PROVIDER_ID = /\b[A-Z]+(?:_[A-Z]+)*_HISTORY\b/g;
+const PROVIDER_LIST = /\[((?:[A-Z]+(?:_[A-Z]+)*_HISTORY)(?:,\s*[A-Z]+(?:_[A-Z]+)*_HISTORY)*)\]/g;
+
+/**
+ * A stored description with scenario IDs replaced by the scenarios' names, e.g. "as in default-v1" ->
+ * "as in “Neutral providers”". IDs without a known name are left as they are; the stored text is not changed.
+ */
+export function withScenarioNames(text: string, nameOf: (id: string) => string | undefined): string {
+  return text.replace(SCENARIO_ID, (id) => {
+    const name = nameOf(id);
+    return name ? `“${name}”` : id;
+  });
+}
+
+/**
+ * A stored description with provider IDs replaced by their names, and bracketed provider lists shown as an
+ * order: "[REPAYMENT_HISTORY, PAYMENT_HISTORY]" -> "(Repayment history → Payment history)".
+ */
+export function withProviderNames(text: string): string {
+  return text
+    .replace(PROVIDER_LIST, (_, list: string) => `(${list.split(/,\s*/).map(providerLabel).join(' → ')})`)
+    .replace(PROVIDER_ID, (id) => providerLabel(id));
+}
+
 /** "REPAYMENT_HISTORY" -> "Repayment history". */
 export function providerLabel(id: string): string {
   const words = id.toLowerCase().split('_').join(' ');

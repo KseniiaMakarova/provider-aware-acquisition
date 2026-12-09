@@ -89,15 +89,15 @@
             <span class="badge bad"><span aria-hidden="true">✕</span>Not reachable</span>
           }
         </dd>
-        <dt>Model</dt>
+        <dt>Model version</dt>
         <dd>
           <code>{{ sys.modelService.modelVersion ?? '–' }}</code>
         </dd>
-        <dt>Value reference</dt>
+        <dt>Reference data for estimates</dt>
         <dd>
           <code>{{ sys.modelService.valueReferenceVersion ?? '–' }}</code>
         </dd>
-        <dt>Feature configuration</dt>
+        <dt>Feature set</dt>
         <dd>
           <code>{{ sys.featureConfigVersion }}</code>
         </dd>
@@ -108,8 +108,8 @@
       </dl>
       @if (featureMismatch()) {
         <p class="error mismatch" role="alert">
-          The ML service uses feature configuration {{ sys.modelService.featureConfigVersion }}, the
-          backend {{ sys.featureConfigVersion }}. Predictions will be refused until they match.
+          The ML service uses feature set {{ sys.modelService.featureConfigVersion }}, the backend
+          {{ sys.featureConfigVersion }}. Predictions will be refused until they match.
         </p>
       }
     </section>
@@ -160,47 +160,17 @@
       }
     </section>
 
-    <section class="card">
-      <div class="card-toolbar">
-        <h2 class="section-title flush">Latest experiments</h2>
-        <span class="spacer"></span>
-        <a routerLink="/experiments" class="meta">All experiments →</a>
-      </div>
-      @if (experiments(); as runs) {
-        @if (runs.length === 0) {
-          <p class="empty">No experiment run yet.</p>
-        } @else {
-          <table class="plain-table" data-testid="latest-experiments">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Status</th>
-                <th class="num">Units</th>
-                <th class="num">Started</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (run of runs; track run.id) {
-                <tr>
-                  <td>{{ run.name }}</td>
-                  <td>
-                    <span [class]="'badge ' + runStatuses[run.status].badge">{{
-                      runStatuses[run.status].label
-                    }}</span>
-                    @if (run.status === 'RUNNING') {
-                      <span class="meta">{{ run.progress | percent: '1.0-0' }}</span>
-                    }
-                  </td>
-                  <td class="num">{{ run.totalUnits | number }}</td>
-                  <td class="num">{{ run.createdAt | date: 'd MMM, HH:mm' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-      } @else {
-        <p class="empty">The experiment list could not be loaded.</p>
-      }
+    <section class="card" data-testid="study-link">
+      <h2 class="section-title">Research results</h2>
+      <p>
+        The validation study compares the strategies on all accounts of the validation data, in
+        simulated provider scenarios: how much information each strategy buys, at what cost and
+        time, and whether it keeps the quality of the estimates.
+      </p>
+      <a routerLink="/experiments" class="strong">Open the validation study →</a>
+      <p class="hint">
+        The one-time evaluation on held-out test data will appear there as a separate study.
+      </p>
     </section>
   </div>
 }

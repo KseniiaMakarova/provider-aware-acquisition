@@ -13,11 +13,11 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { CreateScenarioRequest, ScenarioInfo } from '../api/models';
-import { providerLabel } from '../shared/labels';
+import { providerLabel, withScenarioNames } from '../shared/labels';
 
 /** Limits of the backend's scenario validation (ScenarioInput, ScenarioCatalog, ProviderScenario). */
 export const LIMITS = {
@@ -80,19 +80,29 @@ export class ScenarioFormPage {
         map((q) => q.get('from')),
         switchMap((from) =>
           from
-            ? this.api.scenario(from).pipe(map((s) => ({ scenario: s, duplicate: true })))
+            ? forkJoin({
+                scenario: this.api.scenario(from),
+                // Only to name other scenarios in the copied description; the copy works without it.
+                catalog: this.api.scenarios().pipe(catchError(() => of(null))),
+              }).pipe(
+                map((r) => ({
+                  scenario: r.scenario,
+                  duplicate: true,
+                  catalog: r.catalog?.scenarios ?? [],
+                })),
+              )
             : this.api.scenarios().pipe(
                 switchMap((r) => {
                   const fallback =
                     r.scenarios.find((s) => s.id === r.defaultScenario) ?? r.scenarios[0];
-                  return of({ scenario: fallback, duplicate: false });
+                  return of({ scenario: fallback, duplicate: false, catalog: r.scenarios });
                 }),
               ),
         ),
         takeUntilDestroyed(),
       )
       .subscribe({
-        next: ({ scenario, duplicate }) => this.fill(scenario, duplicate),
+        next: ({ scenario, duplicate, catalog }) => this.fill(scenario, duplicate, catalog),
         error: (e) => this.error.set(errorMessage(e)),
       });
   }
@@ -101,7 +111,7 @@ export class ScenarioFormPage {
     return this.form.controls.providers;
   }
 
-  private fill(s: ScenarioInfo, duplicate: boolean): void {
+  private fill(s: ScenarioInfo, duplicate: boolean, catalog: ScenarioInfo[]): void {
     this.source.set(s);
     this.duplicate.set(duplicate);
     this.providerIds.set(s.providers.map((p) => p.id));
@@ -132,7 +142,13 @@ export class ScenarioFormPage {
     }
     this.form.patchValue({
       displayName: duplicate ? `Copy of ${s.displayName}`.slice(0, LIMITS.name) : '',
-      description: duplicate ? (s.description ?? '') : '',
+      // The copy is the new scenario's own text: other scenarios are named, not referred to by ID.
+      description: duplicate
+        ? withScenarioNames(
+            s.description ?? '',
+            (id) => catalog.find((c) => c.id === id)?.displayName,
+          )
+        : '',
       seed: s.seed,
     });
   }

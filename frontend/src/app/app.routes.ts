@@ -1,8 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 
-const planned = () => import('./shared/planned-page').then((m) => m.PlannedPage);
-
 /** Every section is loaded when it is first opened, so the first page stays small. */
 export const routes: Routes = [
   {
@@ -36,10 +34,10 @@ export const routes: Routes = [
   },
   {
     path: 'experiments',
-    loadComponent: planned,
-    title: 'Experiments',
-    data: { title: 'Experiments', purpose: 'Configure, start and follow experiment runs, and compare their results.' },
+    loadComponent: () => import('./experiments/study-page').then((m) => m.StudyPage),
+    title: 'Validation study',
   },
+
   {
     path: 'scenarios',
     loadComponent: () => import('./scenarios/scenarios-page').then((m) => m.ScenariosPage),

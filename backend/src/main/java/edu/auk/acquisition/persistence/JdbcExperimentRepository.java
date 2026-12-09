@@ -8,6 +8,7 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -276,6 +277,20 @@ class JdbcExperimentRepository implements ExperimentRepository {
 					rs.getString("labels_sha256"), rs.getString("payload"), rs.getString("error"),
 					instant(rs, "evaluated_at")))
 			.optional();
+	}
+
+	@Override
+	public Map<UUID, EvaluationState> evaluationStates(Collection<UUID> runIds) {
+		Map<UUID, EvaluationState> states = new HashMap<>();
+		if (runIds.isEmpty()) {
+			return states;
+		}
+		jdbc.sql("SELECT run_id, status, error FROM experiment_evaluation WHERE run_id IN (:ids)")
+			.param("ids", List.copyOf(runIds))
+			.query((rs, n) -> states.put(rs.getObject("run_id", UUID.class),
+					new EvaluationState(rs.getString("status"), rs.getString("error"))))
+			.list();
+		return states;
 	}
 
 	@Override

@@ -1,7 +1,9 @@
 package edu.auk.acquisition.experiment;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -66,6 +68,16 @@ public interface ExperimentRepository {
 	void storeEvaluation(UUID runId, StoredEvaluation evaluation);
 
 	Optional<StoredEvaluation> evaluation(UUID runId);
+
+	/** The evaluation state (status and note, without the payload) of each given run that has one. */
+	Map<UUID, EvaluationState> evaluationStates(Collection<UUID> runIds);
+
+	/**
+	 * @param status {@code OK}, or {@code ERROR} if the run could not or should not be evaluated
+	 * @param note   the evaluator's reason for {@code ERROR}, e.g. that a run is not evaluated by design
+	 */
+	record EvaluationState(String status, String note) {
+	}
 
 	/**
 	 * An evaluation computed offline from held-out labels: aggregates only.

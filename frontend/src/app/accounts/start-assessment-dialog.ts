@@ -9,7 +9,13 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { PolicyInfo, ScenarioInfo } from '../api/models';
-import { providerLabel, scenariosByCategory, strategyLabel } from '../shared/labels';
+import {
+  providerLabel,
+  scenariosByCategory,
+  strategyLabel,
+  withProviderNames,
+  withScenarioNames,
+} from '../shared/labels';
 
 export interface StartAssessmentData {
   recordId: string;
@@ -29,6 +35,12 @@ export class StartAssessmentDialog {
 
   protected readonly strategyLabel = strategyLabel;
   protected readonly providerLabel = providerLabel;
+  protected readonly withProviderNames = withProviderNames;
+
+  /** A scenario description with other scenarios named instead of their IDs. */
+  protected scenarioText(text: string): string {
+    return withScenarioNames(text, (id) => this.scenarios().find((s) => s.id === id)?.displayName);
+  }
   protected readonly policies = signal<PolicyInfo[]>([]);
   protected readonly scenarios = signal<ScenarioInfo[]>([]);
   protected readonly policyId = signal('ADAPTIVE');

@@ -364,7 +364,9 @@ class ExperimentApiTest extends AdvanceTestSupport {
 			.andExpect(jsonPath("$.status").value("OK"))
 			.andExpect(jsonPath("$.evaluation.groups[0].metrics.rocAuc.value").value(0.7))
 			.andExpect(jsonPath("$.evaluation.labelsSha256").value("abc"));
-		mvc.perform(get("/api/v1/experiments/" + id)).andExpect(jsonPath("$.evaluated").value(true));
+		mvc.perform(get("/api/v1/experiments/" + id)).andExpect(jsonPath("$.evaluated").value(true))
+			.andExpect(jsonPath("$.evaluationStatus").value("OK"))
+			.andExpect(jsonPath("$.evaluationNote").doesNotExist());
 
 		// Per-record values and evaluations of another run are refused; nothing is replaced.
 		String perRecord = payload.replace("\"records\": 2", "\"records\": [{\"recordId\": \"101\", \"label\": 1}]");
@@ -384,6 +386,12 @@ class ExperimentApiTest extends AdvanceTestSupport {
 			.content("{\"error\": \"labels missing\"}")).andExpect(status().isNoContent());
 		mvc.perform(get("/api/v1/experiments/" + id + "/evaluation")).andExpect(jsonPath("$.status").value("ERROR"))
 			.andExpect(jsonPath("$.error").value("labels missing"));
+		// The run list shows the state and the evaluator's note without the payload.
+		String list = mvc.perform(get("/api/v1/experiments")).andReturn().getResponse().getContentAsString();
+		assertThat(JsonPath.<List<String>>read(list, "$.experiments[?(@.id == '" + id + "')].evaluationStatus"))
+			.containsExactly("ERROR");
+		assertThat(JsonPath.<List<String>>read(list, "$.experiments[?(@.id == '" + id + "')].evaluationNote"))
+			.containsExactly("labels missing");
 	}
 
 }

@@ -1,0 +1,99 @@
+<section>
+  <p class="hint">
+    How each configuration treated the same account in this scenario: the estimate before and after,
+    the providers it called and why it stopped. Estimates only; no values and no outcomes (labels)
+    are shown.
+  </p>
+  <form class="card-toolbar" (submit)="$event.preventDefault(); show()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="account">
+      <mat-label>Account ID</mat-label>
+      <input
+        matInput
+        [value]="account()"
+        (input)="account.set($any($event.target).value)"
+        inputmode="numeric"
+        data-testid="case-account"
+      />
+    </mat-form-field>
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="loading() || !account().trim()"
+      data-testid="case-show"
+    >
+      Show
+    </button>
+    @if (stale()) {
+      <span class="meta">The scenario changed: press Show again.</span>
+    }
+  </form>
+
+  @if (error(); as message) {
+    <div class="error" role="alert">{{ message }}</div>
+  }
+
+  @if (results(); as units) {
+    @if (units.length === 0) {
+      <p class="empty" data-testid="case-empty">
+        Account {{ shownFor()?.account }} is not part of this run.
+      </p>
+    } @else {
+      <div class="scroll">
+        <table class="plain-table" data-testid="case-table">
+          <thead>
+            <tr>
+              <th>Configuration</th>
+              <th class="num">Estimate before → after</th>
+              <th>Providers called</th>
+              <th class="num">Cost</th>
+              <th class="num">Time (s)</th>
+              <th>Stopped because</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines(); track $index) {
+              <tr [class]="line.row.role ?? ''">
+                <td>
+                  <span class="strong">{{ line.row.label }}</span>
+                  @if (line.replicate !== null) {
+                    <span class="meta"> · repeat {{ line.replicate }}</span>
+                  }
+                </td>
+                @if (line.unit.status === 'OK') {
+                  <td class="num">
+                    {{ line.unit.initialProbability | percent: '1.1-1' }} →
+                    <span class="strong">{{ line.unit.finalProbability | percent: '1.1-1' }}</span>
+                  </td>
+                  <td>
+                    @for (step of line.unit.steps; track $index) {
+                      <span
+                        [class]="'step ' + step.outcome.toLowerCase()"
+                        [title]="providerLabel(step.providerId) + ': ' + outcomeText(step.outcome)"
+                      >
+                        <span aria-hidden="true">{{ outcomeSymbol(step.outcome) }}</span>
+                        {{ providerLabel(step.providerId) }}
+                        <span class="sr">({{ outcomeText(step.outcome) }})</span>
+                      </span>
+                    } @empty {
+                      <span class="meta">none</span>
+                    }
+                  </td>
+                  <td class="num">{{ line.unit.totalCost | number: '1.0-2' }}</td>
+                  <td class="num">{{ line.unit.simulatedMs / 1000 | number: '1.1-2' }}</td>
+                  <td>{{ shortStopLabel(line.unit.stopReason) }}</td>
+                } @else {
+                  <td colspan="5" class="meta">Failed: {{ line.unit.error }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">
+        ✓ values acquired · ✕ the call failed · ! the call timed out. A failed or timed-out call
+        returns no provider values and incurs no acquisition cost, but still adds simulated response
+        time.
+      </p>
+    }
+  }
+</section>
