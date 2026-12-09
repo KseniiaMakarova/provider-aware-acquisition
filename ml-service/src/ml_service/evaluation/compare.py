@@ -126,6 +126,10 @@ class RunComparison:
         width = MARGINS[name].width(self.metric(reference, scenarios, name))
         return self.difference(a, reference, scenarios, name).within(width)
 
+    def path(self, policy: int, scenario: int, record: str, replicate: int) -> tuple:
+        """The unit's acquisition path ((provider, outcome), ...) and its stop reason."""
+        return self._paths[(policy, scenario, record, replicate)]
+
     def decision_agreement(self, a: int, b: int, scenario: int) -> float:
         """Share of units whose whole acquisition path (providers, outcomes, stop reason) is identical."""
         ga, gb = self.group(a, scenario), self.group(b, scenario)
