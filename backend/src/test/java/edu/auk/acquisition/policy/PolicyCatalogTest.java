@@ -36,8 +36,8 @@ class PolicyCatalogTest {
 	void theExistingPoliciesKeepTheirVersionsAndParameters() {
 		PolicyConfiguration adaptive = catalog.preset("ADAPTIVE").orElseThrow().configuration();
 		assertThat(adaptive.version()).isEqualTo("adaptive-v1");
-		assertThat(adaptive.parameters()).containsEntry("sampleSize", 100)
-			.containsEntry("costWeightBitsPerUnit", 0.01)
+		assertThat(adaptive.parameters()).containsEntry("sampleSize", 200)
+			.containsEntry("costWeightBitsPerUnit", 0.005)
 			.containsEntry("latencyWeightBitsPerSecond", 0.005);
 		assertThat(adaptive.budget().unlimited()).isTrue();
 		assertThat(catalog.preset("FIXED_ORDER").orElseThrow().configuration().version()).isEqualTo("fixed-order-v1");

@@ -1,6 +1,8 @@
 # 002 — Expected information gain and the provider-aware decision rule
 
-**Status:** accepted, November 22, 2026 (extended for timeouts the same day)
+**Status:** accepted, November 22, 2026 (extended for timeouts the same day). The parameters were
+later selected on the validation split (decision 004, December 9, 2026): K = 200, cost weight 0.005,
+time weight 0.005. The method and the stopping rule are unchanged.
 **Scope:** the initial value-estimation method, adaptive decision rule and stopping criterion of
 the MVP. The coefficients are provisional experimental parameters; their calibration, sensitivity
 analysis and the comparative evaluation are planned for Phase 4. The test split was not used.

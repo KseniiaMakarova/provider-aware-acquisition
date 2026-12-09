@@ -1,7 +1,7 @@
 # 004 — Offline evaluation and the selection of the adaptive configuration
 
-**Status:** accepted, December 9, 2026. The selection results will be added when the validation
-runs are evaluated.
+**Status:** accepted, December 9, 2026. Results added and the selected configuration approved by the
+project owner on December 9, 2026 (see "Results").
 **Scope:** how experiment runs are evaluated, when a strategy is said to maintain predictive
 quality, and the fixed procedure that chooses the final settings of the adaptive policy (K,
 `costWeightBitsPerUnit`, `latencyWeightBitsPerSecond`) from validation runs. The procedure was fixed
@@ -117,6 +117,92 @@ without the reference configuration, was cancelled; it was never evaluated and i
    procedure, with `adaptive-v1` kept reproducible.
 
 The selected configuration is approved by the project owner before the main study uses it.
+
+## Results (validation split)
+
+All runs used all 4,500 validation records, code version `2fa8bf4`, model `mask-hgb-fg-2-d17dd85b`,
+value reference `ref-fg-2-60c26635` and feature configuration `fg-2`. Every run completed with no
+failed unit and was evaluated with the paired bootstrap above.
+
+| Run | Run ID | Units |
+|---|---|---|
+| F1 | `6b385902-cfdd-44f0-99c8-b97872034a16` | 391,500 |
+| F2 | `d11a00ec-47e3-40a4-a9c8-148e3a6ff9a2` | 234,000 |
+| F3 (K = 200) | `0d1420d1-5d10-491f-a93b-3742ecb2f8b4` | 1,224,000 |
+
+**Selected configuration:**
+`ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.005,latencyWeightBitsPerSecond=0.005,sampleSize=200]`, with
+`knn-eig-v1` and the existing stopping rule. These are now the defaults in
+`config/policies/adaptive-v1.json`. Sessions stored before configurations were kept get the
+configuration they ran with (migration `V11`), so the new defaults do not change them.
+
+**K.** No K below 200 met the plateau criterion, so K = 200 was selected by the fallback, not because
+a larger K gives a more accurate estimate. The criterion failed mainly on decision agreement: K = 100
+against K = 200 agreed on 79–99.8% of units, and on less than 95% in 16 of the 21 cells. Most of the
+disagreements were near-ties in the order of Billing and Payment History. Between K = 100 and K = 200,
+practical equality was not shown in 3 of 21 cells for ROC-AUC, 1 for log loss, 0 for simulated time
+and 3 for cost. Where cost differed, the smaller K was slightly cheaper: at most 0.37 units, in
+`costly-repayment-v1`. Smaller K values (25, 50) differed more. The median
+estimator time per call was 12.9 ms at K = 25 and 13.5 ms at K = 200. The 95% agreement requirement
+is strict, because any change in provider order counts as a disagreement.
+
+**Quality and resources of the selected configuration**, against `FULL_ACQUISITION` in the same run
+(F3), with 95% intervals:
+
+| Scenario | ROC-AUC difference | Log-loss difference (nats) | Mean cost (full) | Mean simulated ms (full) |
+|---|---|---|---|---|
+| `default-v1` | +0.0017 [−0.0025, +0.0059] | −0.0021 [−0.0048, +0.0003] | 1.41 (3.00) | 282 (600) |
+| `costly-repayment-v1` | −0.0025 [−0.0074, +0.0024] | −0.0008 [−0.0040, +0.0022] | 7.93 (12.00) | 267 (600) |
+| `repayment-unavailable-v1` | −0.0032 [−0.0070, +0.0007] | +0.0006 [−0.0013, +0.0024] | 1.26 (2.00) | 253 (400) |
+| `repayment-latency-1s-v1` | +0.0005 [−0.0038, +0.0049] | −0.0016 [−0.0043, +0.0010] | 1.38 (3.00) | 1,006 (1,400) |
+| `repayment-latency-3s-v1` | +0.0001 [−0.0042, +0.0046] | −0.0016 [−0.0044, +0.0009] | 1.36 (3.00) | 2,662 (3,400) |
+| `repayment-latency-10s-v1` | −0.0042 [−0.0093, +0.0009] | +0.0001 [−0.0032, +0.0033] | 1.34 (3.00) | 7,308 (10,400) |
+| `repayment-failure-30-v1` | +0.0009 [−0.0027, +0.0045] | −0.0017 [−0.0039, +0.0003] | 1.37 (2.70) | 331 (600) |
+| `repayment-timeouts-v1` | −0.0015 [−0.0049, +0.0020] | −0.0001 [−0.0021, +0.0017] | 1.33 (2.50) | 970 (1,299) |
+
+The quality criterion holds in all eight F3 scenarios. In `default-v1` the configuration uses about
+53% less cost and simulated time than full acquisition. The margin is thinnest in
+`repayment-latency-10s-v1` (lower bound −0.0093, against the limit of −0.01). In scenarios where a
+provider is unavailable, fails or times out, `FULL_ACQUISITION` means calling every feasible provider,
+not having every feature group.
+
+**Runners-up.** Only 4 of the 16 candidates meet the criterion in all eight scenarios. The other three
+cost more in `default-v1`:
+
+| Cost weight | Time weight | Mean cost in `default-v1` |
+|---|---|---|
+| 0.0025 | 0.005 | 1.79 |
+| 0.0025 | 0 | 2.02 |
+| 0 | 0.005 | 2.51 |
+
+**Trade-off.** Ten candidates meet the criterion in `default-v1` but fail it in at least one other F3
+scenario. Their mean cost in `default-v1` is 0.71–1.36, so the selected configuration (1.41) costs up
+to about twice as much as the cheapest of them. Those with a higher cost weight fail mainly in
+`costly-repayment-v1` and `repayment-unavailable-v1`, where the price stops the policy from buying
+Repayment History, or from buying anything; those with a higher time weight fail in the latency
+scenarios. This is the cost of ranking robustness first, as the procedure does.
+The two candidates with the highest weights (0.04 / 0.05 and 0.08 / 0.005) fail the criterion even in
+`default-v1`. A time weight of 0.02 or more makes the policy skip a slow Repayment History and lose
+0.04–0.09 ROC-AUC in the latency scenarios (F2). The selected configuration is the result of this
+procedure on these candidates; it is not shown to be optimal in general.
+
+**Diagnostics** (all validation records, K = 100; diagnostic only):
+- Mean EIG and mean realized log-loss reduction agree for Repayment History in the initial state
+  (0.086 and 0.083 bits). This is agreement of averages, not proof of accurate estimates per record.
+- After Repayment History is acquired, the mean EIG of Billing and Payment History is slightly
+  positive (0.002–0.005 bits), while their measured mean log-loss reduction is slightly negative
+  (−0.001 to −0.004 bits).
+- A pair of providers would have been worth its price in only 2–17 of the one-step stops per state.
+
+No specific defect was found, so the estimator and the stopping rule are unchanged. The calibration
+figures were measured at K = 100; the selected K is 200.
+
+**Limitations.**
+- The selection, F1–F3 and the robustness result all use the validation split. They show robustness
+  in these eight scenarios, not in every scenario of the main study and not on the test split.
+- The comparison with simpler strategies such as repayment first is part of the main study. These
+  results make no claim that the adaptive policy is better than them.
+- The margins are research conventions fixed before the results were seen.
 
 ## Reproducing
 

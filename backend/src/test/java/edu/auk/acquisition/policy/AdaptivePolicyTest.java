@@ -226,7 +226,8 @@ class AdaptivePolicyTest {
 	void settingsAreLoadedFromTheVersionedFile() {
 		AdaptivePolicySettings settings = AdaptivePolicySettings
 			.load(Path.of("..", "config", "policies", "adaptive-v1.json"));
-		assertThat(settings).isEqualTo(new AdaptivePolicySettings("adaptive-v1", settings.description(), 100, 0.01,
+		// The configuration selected on validation (decision 004).
+		assertThat(settings).isEqualTo(new AdaptivePolicySettings("adaptive-v1", settings.description(), 200, 0.005,
 				0.005));
 	}
 

@@ -1,7 +1,7 @@
 {
   "policyVersion": "adaptive-v1",
-  "description": "Initial provider-aware adaptive policy. s = (1 - failureRate) * (1 - timeoutProbability); score = s * EIG - costWeight * s * cost - latencyWeight * expectedSeconds, where expectedSeconds is the mean simulated time of a call, capped at the timeout; acquire the highest positive score, otherwise stop. Provisional experimental parameters chosen from an exploratory validation analysis, not calibrated or optimal values.",
-  "sampleSize": 100,
-  "costWeightBitsPerUnit": 0.01,
+  "description": "Provider-aware adaptive policy. s = (1 - failureRate) * (1 - timeoutProbability); score = s * EIG - costWeight * s * cost - latencyWeight * expectedSeconds, where expectedSeconds is the mean simulated time of a call, capped at the timeout; acquire the highest positive score, otherwise stop. Parameters selected on the validation split by the procedure of decision 004 (earlier provisional values: K 100, cost weight 0.01, time weight 0.005).",
+  "sampleSize": 200,
+  "costWeightBitsPerUnit": 0.005,
   "latencyWeightBitsPerSecond": 0.005
 }

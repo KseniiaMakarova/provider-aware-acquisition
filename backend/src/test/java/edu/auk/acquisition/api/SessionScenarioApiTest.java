@@ -70,13 +70,17 @@ class SessionScenarioApiTest extends AdvanceTestSupport {
 		assertThat((String) JsonPath.read(costlyState, "$.scenarioVersion")).isEqualTo("costly-repayment-v1");
 		assertThat(((Number) JsonPath.read(costlyState, "$.providers[0].cost")).doubleValue()).isEqualTo(10.0);
 
-		// Neutral: Repayment is worth it. Repayment at cost 10 is not (price 0.101 > 0.09): Payment instead.
-		assertThat((String) JsonPath.read(advanceBody(neutral), "$.step.providerId")).isEqualTo("REPAYMENT_HISTORY");
+		// Each session prices Repayment with its own scenario: 0.006 bits at cost 1, 0.051 bits at cost 10
+		// (cost weight 0.005, time weight 0.005, 200 ms). At 0.09 bits it is worth it in both.
+		String neutralBody = advanceBody(neutral);
+		assertThat((String) JsonPath.read(neutralBody, "$.step.providerId")).isEqualTo("REPAYMENT_HISTORY");
+		assertThat(((Number) JsonPath.read(neutralBody, "$.decision.candidates[0].score")).doubleValue())
+			.isCloseTo(0.09 - 0.006, within(1e-9));
 		String body = advanceBody(costly);
-		assertThat((String) JsonPath.read(body, "$.step.providerId")).isEqualTo("PAYMENT_HISTORY");
+		assertThat((String) JsonPath.read(body, "$.step.providerId")).isEqualTo("REPAYMENT_HISTORY");
 		assertThat(((Number) JsonPath.read(body, "$.decision.candidates[0].score")).doubleValue())
-			.isCloseTo(0.09 - 0.101, within(1e-9));
-		assertThat(((Number) JsonPath.read(body, "$.session.totalCost")).doubleValue()).isEqualTo(1.0);
+			.isCloseTo(0.09 - 0.051, within(1e-9));
+		assertThat(((Number) JsonPath.read(body, "$.session.totalCost")).doubleValue()).isEqualTo(10.0);
 	}
 
 	@Test
