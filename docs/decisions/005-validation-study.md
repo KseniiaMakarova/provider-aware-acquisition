@@ -1,7 +1,7 @@
 # 005 — Validation study: configurations, scenarios, comparisons and reporting
 
 **Status:** design accepted by the project owner on December 9, 2026; runs approved and completed the
-same day. Results below; their review by the project owner is pending.
+same day; results and interpretation accepted the same day.
 **Scope:** the main comparison on the validation split. It compares the adaptive configuration
 selected in decision 004 with full acquisition and simpler strategies (decision 003) across 21
 provider scenarios. The design was fixed before any of its runs. The study uses the validation split
@@ -216,6 +216,34 @@ first, fixed order, cost first and latency first with one call behave identicall
   - gains in `repayment-unavailable-v1`: +0.029 ROC-AUC on 1,650 records;
   - loses in `repayment-cost-20-v1`: −0.015 on 3,365 records, at 5.8 units against 20.
 
+**Interpretation** (accepted with the results by the project owner, December 9, 2026):
+- **Not meeting the criterion is not proof of a large loss.** In both scenarios where the criterion
+  is not met, the point-estimate ROC-AUC loss is below 0.01, but the interval extends below −0.01. So
+  quality preservation is not demonstrated there; this is not evidence that the true loss exceeds 0.01.
+- **19 of 21 is not a probability.** The scenarios are a predefined synthetic matrix, not a sample of
+  real provider environments, so 19 of 21 is not an estimate of how often the policy would work in
+  practice.
+- **No general advantage over repayment first.** In `default-v1`, repayment first matches the
+  selected configuration's ROC-AUC (difference −0.0003 [−0.0045, +0.0035]) at lower cost (1.00
+  against 1.41) and lower simulated time, and dominates it on the point-estimate quality–cost and
+  quality–time fronts.
+  - The adaptive policy's advantage is conditional: it helps where Repayment History is unavailable,
+    unreliable or times out, at extra cost.
+  - It gives up quality for resources where that provider is very expensive or slow, or only Billing
+    is available.
+- **Sequential acquisition matters more than the first choice.** With a one-call budget, the adaptive
+  policy shows no gain over repayment first. This suggests that its resilience to provider failures
+  comes largely from continuing with other providers, not from a better first choice alone.
+- **Simple threshold: matched cost only in `default-v1`.** There, the adaptive policy is better at a
+  closely matched cost (+0.0227 [+0.0131, +0.0325]). In the other scenarios the costs differ and are
+  reported as they are.
+- **Exploratory comparisons.** The per-scenario comparisons use nominal 95% intervals without
+  adjustment for multiplicity. They are exploratory, not a controlled family of superiority tests.
+- **Descriptive tables.** The point-estimate Pareto fronts are descriptive, not uncertainty-aware
+  evidence. The subgroup and path analyses are descriptive, not causal.
+- **Limitations:** synthetic scenarios, one dataset and one deployed model, selection and evaluation
+  on the validation split, the limits of the EIG estimator, and no test-split evidence yet.
+
 **Notes.** The per-unit real processing time in the tables includes the run's shared cache, so it is
 not comparable between configurations. Real performance is measured separately. All results are on the
 validation split, so they are not a held-out assessment.
@@ -223,7 +251,9 @@ validation split, so they are not a held-out assessment.
 ## After the study
 
 The test stage evaluates the same final matrix (the 28 configurations) in
-all 21 scenarios. Nothing is selected, dropped or retuned because of the study's results. Because the
+all 21 scenarios, in the same eight runs. R = 5 is fixed: five replicates for every configuration in
+the six stochastic scenarios and for `RANDOM` everywhere, one for the other configurations in
+deterministic scenarios. Neither R nor the matrix changes after test results are seen. Nothing is selected, dropped or retuned because of the study's results. Because the
 test campaign also runs as several runs, its freeze manifest must list every authorized run, check
 coverage, allow each run to be evaluated once, and mark any documented rerun as a rerun (WP-I).
 
