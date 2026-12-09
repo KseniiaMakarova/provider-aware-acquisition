@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import {
   AdvanceResponse,
@@ -11,7 +12,7 @@ import {
   Session,
   StepView,
 } from '../api/models';
-import { SessionPage, providerLabel } from './session-page';
+import { AssessmentPage } from './assessment-page';
 
 const FEATURES: Record<string, string[]> = {
   REPAYMENT_HISTORY: ['PAY_0', 'PAY_2', 'PAY_3', 'PAY_4', 'PAY_5', 'PAY_6'],
@@ -20,7 +21,10 @@ const FEATURES: Record<string, string[]> = {
 };
 const IDS = Object.keys(FEATURES);
 
-function characteristics(id: string, overrides: Partial<ProviderCharacteristics> = {}): ProviderCharacteristics {
+function characteristics(
+  id: string,
+  overrides: Partial<ProviderCharacteristics> = {},
+): ProviderCharacteristics {
   return {
     id,
     description: `${id} description`,
@@ -37,19 +41,10 @@ function characteristics(id: string, overrides: Partial<ProviderCharacteristics>
   };
 }
 
-const PROVIDERS: ProviderInfo[] = IDS.map((id) => ({ ...characteristics(id), suppliedFeatures: FEATURES[id] }));
-
-const POLICIES = [
-  { id: 'ADAPTIVE', version: 'adaptive-v1', description: 'Adaptive policy', usesValueEstimates: true, parameters: {} },
-  { id: 'FIXED_ORDER', version: 'fixed-order-v1', description: 'Fixed order', usesValueEstimates: false, parameters: {} },
-  {
-    id: 'FULL_ACQUISITION',
-    version: 'full-acquisition-v1',
-    description: 'Full acquisition',
-    usesValueEstimates: false,
-    parameters: {},
-  },
-];
+const PROVIDERS: ProviderInfo[] = IDS.map((id) => ({
+  ...characteristics(id),
+  suppliedFeatures: FEATURES[id],
+}));
 
 const SCENARIOS = {
   defaultScenario: 'default-v1',
@@ -119,7 +114,11 @@ function session(overrides: Partial<Session> = {}): Session {
       presetId: 'ADAPTIVE',
       family: 'ADAPTIVE',
       version: 'adaptive-v1',
-      parameters: { sampleSize: 100, costWeightBitsPerUnit: 0.01, latencyWeightBitsPerSecond: 0.005 },
+      parameters: {
+        sampleSize: 100,
+        costWeightBitsPerUnit: 0.01,
+        latencyWeightBitsPerSecond: 0.005,
+      },
       budget: null,
       key: 'ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.01,latencyWeightBitsPerSecond=0.005,sampleSize=100]',
     },
@@ -127,8 +126,16 @@ function session(overrides: Partial<Session> = {}): Session {
   };
 }
 
-function decision(action: 'ACQUIRE' | 'STOP', selected: string | null, acquired: string[] = []): DecisionDetails {
-  const gains: Record<string, number> = { REPAYMENT_HISTORY: 0.0703, BILLING_HISTORY: 0.0011, PAYMENT_HISTORY: 0.0012 };
+function decision(
+  action: 'ACQUIRE' | 'STOP',
+  selected: string | null,
+  acquired: string[] = [],
+): DecisionDetails {
+  const gains: Record<string, number> = {
+    REPAYMENT_HISTORY: 0.0703,
+    BILLING_HISTORY: 0.0011,
+    PAYMENT_HISTORY: 0.0012,
+  };
   return {
     policyId: 'ADAPTIVE',
     policyVersion: 'adaptive-v1',
@@ -195,7 +202,8 @@ function afterRepayment(): Session {
   });
 }
 
-const STOP_EXPLANATION = 'No provider is worth its price: the best, PAYMENT_HISTORY, has score -0.0098 bits';
+const STOP_EXPLANATION =
+  'No provider is worth its price: the best, PAYMENT_HISTORY, has score -0.0098 bits';
 
 function stopped(): Session {
   return {
@@ -211,28 +219,31 @@ function stopped(): Session {
 /** Lets pending promise continuations run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe('SessionPage', () => {
-  let fixture: ComponentFixture<SessionPage>;
+describe('AssessmentPage', () => {
+  let harness: RouterTestingHarness;
   let http: HttpTestingController;
   let element: HTMLElement;
 
   async function render(): Promise<void> {
     await settle();
-    await fixture.whenStable();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
   }
 
-  function button(text: string): HTMLButtonElement {
-    const found = Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.trim() === text);
-    if (!found) {
-      throw new Error(`No button "${text}"`);
-    }
-    return found;
+  function button(testId: string): HTMLButtonElement {
+    return element.querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement;
   }
 
-  function select(name: string, value: string): void {
-    const field = element.querySelector(`select[name="${name}"]`) as HTMLSelectElement;
-    field.value = value;
-    field.dispatchEvent(new Event('change'));
+  /** Opens /assessments/s-1 and answers the page's requests. */
+  async function open(stored: Session): Promise<void> {
+    await harness.navigateByUrl('/assessments/s-1');
+    element = harness.routeNativeElement!;
+    http
+      .expectOne('/api/v1/providers')
+      .flush({ scenarioVersion: 'default-v1', providers: PROVIDERS });
+    http.expectOne('/api/v1/scenarios').flush(SCENARIOS);
+    http.expectOne('/api/v1/sessions/s-1').flush(stored);
+    await render();
   }
 
   beforeEach(async () => {
@@ -240,63 +251,40 @@ describe('SessionPage', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: '', component: SessionPage }]),
+        provideRouter([{ path: 'assessments/:id', component: AssessmentPage }]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(SessionPage);
-    element = fixture.nativeElement;
-    http.expectOne('/api/v1/policies').flush({ policies: POLICIES });
-    http.expectOne('/api/v1/scenarios').flush(SCENARIOS);
-    http.expectOne('/api/v1/providers').flush({ scenarioVersion: 'default-v1', providers: PROVIDERS });
-    await render();
+    harness = await RouterTestingHarness.create();
   });
 
   afterEach(() => http.verify());
 
-  it('offers the policies and scenarios of the backend, with the default scenario selected', () => {
-    const policies = Array.from(element.querySelectorAll('select[name="policyId"] option')).map((o) => o.textContent);
-    expect(policies).toEqual(['ADAPTIVE', 'FIXED_ORDER', 'FULL_ACQUISITION']);
-    const scenario = element.querySelector('select[name="scenarioId"]') as HTMLSelectElement;
-    expect(scenario.value).toBe('default-v1');
-    expect(element.textContent).toContain('Neutral scenario');
-    expect(scenario.options[0].textContent?.trim()).toBe('Neutral providers (default-v1)');
-    expect(element.textContent).toContain('Adaptive policy');
-  });
+  it('shows the business view with only the information observed so far', async () => {
+    await open(session());
 
-  it('starts a session with the chosen record, policy and scenario and shows only observed values', async () => {
-    button('27').click();
-    select('policyId', 'FULL_ACQUISITION');
-    select('scenarioId', 'costly-repayment-v1');
-    await render();
-    expect(element.textContent).toContain('Repayment is expensive');
-
-    button('Start session').click();
-    const request = http.expectOne({ method: 'POST', url: '/api/v1/sessions' });
-    expect(request.request.body).toEqual({
-      recordId: '27',
-      policyId: 'FULL_ACQUISITION',
-      scenarioId: 'costly-repayment-v1',
-    });
-    request.flush(session({ recordId: '27', policyId: 'FULL_ACQUISITION', scenarioVersion: 'costly-repayment-v1' }));
-    await render();
-
+    expect(element.textContent).toContain('Account 4');
+    expect(element.textContent).toContain('Adaptive (provider-aware)');
+    expect(element.textContent).toContain('Neutral providers');
     expect(element.querySelector('[data-testid="probability"]')?.textContent?.trim()).toBe('25.6%');
-    expect(element.textContent).toContain('Record 27');
-    expect(element.textContent).toContain('costly-repayment-v1');
+    expect(element.textContent).toContain('Experimental model output, not a credit decision');
+    expect(element.textContent).toContain('Credit limit');
+    expect(element.querySelector('[data-testid="status"]')?.textContent?.trim()).toBe(
+      'In progress',
+    );
     const repayment = element.querySelector('[data-testid="group-REPAYMENT_HISTORY"]')!;
     expect(repayment.textContent).toContain('not acquired');
-    expect(repayment.textContent).toContain('6 features, values not acquired');
+    expect(repayment.textContent).toContain('6 values, not acquired');
     expect(repayment.querySelector('dl')).toBeNull();
-    expect(TestBed.inject(Router).url).toBe('/?session=s-1');
+    // The technical details exist but are collapsed.
+    const header = element.querySelector('[data-testid="technical"] mat-expansion-panel-header')!;
+    expect(header.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('shows the decision, the acquired values and the new prediction after one step', async () => {
-    button('Start session').click();
-    http.expectOne('/api/v1/sessions').flush(session());
-    await render();
+  it('shows the decision, the acquired values and the new estimate after one step', async () => {
+    await open(session());
 
-    button('Next step').click();
+    button('next').click();
     const response: AdvanceResponse = {
       outcome: 'ACQUIRED',
       decisionReason: 'REPAYMENT_HISTORY has the highest positive score: 0.0593 bits',
@@ -307,24 +295,31 @@ describe('SessionPage', () => {
     http.expectOne({ method: 'POST', url: '/api/v1/sessions/s-1/advance' }).flush(response);
     await render();
 
-    const decisionCard = element.querySelector('[data-testid="decision"]')!;
-    expect(decisionCard.textContent).toContain('Latest decision: acquire a provider');
-    expect(decisionCard.textContent).toContain('0.0703');
-    expect(decisionCard.textContent).toContain('0.0593');
-    expect(decisionCard.querySelector('tr.selected')?.textContent).toContain('Repayment history');
-    expect(element.querySelector('[data-testid="group-REPAYMENT_HISTORY"] dl')?.textContent).toContain('PAY_0');
-    expect(element.querySelector('[data-testid="group-BILLING_HISTORY"]')?.textContent).toContain('not acquired');
+    const timeline = element.querySelector('[data-testid="timeline"]')!;
+    expect(timeline.textContent).toContain('Repayment history was requested');
+    expect(timeline.textContent).toContain(
+      'It was expected to tell the most about the risk for its price.',
+    );
+    expect(timeline.textContent).not.toContain('bits');
+    expect(element.querySelector('[data-testid="decision-log"]')?.textContent).toContain(
+      '0.0593 bits',
+    );
+    const decisionTable = element.querySelector('[data-testid="decision"]')!;
+    expect(decisionTable.textContent).toContain('0.0703');
+    expect(decisionTable.querySelector('tr.selected')?.textContent).toContain('Repayment history');
+    expect(
+      element.querySelector('[data-testid="group-REPAYMENT_HISTORY"] dl')?.textContent,
+    ).toContain('Repayment status, latest month');
+    expect(element.querySelector('[data-testid="group-BILLING_HISTORY"]')?.textContent).toContain(
+      'not acquired',
+    );
     expect(element.querySelector('[data-testid="probability"]')?.textContent?.trim()).toBe('14.6%');
-    expect(element.querySelector('[data-testid="steps"]')?.textContent).toContain('success');
-    expect(element.textContent).toContain('Initial information');
   });
 
-  it('runs to the end with one request per decision and shows why it stopped', async () => {
-    button('Start session').click();
-    http.expectOne('/api/v1/sessions').flush(session());
-    await render();
+  it('runs to the end with one request per decision and says in plain words why it stopped', async () => {
+    await open(session());
 
-    button('Run to end').click();
+    button('run').click();
     http.expectOne('/api/v1/sessions/s-1/advance').flush({
       outcome: 'ACQUIRED',
       decisionReason: 'acquire',
@@ -342,29 +337,40 @@ describe('SessionPage', () => {
     });
     await render();
 
-    expect(element.querySelector('[data-testid="stop"]')?.textContent).toContain('INSUFFICIENT_EXPECTED_BENEFIT');
-    expect(element.querySelector('[data-testid="stop"]')?.textContent).toContain(STOP_EXPLANATION);
-    expect(element.textContent).toContain('Latest decision: stop');
-    expect(button('Next step').disabled).toBe(true);
-    expect(button('Run to end').disabled).toBe(true);
-    expect(element.querySelector('[data-testid="cost"]')?.textContent?.trim()).toBe('1');
+    const timeline = element.querySelector('[data-testid="timeline"]')!;
+    expect(timeline.textContent).toContain('Stopped: Further information was not worth its price');
+    expect(timeline.textContent).toContain(
+      'No remaining provider was expected to be worth its price.',
+    );
+    expect(element.querySelector('[data-testid="decision-log"]')?.textContent).toContain(
+      STOP_EXPLANATION,
+    );
+    expect(element.querySelector('[data-testid="status"]')?.textContent?.trim()).toBe('Finished');
+    // A finished assessment has nothing left to do: the actions are gone.
+    expect(button('next')).toBeNull();
+    expect(button('run')).toBeNull();
+    expect(element.querySelector('[data-testid="cost"]')?.textContent?.trim()).toBe('1 unit');
   });
 
-  it('shows the error of the backend and keeps the form', async () => {
-    button('Start session').click();
+  it('shows the error of the backend', async () => {
+    await harness.navigateByUrl('/assessments/s-1');
+    element = harness.routeNativeElement!;
     http
-      .expectOne('/api/v1/sessions')
+      .expectOne('/api/v1/providers')
+      .flush({ scenarioVersion: 'default-v1', providers: PROVIDERS });
+    http.expectOne('/api/v1/scenarios').flush(SCENARIOS);
+    http
+      .expectOne('/api/v1/sessions/s-1')
       .flush(
-        { error: 'RECORD_NOT_AVAILABLE', message: 'Record 4 is not available in the validation split' },
+        { error: 'SESSION_NOT_FOUND', message: 'No session s-1' },
         { status: 404, statusText: 'Not Found' },
       );
     await render();
 
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('RECORD_NOT_AVAILABLE');
-    expect(button('Start session')).toBeTruthy();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('SESSION_NOT_FOUND');
   });
 
-  it('marks a timed-out provider as failed and shows the timeout', async () => {
+  it('marks a timed-out provider as failed and reopens with the stored decision', async () => {
     const timedOut: StepView = {
       ...repaymentStep(),
       status: 'FAILED',
@@ -375,32 +381,30 @@ describe('SessionPage', () => {
       simulatedLatencyMs: 1000,
       predictionSequenceNumber: null,
     };
-    await TestBed.inject(Router).navigateByUrl('/?session=s-1');
-    http.expectOne('/api/v1/sessions/s-1').flush(
+    await open(
       session({
-        scenarioVersion: 'unreliable-v1',
         providers: IDS.map((id) =>
-          characteristics(id, id === 'REPAYMENT_HISTORY' ? { timeoutMs: 1000, latencyJitterMs: 800, latencyMs: 600 } : {}),
+          characteristics(
+            id,
+            id === 'REPAYMENT_HISTORY'
+              ? { timeoutMs: 1000, latencyJitterMs: 800, latencyMs: 600 }
+              : {},
+          ),
         ),
         steps: [timedOut],
         remainingProviders: ['BILLING_HISTORY', 'PAYMENT_HISTORY'],
         accumulatedSimulatedMs: 1000,
       }),
     );
-    await render();
 
     const repayment = element.querySelector('[data-testid="group-REPAYMENT_HISTORY"]')!;
-    expect(repayment.textContent).toContain('failed');
+    expect(repayment.textContent).toContain('Failed');
     expect(repayment.textContent).toContain('Simulated timeout: no response within 1000 ms');
-    expect(repayment.textContent).toContain('timeout 1000 ms');
-    expect(element.querySelector('[data-testid="steps"]')?.textContent).toContain('Simulated timeout: no response within 1000 ms');
-    // The reopened session shows the stored decision of its last step.
-    expect(element.querySelector('[data-testid="decision"]')?.textContent).toContain('Repayment history');
-  });
-});
-
-describe('providerLabel', () => {
-  it('turns provider IDs into readable names', () => {
-    expect(providerLabel('REPAYMENT_HISTORY')).toBe('Repayment history');
+    expect(element.querySelector('[data-testid="timeline"]')?.textContent).toContain(
+      'Timed out · nothing acquired',
+    );
+    expect(element.querySelector('[data-testid="decision"]')?.textContent).toContain(
+      'Repayment history',
+    );
   });
 });

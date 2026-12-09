@@ -163,3 +163,43 @@ export interface CreateSessionRequest {
   policyId: string;
   scenarioId?: string;
 }
+
+/** A record of the served split with its initial information only (from /records). */
+export interface RecordView {
+  recordId: string;
+  initialFeatures: Record<string, number>;
+}
+
+export interface RecordsResponse {
+  split: string;
+  page: number;
+  size: number;
+  total: number;
+  records: RecordView[];
+}
+
+/** A stored session in the list of sessions (from /sessions). */
+export interface SessionSummary {
+  id: string;
+  recordId: string;
+  policyId: string;
+  policyKey: string | null;
+  scenarioVersion: string;
+  status: 'ACTIVE' | 'COMPLETED' | 'FAILED';
+  stopReason: string | null;
+  initialProbability: number;
+  latestProbability: number;
+  steps: number;
+  acquiredProviders: number;
+  totalCost: number;
+  accumulatedSimulatedMs: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SessionListResponse {
+  page: number;
+  size: number;
+  total: number;
+  sessions: SessionSummary[];
+}

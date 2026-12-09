@@ -17,10 +17,13 @@ public record SessionSummary(UUID id, String recordId, String policyId, String p
 		String status, String stopReason, double initialProbability, double latestProbability, int steps,
 		int acquiredProviders, BigDecimal totalCost, long accumulatedSimulatedMs, Instant createdAt, Instant updatedAt) {
 
-	/** Optional filters; {@code null} matches everything. */
-	public record Filter(String policyId, String scenarioId, String status, String recordId) {
+	/**
+	 * Optional filters; {@code null} matches everything. {@code recordId} matches one record exactly; {@code search}
+	 * keeps records whose ID contains it, as in the record list.
+	 */
+	public record Filter(String policyId, String scenarioId, String status, String recordId, String search) {
 
-		public static final Filter ALL = new Filter(null, null, null, null);
+		public static final Filter ALL = new Filter(null, null, null, null, null);
 
 	}
 

@@ -1,0 +1,80 @@
+<header class="page-header">
+  <h1 class="page-title">Accounts</h1>
+  <p class="page-subtitle">
+    Each account with its initial information only. A risk estimate is made within an assessment,
+    from the information acquired there.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+
+<section class="card">
+  <div class="card-toolbar">
+    <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search by account ID</mat-label>
+      <input matInput type="search" (input)="onSearch($event)" data-testid="search" />
+    </mat-form-field>
+    <span class="spacer"></span>
+    <span class="meta">{{ total() | number }} {{ total() === 1 ? 'account' : 'accounts' }}</span>
+  </div>
+
+  <div class="data-table">
+    <table mat-table [dataSource]="records()" aria-label="Accounts">
+      <ng-container matColumnDef="account">
+        <th mat-header-cell *matHeaderCellDef>Account</th>
+        <td mat-cell *matCellDef="let r" class="strong">{{ r.recordId }}</td>
+      </ng-container>
+      <ng-container matColumnDef="LIMIT_BAL">
+        <th mat-header-cell *matHeaderCellDef class="num">Credit limit</th>
+        <td mat-cell *matCellDef="let r" class="num">
+          {{ r.initialFeatures['LIMIT_BAL'] | number: '1.0-0' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="BILL_AMT1">
+        <th mat-header-cell *matHeaderCellDef class="num">Latest bill</th>
+        <td mat-cell *matCellDef="let r" class="num">
+          {{ r.initialFeatures['BILL_AMT1'] | number: '1.0-0' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="PAY_AMT1">
+        <th mat-header-cell *matHeaderCellDef class="num">Latest payment</th>
+        <td mat-cell *matCellDef="let r" class="num">
+          {{ r.initialFeatures['PAY_AMT1'] | number: '1.0-0' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Action</span></th>
+        <td mat-cell *matCellDef="let r" class="action">
+          <button
+            mat-button
+            type="button"
+            (click)="start(r.recordId)"
+            [attr.data-testid]="'start-' + r.recordId"
+            [attr.aria-label]="'Assess account ' + r.recordId"
+          >
+            Assess →
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns.length">
+          {{ loading() ? 'Loading accounts…' : 'No account matches this search.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    [pageSizeOptions]="[15, 30, 50]"
+    (page)="onPage($event)"
+    aria-label="Pages of accounts"
+  />
+</section>

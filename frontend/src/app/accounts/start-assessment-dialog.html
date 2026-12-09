@@ -1,0 +1,94 @@
+<h2 mat-dialog-title>Assess account {{ data.recordId }}</h2>
+
+<mat-dialog-content>
+  <p class="intro">
+    The assessment starts from the account's initial information. The strategy then decides, one
+    step at a time, which provider to ask for more information, or when to stop.
+  </p>
+
+  @if (error(); as message) {
+    <div class="error" role="alert">{{ message }}</div>
+  }
+
+  <section class="choice">
+    <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
+      <mat-label>Strategy</mat-label>
+      <mat-select [value]="policyId()" (valueChange)="policyId.set($event)" data-testid="strategy">
+        @for (p of policies(); track p.id) {
+          <mat-option [value]="p.id">{{ strategyLabel(p.id) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (policy(); as p) {
+      <p class="explain">{{ p.description }}</p>
+    }
+  </section>
+
+  <section class="choice">
+    <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
+      <mat-label>Provider scenario</mat-label>
+      <mat-select
+        [value]="scenarioId()"
+        (valueChange)="scenarioId.set($event)"
+        data-testid="scenario"
+      >
+        @for (group of scenarioGroups(); track group.name) {
+          <mat-optgroup [label]="group.name">
+            @for (s of group.scenarios; track s.id) {
+              <mat-option [value]="s.id">{{ s.displayName }}</mat-option>
+            }
+          </mat-optgroup>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (scenario(); as s) {
+      @if (s.description) {
+        <p class="explain">{{ s.description }}</p>
+      }
+      <table class="plain-table providers" aria-label="Providers in this scenario">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th class="num">Cost</th>
+            <th class="num">Response time</th>
+            <th class="num">Fails</th>
+            <th>Available</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of s.providers; track p.id) {
+            <tr>
+              <td>{{ providerLabel(p.id) }}</td>
+              <td class="num">{{ p.cost | number: '1.0-2' }}</td>
+              <td class="num">
+                {{ p.latencyMs | number
+                }}{{ p.latencyJitterMs > 0 ? '–' + (p.latencyMs + p.latencyJitterMs) : '' }} ms
+                @if (p.timeoutMs !== null) {
+                  <span class="meta">· timeout {{ p.timeoutMs | number }}</span>
+                }
+              </td>
+              <td class="num">{{ p.failureRate | percent }}</td>
+              <td>{{ p.available ? 'Yes' : 'No' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="hint">
+        Simulated providers: costs and times are experimental settings, not real prices.
+      </p>
+    }
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button
+    mat-flat-button
+    type="button"
+    (click)="start()"
+    [disabled]="busy() || !scenarioId()"
+    data-testid="start"
+  >
+    Start assessment
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,129 @@
+<header class="page-header">
+  <h1 class="page-title">Assessments</h1>
+  <p class="page-subtitle">
+    Stored assessments, newest first. The same account, strategy settings and scenario always give
+    the same result.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+
+<section class="card">
+  <div class="card-toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter">
+      <mat-label>Search by account ID</mat-label>
+      <input matInput type="search" (input)="onAccount($event)" data-testid="filter-account" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter">
+      <mat-label>Strategy</mat-label>
+      <mat-select
+        [value]="policyId()"
+        (valueChange)="onPolicy($event)"
+        data-testid="filter-strategy"
+      >
+        <mat-option value="">All strategies</mat-option>
+        @for (p of policies(); track p.id) {
+          <mat-option [value]="p.id">{{ strategyLabel(p.id) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="status()" (valueChange)="onStatus($event)" data-testid="filter-status">
+        <mat-option value="">All</mat-option>
+        @for (s of statuses; track s.value) {
+          <mat-option [value]="s.value">{{ s.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <span class="spacer"></span>
+    <span class="meta"
+      >{{ total() | number }} {{ total() === 1 ? 'assessment' : 'assessments' }}</span
+    >
+  </div>
+
+  <div class="data-table">
+    <table mat-table [dataSource]="sessions()" aria-label="Assessments">
+      <ng-container matColumnDef="account">
+        <th mat-header-cell *matHeaderCellDef>Account</th>
+        <td mat-cell *matCellDef="let s">
+          <a
+            class="strong"
+            [routerLink]="['/assessments', s.id]"
+            [attr.data-testid]="'open-' + s.id"
+            >{{ s.recordId }}</a
+          >
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="strategy">
+        <th mat-header-cell *matHeaderCellDef>Strategy</th>
+        <td mat-cell *matCellDef="let s">
+          {{ strategyLabel(s.policyId) }}
+          @if (earlierSettings(s)) {
+            <span class="badge" [title]="s.policyKey" data-testid="earlier-settings"
+              >Earlier settings</span
+            >
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="scenario">
+        <th mat-header-cell *matHeaderCellDef>Scenario</th>
+        <td mat-cell *matCellDef="let s">{{ scenarioName(s.scenarioVersion) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let s">
+          @if (s.status === 'ACTIVE') {
+            <span class="badge info">In progress</span>
+          } @else {
+            <span class="badge ok">Finished</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="outcome">
+        <th mat-header-cell *matHeaderCellDef>Outcome</th>
+        <td mat-cell *matCellDef="let s" class="outcome">
+          {{ shortStopLabel(s.stopReason) || '–' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="probability">
+        <th mat-header-cell *matHeaderCellDef class="num">Estimate</th>
+        <td mat-cell *matCellDef="let s" class="num">
+          {{ s.latestProbability | percent: '1.1-1' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="calls">
+        <th mat-header-cell *matHeaderCellDef class="num">Calls</th>
+        <td mat-cell *matCellDef="let s" class="num">{{ s.steps }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cost">
+        <th mat-header-cell *matHeaderCellDef class="num">Cost</th>
+        <td mat-cell *matCellDef="let s" class="num">{{ s.totalCost | number: '1.0-2' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef class="num">Started</th>
+        <td mat-cell *matCellDef="let s" class="num">{{ s.createdAt | date: 'd MMM y, HH:mm' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns.length">
+          {{
+            loading() ? 'Loading assessments…' : 'No assessment matches. Start one from Accounts.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    [pageSizeOptions]="[15, 30, 50]"
+    (page)="onPage($event)"
+    aria-label="Pages of assessments"
+  />
+</section>

@@ -17,10 +17,12 @@ expensive, a timeout and a failure), so they do not depend on fixed record IDs.
 
 Uses only the Python standard library. Typical use from the repository root:
 
-    python scripts/smoke_test.py --compose        # build and start all containers, test, stop them
+    python scripts/smoke_test.py --compose        # test a throwaway copy of the application, then delete it
     python scripts/smoke_test.py                  # test services that are already running
 
-The --compose mode needs the generated files first: data/features/validation.csv
+The --compose mode uses the separate test copy of scripts/test_stack.py (its own Compose project,
+empty database and ports), so the development stack and its data are never touched. It needs the
+generated files first: data/features/validation.csv
 (python -m ml_service.data.prepare) and ml-service/artifacts (python -m ml_service.training.train and
 python -m ml_service.training.reference).
 """
@@ -38,17 +40,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import test_stack
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FEATURE_CONFIG = REPO_ROOT / "config" / "feature-groups.json"
 # The original Phase 3 scenario files; the catalog presets must keep their values.
 ARCHIVED_SCENARIOS = REPO_ROOT / "config" / "archive" / "scenarios-v1"
 SPLIT_MANIFEST = REPO_ROOT / "data" / "split-manifest.csv"
-REQUIRED_FOR_COMPOSE = [
-    REPO_ROOT / "data" / "features" / "validation.csv",
-    REPO_ROOT / "data" / "labels" / "validation.csv",
-    REPO_ROOT / "ml-service" / "artifacts" / "deployed.json",
-    REPO_ROOT / "ml-service" / "artifacts" / "value-reference" / "metadata.json",
-]
 
 
 class SmokeTestFailure(Exception):
@@ -110,11 +108,6 @@ def records_of(split: str, count: int) -> list[str]:
     with SPLIT_MANIFEST.open(newline="") as f:
         return [row["ID"] for row in csv.DictReader(f) if row["split"] == split][:count]
 
-
-def compose(*args: str) -> None:
-    command = ["docker", "compose", "--profile", "app", *args]
-    print(f"$ {' '.join(command)}", flush=True)
-    subprocess.run(command, cwd=REPO_ROOT, check=True)
 
 
 def hidden_names(config: dict, acquired: list[str]) -> list[str]:
@@ -556,24 +549,26 @@ def run_catalog_checks(api: str, config: dict, results: Results) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--compose", action="store_true",
-                        help="build and start all services with Docker Compose, and stop them afterwards")
-    parser.add_argument("--keep-running", action="store_true", help="with --compose, leave the containers running")
-    parser.add_argument("--backend-url", default="http://localhost:8080")
-    parser.add_argument("--frontend-url", default="http://localhost:4200",
+                        help="test a throwaway copy of all services (scripts/test_stack.py), deleted afterwards")
+    parser.add_argument("--keep-running", action="store_true", help="with --compose, keep the test copy")
+    parser.add_argument("--backend-url", default=None, help="default: http://localhost:8080, or the test copy's")
+    parser.add_argument("--frontend-url", default=None,
                         help="used for the session when it responds (tests the nginx proxy); else the backend is used")
     parser.add_argument("--timeout", type=float, default=180, help="seconds to wait for the services to start")
     args = parser.parse_args(argv)
+    args.backend_url = args.backend_url or (test_stack.BACKEND_URL if args.compose else "http://localhost:8080")
+    args.frontend_url = args.frontend_url or (test_stack.FRONTEND_URL if args.compose else "http://localhost:4200")
 
     config = json.loads(FEATURE_CONFIG.read_text(encoding="utf-8"))
     results = Results()
     started = False
     try:
         if args.compose:
-            missing = [str(p.relative_to(REPO_ROOT)) for p in REQUIRED_FOR_COMPOSE if not p.exists()]
-            if missing:
-                raise SmokeTestFailure(f"generate these files first: {missing}")
-            compose("up", "-d", "--build", "--wait")
-            started = True
+            started = True  # also clean up a partly started copy
+            try:
+                test_stack.up()
+            except test_stack.StackError as error:
+                raise SmokeTestFailure(str(error)) from error
 
         print("Checking services")
         wait_until_up(f"{args.backend_url}/actuator/health", args.timeout)
@@ -602,13 +597,14 @@ def main(argv: list[str] | None = None) -> int:
         run_experiment_checks(api, config, results, evaluator=args.compose)
         print(f"Running the scenario catalog checks through {api}")
         run_catalog_checks(api, config, results)
-    except (SmokeTestFailure, urllib.error.URLError, ConnectionError, TimeoutError) as failure:
+    except (SmokeTestFailure, subprocess.CalledProcessError, urllib.error.URLError, ConnectionError,
+            TimeoutError) as failure:
         print(f"  FAIL  {failure}")
         print(f"Smoke test FAILED after {results.passed} passed checks")
         return 1
     finally:
         if started and not args.keep_running:
-            compose("down")
+            test_stack.down()
 
     print(f"Smoke test passed: {results.passed} checks")
     return 0

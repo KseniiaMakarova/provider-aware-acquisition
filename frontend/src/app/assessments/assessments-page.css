@@ -1,0 +1,17 @@
+.filter {
+  width: 210px;
+}
+
+.outcome {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.outcome,
+.mat-column-scenario {
+  white-space: nowrap;
+}
+
+.mat-column-strategy .badge {
+  margin-left: 6px;
+}

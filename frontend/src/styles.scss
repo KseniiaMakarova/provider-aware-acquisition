@@ -1,0 +1,417 @@
+/* The design system: color and spacing tokens, the Angular Material theme and token overrides, and the
+   shared page, card, table, badge and metric styles. Component styles hold only what is specific to them. */
+@use '@angular/material' as mat;
+
+:root {
+  /* Surfaces */
+  --app-bg: #f2f7ff;
+  --nav-bg: #e4eeff;
+  --surface: #ffffff;
+  --surface-tint: #f6f9ff;
+  /* Brand and accents */
+  --primary: #2563d9;
+  --primary-strong: #1a4fb5;
+  --primary-soft: #e6effd;
+  --teal: #0d8994;
+  --teal-soft: #e0f3f4;
+  --violet: #7864c8;
+  --violet-soft: #eeebfa;
+  /* Text (contrast on white: 11.9, 6.3 and 4.8 to 1) */
+  --text: #1c3154;
+  --text-2: #4a5c7a;
+  --text-3: #64748b;
+  /* Lines */
+  --border: #dce5f2;
+  --border-strong: #c5d3e8;
+  /* States: used only for meaning, always with a word or symbol */
+  --ok: #1d7a4c;
+  --ok-soft: #e2f3ea;
+  --warn: #9a5b00;
+  --warn-soft: #fff2d9;
+  --bad: #b3261e;
+  --bad-soft: #fdecea;
+  /* Shape and spacing */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$violet-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--font),
+        brand-family: var(--font),
+      ),
+      density: 0,
+    )
+  );
+
+  /* The system colors of the theme, aligned with the palette above. */
+  --mat-sys-primary: var(--primary);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: var(--primary-soft);
+  --mat-sys-on-primary-container: var(--primary-strong);
+  --mat-sys-secondary-container: var(--primary-soft);
+  --mat-sys-on-secondary-container: var(--primary-strong);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--surface);
+  --mat-sys-surface-container-high: var(--surface);
+  --mat-sys-surface-container-low: var(--surface-tint);
+  --mat-sys-background: var(--app-bg);
+  --mat-sys-on-surface: var(--text);
+  --mat-sys-on-surface-variant: var(--text-2);
+  --mat-sys-outline: var(--border-strong);
+  --mat-sys-outline-variant: var(--border);
+
+  @include mat.sidenav-overrides(
+    (
+      container-background-color: var(--nav-bg),
+      container-divider-color: transparent,
+      container-shape: 0,
+      content-background-color: var(--app-bg),
+    )
+  );
+  @include mat.list-overrides(
+    (
+      active-indicator-color: var(--surface),
+      active-indicator-shape: var(--radius-sm),
+      list-item-container-shape: var(--radius-sm),
+      list-item-label-text-color: var(--text-2),
+      list-item-hover-label-text-color: var(--text),
+      list-item-label-text-size: 14px,
+      list-item-label-text-weight: 500,
+      list-item-one-line-container-height: 42px,
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-headline-color: var(--text-2),
+      header-headline-size: 12.5px,
+      header-headline-weight: 600,
+      header-container-height: 44px,
+      row-item-container-height: 48px,
+      row-item-label-text-color: var(--text),
+      row-item-label-text-size: 14px,
+      row-item-outline-color: var(--border),
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+      container-text-color: var(--text-2),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-sm),
+      outlined-container-shape: var(--radius-sm),
+      text-container-shape: var(--radius-sm),
+      tonal-container-shape: var(--radius-sm),
+      filled-container-height: 38px,
+      outlined-container-height: 38px,
+      tonal-container-height: 38px,
+      text-container-height: 34px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-sm),
+      outlined-outline-color: var(--border-strong),
+      outlined-hover-outline-color: var(--primary),
+      container-height: 44px,
+      container-vertical-padding: 10px,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: 16px,
+      subhead-color: var(--text),
+      subhead-size: 20px,
+      subhead-weight: 600,
+      supporting-text-color: var(--text-2),
+      supporting-text-size: 14px,
+    )
+  );
+  @include mat.expansion-overrides(
+    (
+      container-shape: var(--radius),
+      container-elevation-shadow: none,
+      header-text-color: var(--text),
+      header-text-weight: 600,
+      header-description-color: var(--text-3),
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Page structure */
+.page-header {
+  margin-bottom: var(--s5);
+}
+
+.crumb {
+  margin: 0 0 var(--s1);
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.page-subtitle {
+  margin: var(--s2) 0 0;
+  max-width: 760px;
+  color: var(--text-2);
+}
+
+.section-title {
+  margin: 0 0 var(--s4);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.subsection-title {
+  margin: var(--s5) 0 var(--s3);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s5);
+  margin-bottom: var(--s5);
+  box-shadow: 0 1px 2px rgb(28 49 84 / 0.05);
+}
+
+.card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hint,
+.meta {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.error {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-left: 4px solid var(--bad);
+  border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s4);
+}
+
+.empty {
+  padding: var(--s5) var(--s4);
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Data tables (mat-table) */
+.data-table {
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--s5));
+  padding: 0 var(--s5);
+}
+
+.data-table table {
+  width: 100%;
+}
+
+.data-table .mat-mdc-header-row {
+  background: var(--surface-tint);
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+.data-table .mat-mdc-row:hover {
+  background: var(--surface-tint);
+}
+
+.data-table .mat-mdc-header-cell:first-child,
+.data-table .mat-mdc-cell:first-child {
+  padding-left: var(--s3);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+/* Simple tables inside cards and dialogs */
+.plain-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.plain-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-tint);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.plain-table td {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.plain-table .num {
+  text-align: right;
+}
+
+.plain-table tr.selected td {
+  background: var(--primary-soft);
+}
+
+/* Badges: a word, optionally a symbol; color only supports the meaning */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  background: #eef2f8;
+  color: var(--text-2);
+}
+
+.badge.info {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.badge.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.badge.teal {
+  background: var(--teal-soft);
+  color: #0a6b73;
+}
+
+.badge.violet {
+  background: var(--violet-soft);
+  color: #5a47aa;
+}
+
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+/* Label and value lists, scrolling tables */
+.values {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 16px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.values dt,
+.versions dt {
+  color: var(--text-2);
+}
+
+.values dd,
+.versions dd {
+  margin: 0;
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.versions dd {
+  word-break: break-all;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.negative {
+  color: var(--bad);
+}

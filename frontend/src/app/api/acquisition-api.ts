@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -7,8 +7,10 @@ import {
   CreateSessionRequest,
   PolicyInfo,
   ProviderInfo,
+  RecordsResponse,
   ScenariosResponse,
   Session,
+  SessionListResponse,
 } from './models';
 
 const BASE = '/api/v1';
@@ -44,6 +46,27 @@ export class AcquisitionApi {
   /** One decision of the session's policy: acquire one provider or stop. */
   advance(sessionId: string): Observable<AdvanceResponse> {
     return this.http.post<AdvanceResponse>(`${BASE}/sessions/${encodeURIComponent(sessionId)}/advance`, null);
+  }
+
+  /** One page of records of the served split, with their initial information only. */
+  records(page: number, size: number, search = ''): Observable<RecordsResponse> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (search.trim()) {
+      params = params.set('search', search.trim());
+    }
+    return this.http.get<RecordsResponse>(`${BASE}/records`, { params });
+  }
+
+  /** Stored sessions, newest first. */
+  sessions(page: number, size: number, filter: { policyId?: string; status?: string; recordId?: string; search?: string } = {}):
+    Observable<SessionListResponse> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    for (const [key, value] of Object.entries(filter)) {
+      if (value) {
+        params = params.set(key, value);
+      }
+    }
+    return this.http.get<SessionListResponse>(`${BASE}/sessions`, { params });
   }
 }
 

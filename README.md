@@ -53,6 +53,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | [`data/`](data/README.md) | Dataset provenance and split manifest (the data itself is downloaded) |
 | [`docs/`](docs/architecture.md) | Architecture and design decisions ([`docs/decisions/`](docs/decisions)) |
 | `scripts/smoke_test.py` | End-to-end check of the running platform |
+| `scripts/test_stack.py` | A throwaway copy of the application (own database and ports) for the automated tests |
 | `compose.yaml` | Docker Compose for PostgreSQL and all services |
 
 ## Prerequisites
@@ -140,7 +141,7 @@ evaluator with `--compose`):
 
 ```bash
 python scripts/smoke_test.py            # services already running (option A or B)
-python scripts/smoke_test.py --compose  # starts the containers, tests, stops them
+python scripts/smoke_test.py --compose  # a throwaway copy with its own database, deleted afterwards
 ```
 
 Or call the API yourself (record 4 is in the validation split; `scenarioId` is optional):
@@ -164,8 +165,13 @@ In Windows PowerShell write `curl.exe` instead of `curl`.
 |---|---|---|
 | ML service | `.venv\Scripts\python -m pytest` | Real-data tests run after step 1, otherwise they are skipped |
 | Backend | `.\mvnw test` | Needs Docker (starts PostgreSQL with Testcontainers) |
-| Frontend | `npm test` | |
+| Frontend | `npm test` | Unit tests |
+| User interface | `python scripts/test_stack.py e2e` | Browser tests (Playwright); from the repository root |
 | Whole system | `python scripts/smoke_test.py --compose` | From the repository root |
+
+The browser tests and `smoke_test.py --compose` create data, so they run against a separate copy of the
+application (`scripts/test_stack.py`: its own Docker Compose project, empty database and ports 14200, 18080
+and 15432), which is deleted afterwards. The development stack and its data are not touched.
 
 ## Dataset
 

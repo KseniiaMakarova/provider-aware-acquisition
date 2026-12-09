@@ -1,0 +1,351 @@
+@if (error(); as message) {
+  <div class="error" role="alert">{{ message }}</div>
+}
+
+@if (session(); as s) {
+  <header class="page-header head">
+    <div>
+      <p class="crumb"><a routerLink="/assessments">Assessments</a> › Account {{ s.recordId }}</p>
+      <div class="title-row">
+        <h1 class="page-title">Account {{ s.recordId }}</h1>
+        @if (active()) {
+          <span class="badge info"
+            ><span aria-hidden="true">●</span><span data-testid="status">In progress</span></span
+          >
+        } @else {
+          <span class="badge ok"
+            ><span aria-hidden="true">✓</span><span data-testid="status">Finished</span></span
+          >
+        }
+      </div>
+      <p class="context">
+        <span
+          ><span class="k">Strategy</span>{{ strategyLabel(s.policy.presetId ?? s.policyId) }}</span
+        >
+        <span><span class="k">Provider scenario</span>{{ scenarioName() }}</span>
+      </p>
+    </div>
+    @if (active()) {
+      <div class="actions">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="runToEnd()"
+          [disabled]="busy() || !active()"
+          data-testid="run"
+        >
+          Run to the end
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="next()"
+          [disabled]="busy() || !active()"
+          data-testid="next"
+        >
+          Next step
+        </button>
+      </div>
+    }
+  </header>
+
+  <section class="metrics" aria-label="Summary">
+    <div class="metric estimate">
+      <span class="label">Estimated probability of default</span>
+      <span class="value" data-testid="probability">{{
+        s.latestPrediction.probability | percent: '1.1-1'
+      }}</span>
+      <span class="note">Experimental model output, not a credit decision</span>
+      <span class="sub"
+        >Initial information alone: {{ predictions()[0].probability | percent: '1.1-1' }}</span
+      >
+    </div>
+    <div class="metric teal">
+      <span class="label">Providers acquired</span>
+      <span class="value"
+        >{{ s.acquiredProviders.length }} <small>of {{ s.providers.length }}</small></span
+      >
+    </div>
+    <div class="metric blue">
+      <span class="label">Provider calls</span>
+      <span class="value">{{ s.steps.length }}</span>
+    </div>
+    <div class="metric violet">
+      <span class="label">Cost</span>
+      <span class="value" data-testid="cost"
+        >{{ s.totalCost | number: '1.0-2' }}
+        <small>{{ s.totalCost === 1 ? 'unit' : 'units' }}</small></span
+      >
+    </div>
+    <div class="metric blue">
+      <span class="label">Simulated time</span>
+      <span class="value"
+        >{{ s.accumulatedSimulatedMs / 1000 | number: '1.1-1' }} <small>s</small></span
+      >
+    </div>
+  </section>
+
+  <div class="columns">
+    <div>
+      <section class="card">
+        <h2 class="section-title">Decisions</h2>
+        <ol class="timeline" data-testid="timeline">
+          <li class="ev start">
+            <span class="dot" aria-hidden="true">•</span>
+            <div>
+              <p class="ev-title">Started from the initial information</p>
+              <p class="ev-detail">
+                Estimated probability {{ predictions()[0].probability | percent: '1.1-1' }}
+              </p>
+            </div>
+          </li>
+          @for (entry of timeline(); track $index) {
+            <li [class]="'ev ' + entry.outcome">
+              <span class="dot" aria-hidden="true">{{
+                entry.outcome === 'success'
+                  ? '✓'
+                  : entry.outcome === 'failure'
+                    ? '✕'
+                    : entry.outcome === 'timeout'
+                      ? '!'
+                      : '■'
+              }}</span>
+              <div>
+                <p class="ev-title">
+                  {{ entry.title }}
+                  @if (entry.outcome === 'failure') {
+                    <span class="badge bad">Failed · nothing acquired</span>
+                  } @else if (entry.outcome === 'timeout') {
+                    <span class="badge warn">Timed out · nothing acquired</span>
+                  }
+                </p>
+                <p class="ev-detail">{{ entry.detail }}</p>
+                @if (entry.estimate !== null) {
+                  <p class="ev-meta">
+                    Estimate afterwards: {{ entry.estimate | percent: '1.1-1' }}
+                  </p>
+                }
+              </div>
+            </li>
+          }
+          @if (active()) {
+            <li class="ev pending">
+              <span class="dot" aria-hidden="true">○</span>
+              <div><p class="ev-detail">Waiting for the next decision</p></div>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">How the estimate changed</h2>
+        <div
+          class="chart"
+          role="img"
+          [attr.aria-label]="'Estimated probability after each acquisition'"
+        >
+          @for (row of predictions(); track row.sequenceNumber; let last = $last) {
+            <div class="bar-row">
+              <span class="bar-label">{{ row.after }}</span>
+              <span class="track"
+                ><span
+                  class="fill"
+                  [class.last]="last"
+                  [style.width.%]="row.probability * 100"
+                ></span
+              ></span>
+              <span class="num" [class.strong]="last">{{
+                row.probability | percent: '1.1-1'
+              }}</span>
+            </div>
+          }
+          <div class="bar-row scale" aria-hidden="true">
+            <span></span>
+            <span class="ticks"
+              ><span>0%</span><span>25%</span><span>50%</span><span>75%</span
+              ><span>100%</span></span
+            >
+            <span></span>
+          </div>
+        </div>
+        <p class="hint">
+          The estimated probability of default after each acquisition. A change in the estimate is
+          not a change in accuracy.
+        </p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">Information</h2>
+      <div class="provider known">
+        <div class="p-head">
+          <span class="p-name">Initial information</span>
+          <span class="badge info">Known from the start</span>
+        </div>
+        <dl class="values">
+          @for (feature of initial(); track feature) {
+            <dt>{{ featureLabel(feature) }}</dt>
+            <dd class="num">{{ s.observedFeatures[feature] | number }}</dd>
+          }
+        </dl>
+      </div>
+      @for (group of groups(); track group.provider.id) {
+        <div
+          [class]="'provider ' + group.status.toLowerCase()"
+          [attr.data-testid]="'group-' + group.provider.id"
+        >
+          <div class="p-head">
+            <span class="p-name">{{ providerLabel(group.provider.id) }}</span>
+            @switch (group.status) {
+              @case ('ACQUIRED') {
+                <span class="badge ok"><span aria-hidden="true">✓</span>Acquired</span>
+              }
+              @case ('FAILED') {
+                <span class="badge bad"><span aria-hidden="true">✕</span>Failed</span>
+              }
+              @case ('UNAVAILABLE') {
+                <span class="badge">Unavailable</span>
+              }
+              @default {
+                <span class="badge">Not acquired</span>
+              }
+            }
+          </div>
+          <p class="meta">
+            Cost {{ group.provider.cost | number: '1.0-2' }} · about
+            {{ group.provider.expectedLatencyMs | number: '1.0-0' }} ms · fails
+            {{ group.provider.failureRate | percent }}
+          </p>
+          @if (group.values; as values) {
+            <dl class="values">
+              @for (feature of group.features; track feature) {
+                <dt>{{ featureLabel(feature) }}</dt>
+                <dd class="num">{{ values[feature] | number }}</dd>
+              }
+            </dl>
+          } @else {
+            <p class="hidden-note">{{ group.features.length }} values, not acquired</p>
+          }
+          @if (group.failure) {
+            <p class="failure">{{ group.failure }}</p>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <mat-expansion-panel class="technical" data-testid="technical">
+    <mat-expansion-panel-header>
+      <mat-panel-title>Technical details</mat-panel-title>
+      <mat-panel-description
+        >Estimates, scores, prices, explanations, configuration and versions</mat-panel-description
+      >
+    </mat-expansion-panel-header>
+
+    @if (decision(); as d) {
+      <h3 class="subsection-title">
+        {{ d.action === 'ACQUIRE' ? 'Latest decision: acquire' : 'Latest decision: stop' }}
+      </h3>
+      @if (d.estimation; as e) {
+        <p class="meta">
+          Estimates {{ e.method }}, K = {{ e.sampleSize }}, reference {{ e.referenceVersion }},
+          model {{ e.modelVersion }}
+        </p>
+      }
+      <div class="scroll">
+        <table class="plain-table" data-testid="decision">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Status</th>
+              <th class="num">Cost</th>
+              <th class="num">Expected time (ms)</th>
+              <th class="num">Success probability</th>
+              @if (d.estimation) {
+                <th class="num">Expected gain (bits)</th>
+                <th class="num">Price (bits)</th>
+                <th class="num">Score (bits)</th>
+              }
+              <th>Chosen</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.candidates; track c.providerId) {
+              <tr [class.selected]="c.selected">
+                <td>{{ providerLabel(c.providerId) }}</td>
+                <td class="mono">{{ c.status }}</td>
+                <td class="num">{{ c.cost | number: '1.0-2' }}</td>
+                <td class="num">{{ c.expectedLatencyMs | number: '1.0-0' }}</td>
+                <td class="num">{{ c.successProbability | percent: '1.0-1' }}</td>
+                @if (d.estimation) {
+                  <td class="num">
+                    {{
+                      c.expectedInformationGainBits === null
+                        ? '–'
+                        : (c.expectedInformationGainBits | number: '1.4-4')
+                    }}
+                  </td>
+                  <td class="num">{{ c.price === null ? '–' : (c.price | number: '1.4-4') }}</td>
+                  <td class="num" [class.negative]="c.score !== null && c.score <= 0">
+                    {{ c.score === null ? '–' : (c.score | number: '1.4-4') }}
+                  </td>
+                }
+                <td>{{ c.selected ? '✓' : '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (d.estimation) {
+        <p class="hint">
+          Score = success probability × expected information gain − price; price = λ_cost × success
+          probability × cost + λ_time × expected time in seconds. The strategy acquires the provider
+          with the highest positive score and stops when no score is positive.
+        </p>
+      }
+    }
+
+    @if (timeline().length > 0) {
+      <h3 class="subsection-title">Decision log</h3>
+      <ol class="log mono" data-testid="decision-log">
+        @for (entry of timeline(); track $index) {
+          <li>{{ entry.technical }}</li>
+        }
+      </ol>
+    }
+
+    <h3 class="subsection-title">Configuration and versions</h3>
+    <dl class="versions">
+      <dt>Strategy configuration</dt>
+      <dd>
+        <code>{{ s.policy.key }}</code>
+      </dd>
+      <dt>Parameters</dt>
+      <dd>
+        <code>{{ s.policy.parameters | json }}</code>
+      </dd>
+      <dt>Scenario</dt>
+      <dd>
+        <code>{{ s.scenarioVersion }}</code>
+      </dd>
+      <dt>Model / features</dt>
+      <dd>
+        <code>{{ s.modelVersion }}</code> / <code>{{ s.featureConfigVersion }}</code>
+      </dd>
+      <dt>Data split</dt>
+      <dd>
+        <code>{{ s.datasetSplit }}</code>
+      </dd>
+      <dt>Stop reason</dt>
+      <dd>
+        <code>{{ s.stopReason ?? '–' }}</code>
+      </dd>
+      <dt>Assessment ID</dt>
+      <dd>
+        <code>{{ s.sessionId }}</code>
+      </dd>
+    </dl>
+  </mat-expansion-panel>
+} @else if (busy()) {
+  <p class="hint">Loading the assessment…</p>
+}
