@@ -3,7 +3,6 @@
     python -m ml_service.analysis.study_matrix plan [--preview]
     python -m ml_service.analysis.study_matrix threshold-check [--submit --confirm]
     python -m ml_service.analysis.study_matrix threshold-result --run <id> [--run <id> ...]
-    python -m ml_service.analysis.study_matrix submit --group <name> --confirm
     python -m ml_service.analysis.study_matrix replicate-check --run <id>
     python -m ml_service.analysis.study_matrix raise-replicates --scenario <id>
 
@@ -22,7 +21,8 @@ The design is fixed in docs/decisions/005-validation-study.md:
 
 ``plan`` prints every run with its scenarios and units; ``--preview`` asks the backend to validate each
 run request and uses its unit count, which is authoritative. Nothing is started unless ``--confirm`` is
-given. The validation split only; the test split is never used here.
+given. The study runs themselves are started by `study_runner`, with its checks. The validation split only;
+the test split is never used here.
 """
 
 from __future__ import annotations
@@ -361,9 +361,6 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--confirm", action="store_true", help="really start the check run")
     result = sub.add_parser("threshold-result")
     result.add_argument("--run", action="append", required=True, help="completed check run(s)")
-    submit = sub.add_parser("submit")
-    submit.add_argument("--group", required=True)
-    submit.add_argument("--confirm", action="store_true", help="really start the run")
     replicate = sub.add_parser("replicate-check")
     replicate.add_argument("--run", required=True, help="an evaluated study run")
     raise_cmd = sub.add_parser("raise-replicates")
@@ -445,29 +442,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Written to {save_study(study, args.study_dir)}")
         return 0
 
-    selected = [r for r in runs if r.group == args.group or r.name == args.group]
-    if len(selected) != 1:
-        print(f"Unknown or ambiguous run {args.group}; runs: {[r.group for r in runs]}", file=sys.stderr)
-        return 1
-    run_plan = selected[0]
-    if study.get("matchedThreshold") is None:
-        print("The threshold grid is not settled yet (threshold-check / threshold-result first)", file=sys.stderr)
-        return 1
-    if any(r["name"] == run_plan.name and not r.get("superseded") for r in study["runs"]):
-        print(f"{run_plan.name} has already been started", file=sys.stderr)
-        return 1
-    body = run_plan.request(planned)
-    if not args.confirm:
-        print(json.dumps(body, indent=2))
-        print("Not started (needs --confirm).")
-        return 0
-    run = client.create_run(body)
-    study["runs"].append({"name": run_plan.name, "group": run_plan.group, "scenarios": list(run_plan.scenarios),
-                          "replicates": run_plan.replicates, "runId": run["id"], "totalUnits": run["totalUnits"],
-                          "configHash": run["configHash"], "superseded": False})
-    save_study(study, args.study_dir)
-    print(f"{run_plan.name}: run {run['id']} {run['status']} ({run['totalUnits']} units)")
-    return 0
+    return 1
 
 
 if __name__ == "__main__":

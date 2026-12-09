@@ -149,6 +149,10 @@ class ExperimentApiTest extends AdvanceTestSupport {
 			assertThat(r.stopReason()).isEqualTo(h.session().stopReason());
 			assertThat(r.attempts()).isEqualTo(h.steps().size());
 		}
+		// The estimates of the first decision: every feasible provider for ADAPTIVE, none for the others.
+		assertThat(results).filteredOn(r -> r.policyIndex() == 0).allSatisfy(r -> assertThat(r.firstDecisionEig())
+			.isEqualTo(Map.of("REPAYMENT_HISTORY", 0.09, "BILLING_HISTORY", 0.007, "PAYMENT_HISTORY", 0.03)));
+		assertThat(results).filteredOn(r -> r.policyIndex() != 0).allSatisfy(r -> assertThat(r.firstDecisionEig()).isNull());
 		// The budget and the policies are visible in the results.
 		assertThat(results).filteredOn(r -> r.policyIndex() == 2)
 			.allSatisfy(r -> assertThat(r.attempts()).isLessThanOrEqualTo(1));
@@ -198,6 +202,25 @@ class ExperimentApiTest extends AdvanceTestSupport {
 	}
 
 	@Test
+	void theFirstDecisionsEstimatesAreKeptAlsoWhenAUnitStopsAtOnce() throws Exception {
+		fakeEstimates(acquired -> Map.of("REPAYMENT_HISTORY", 0.004, "BILLING_HISTORY", 0.001, "PAYMENT_HISTORY", 0.003));
+		UUID id = started("""
+				{"name": "stops at once", "records": {"mode": "ALL"},
+				 "scenarioIds": ["default-v1", "repayment-unavailable-v1"], "policies": [{"policyId": "ADAPTIVE"}]}
+				""");
+		waitFor(id);
+		List<UnitResult> results = repository.results(id, ExperimentRepository.ResultFilter.ALL, 0, 1000);
+		assertThat(results).hasSize(4).allSatisfy(r -> assertThat(r.attempts()).isZero());
+		assertThat(results).filteredOn(r -> r.scenarioIndex() == 0).allSatisfy(r -> assertThat(r.firstDecisionEig())
+			.isEqualTo(Map.of("REPAYMENT_HISTORY", 0.004, "BILLING_HISTORY", 0.001, "PAYMENT_HISTORY", 0.003)));
+		// An unavailable provider is not estimated, so it is not part of the ranking.
+		assertThat(results).filteredOn(r -> r.scenarioIndex() == 1).allSatisfy(r -> assertThat(r.firstDecisionEig())
+			.isEqualTo(Map.of("BILLING_HISTORY", 0.001, "PAYMENT_HISTORY", 0.003)));
+		assertThat(export(id, "csv").lines().skip(1).toList())
+			.allSatisfy(line -> assertThat(line).contains("BILLING_HISTORY:0.001|PAYMENT_HISTORY:0.003"));
+	}
+
+	@Test
 	void moreReplicatesKeepTheEarlierOnesAndRandomBudgetsShareOneOrder() throws Exception {
 		fakeEstimates(ExperimentApiTest::gains);
 		String body = """
@@ -241,6 +264,7 @@ class ExperimentApiTest extends AdvanceTestSupport {
 		ExperimentRun run = waitFor(started(RUN));
 		assertThat(((Number) JsonPath.read(preview, "$.totalUnits")).intValue()).isEqualTo(run.totalUnits());
 		assertThat((String) JsonPath.read(preview, "$.configHash")).isEqualTo(run.configHash());
+		assertThat((String) JsonPath.read(preview, "$.codeVersion")).isEqualTo(run.codeVersion()).isNotBlank();
 		assertThat((Integer) JsonPath.read(preview, "$.recordCount")).isEqualTo(run.recordIds().size());
 		assertThat((List<String>) JsonPath.read(preview, "$.policies[*].key"))
 			.containsExactlyElementsOf(run.policies().stream().map(PolicyConfiguration::key).toList());
@@ -306,7 +330,8 @@ class ExperimentApiTest extends AdvanceTestSupport {
 	static UnitResult withExecution(UnitResult r, Long executionUs) {
 		return new UnitResult(r.policyIndex(), r.scenarioIndex(), r.recordId(), r.replicate(), r.status(),
 				r.initialProbability(), r.finalProbability(), r.totalCost(), r.simulatedMs(), r.attempts(),
-				r.acquisitions(), r.failures(), r.timeouts(), r.stopReason(), r.steps(), executionUs, r.error());
+				r.acquisitions(), r.failures(), r.timeouts(), r.stopReason(), r.steps(), r.firstDecisionEig(), executionUs,
+				r.error());
 	}
 
 	@Test

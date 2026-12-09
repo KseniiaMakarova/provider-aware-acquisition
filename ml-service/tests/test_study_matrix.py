@@ -143,37 +143,17 @@ def test_the_replicate_rule_compares_the_standard_error_with_a_quarter_of_the_ha
     assert rows[0]["limit"] == pytest.approx(0.0025)
 
 
-class FakeClient:
-    def __init__(self, *args, **kwargs):
-        self.created = []
+def test_the_threshold_check_is_not_started_without_confirmation(tmp_path, monkeypatch, capsys):
+    created = []
 
-    def create_run(self, body):
-        self.created.append(body)
-        return {"id": "run-1", "status": "QUEUED", "totalUnits": 1, "configHash": "h"}
+    class NoRuns:
+        def create_run(self, body):
+            created.append(body)
 
-    def preview(self, body):
-        return {"totalUnits": sm.study_runs(sm.configurations())[0].units, "configHash": "h"}
-
-
-def test_nothing_is_started_without_confirmation_or_a_settled_threshold(tmp_path, monkeypatch, capsys):
-    clients = []
-    monkeypatch.setattr(sm, "BackendClient", lambda *a, **k: clients.append(FakeClient()) or clients[-1])
-    assert sm.main(["--study-dir", str(tmp_path), "submit", "--group", "original", "--confirm"]) == 1
-    assert "not settled" in capsys.readouterr().err
-
-    sm.save_study({**sm.load_study(tmp_path), "matchedThreshold": 0.7}, tmp_path)
-    assert sm.main(["--study-dir", str(tmp_path), "submit", "--group", "original"]) == 0
-    assert "Not started" in capsys.readouterr().out
+    monkeypatch.setattr(sm, "BackendClient", lambda *a, **k: NoRuns())
     assert sm.main(["--study-dir", str(tmp_path), "threshold-check", "--submit"]) == 0
-    assert all(not c.created for c in clients)
-
-    assert sm.main(["--study-dir", str(tmp_path), "submit", "--group", "original", "--confirm"]) == 0
-    assert len(clients[-1].created) == 1
-    study = sm.load_study(tmp_path)
-    assert study["runs"][0]["runId"] == "run-1" and study["runs"][0]["scenarios"][0] == "default-v1"
-    assert sm.main(["--study-dir", str(tmp_path), "submit", "--group", "original", "--confirm"]) == 1
-    assert "already been started" in capsys.readouterr().err
-
+    assert sm.main(["--study-dir", str(tmp_path), "threshold-check", "--confirm"]) == 0
+    assert "Not started" in capsys.readouterr().out and not created
 
 class CheckClient:
     """Two completed check runs: the initial grid, then one added threshold."""

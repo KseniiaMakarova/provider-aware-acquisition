@@ -35,6 +35,19 @@ def adaptive_path(i: int) -> list[str]:
     return ["REPAYMENT_HISTORY"]
 
 
+ORDER = ("REPAYMENT_HISTORY", "BILLING_HISTORY", "PAYMENT_HISTORY")
+
+
+def first_eig(i: int) -> dict[str, float]:
+    """EIG at the first decision. Repayment ranks first for most records, also where the policy calls Payment
+    first (i < 120); a tie of Billing and Payment (Billing comes first in the configuration); Payment first."""
+    if 420 <= i < 430:
+        return {"PAYMENT_HISTORY": 0.05, "BILLING_HISTORY": 0.05, "REPAYMENT_HISTORY": 0.01}
+    if 430 <= i < 560:
+        return {"REPAYMENT_HISTORY": 0.02, "BILLING_HISTORY": 0.01, "PAYMENT_HISTORY": 0.09}
+    return {"REPAYMENT_HISTORY": 0.08, "BILLING_HISTORY": 0.01, "PAYMENT_HISTORY": 0.02}
+
+
 def as_run_policy(index: int, planned: sm.Planned) -> dict:
     request = planned.request
     family = "STATIC_IMPORTANCE" if request["policyId"] == "REPAYMENT_FIRST" else planned.family
@@ -89,7 +102,8 @@ def synthetic_study():
                         "totalCost": cost, "simulatedMs": 200 * len(path), "attempts": len(path),
                         "acquisitions": outcomes.count("SUCCESS"), "failures": outcomes.count("FAILURE"),
                         "timeouts": 0, "stopReason": "S",
-                        "steps": [{"providerId": x, "outcome": o} for x, o in zip(path, outcomes)]})
+                        "steps": [{"providerId": x, "outcome": o} for x, o in zip(path, outcomes)],
+                        "firstDecisionEig": first_eig(i) if p.family == "ADAPTIVE" else None})
     run = {"id": "run-study", "name": "synthetic study", "status": "COMPLETED", "datasetSplit": "validation",
            "recordCount": N, "totalUnits": len(results), "configHash": "h" * 64, "policies": policies,
            "scenarios": [{"index": i, "scenario": {"version": v}} for i, v in enumerate(SCENARIOS)]}
@@ -116,7 +130,9 @@ def study():
     evaluation = evaluate(run, results, LABELS, "sha-test", samples=SAMPLES, seed=SEED)
     cmp = RunComparison(run, results, LABELS, SAMPLES, SEED)
     summary = summary_of(results)
-    views = [sr.ScenarioView(s, cmp, evaluation, summary, sr.initial_probabilities(results, i))
+    selected = next(p["index"] for p in run["policies"] if sm.label_of(p) == sm.SELECTED_ADAPTIVE)
+    views = [sr.ScenarioView(s, cmp, evaluation, summary, sr.initial_probabilities(results, i),
+                             sr.highest_eig_providers(results, i, selected, ORDER))
              for i, s in enumerate(SCENARIOS)]
     plan = {"matchedThreshold": 0.7, "thresholdChecks": [{"costDifference": 0.05}]}
     files = sr.build(plan, views, {"split": "validation", "labelsSha256": "sha-test"}, SAMPLES, SEED)
@@ -183,8 +199,10 @@ def test_subgroups_are_defined_per_record_and_suppressed_or_flagged_as_required(
     default = [r for r in rows if r["scenarioId"] == "default-v1"]
     noisy = [r for r in rows if r["scenarioId"] == "unreliable-v1"]
     assert {r["definition"] for r in default} == {"initial-uncertainty quintile", "adaptive first call",
-                                                  "adaptive path", "adaptive vs repayment first"}
-    assert {r["definition"] for r in noisy} == {"initial-uncertainty quintile", "adaptive first call"}
+                                                  "highest EIG at the first decision", "adaptive path",
+                                                  "adaptive vs repayment first"}
+    assert {r["definition"] for r in noisy} == {"initial-uncertainty quintile", "adaptive first call",
+                                                "highest EIG at the first decision"}
     for definition in {r["definition"] for r in rows}:
         for scenario in SCENARIOS:
             sizes = [r["records"] for r in rows if r["definition"] == definition and r["scenarioId"] == scenario]
@@ -246,7 +264,8 @@ def test_the_report_refuses_an_unsettled_threshold_missing_scenarios_or_inconsis
         if r["policyIndex"] == selected and r["scenarioIndex"] == 1 and r["replicate"] == 2 and r["recordId"] == RECORDS[0]:
             r["steps"] = [{"providerId": "BILLING_HISTORY", "outcome": "SUCCESS"}]
     cmp = RunComparison(run, results, LABELS, SAMPLES, SEED)
-    view = sr.ScenarioView("unreliable-v1", cmp, study["evaluation"], study["summary"], sr.initial_probabilities(results, 1))
+    view = sr.ScenarioView("unreliable-v1", cmp, study["evaluation"], study["summary"], sr.initial_probabilities(results, 1),
+                           sr.highest_eig_providers(results, 1, selected, ORDER))
     with pytest.raises(sr.StudyError, match="first call"):
         sr.memberships(view)
 
@@ -300,3 +319,27 @@ def test_the_command_reports_every_current_run_with_its_provenance(tmp_path, mon
     # evaluated with another label file: refused
     backend.data = (run, results, {**evaluation, "labelsSha256": "other"}, summary_of(results))
     assert sr.main(args) == 1
+
+
+def test_the_highest_eig_provider_is_reported_apart_from_the_first_call(study):
+    rows = [r for r in table(study, "subgroups") if r["scenarioId"] == "default-v1"]
+    highest = {r["group"]: r["records"] for r in rows if r["definition"] == "highest EIG at the first decision"}
+    # Repayment has the highest EIG also for the 120 records whose first call is Payment; the Billing-Payment
+    # tie goes to Billing (earlier in the configuration).
+    assert highest == {"BILLING_HISTORY": 10, "PAYMENT_HISTORY": 130, "REPAYMENT_HISTORY": 460}
+    first = {r["group"]: r["records"] for r in rows if r["definition"] == "adaptive first call"}
+    assert first != highest
+
+
+def test_highest_eig_needs_the_stored_estimates_and_one_first_decision_per_record():
+    run, results = synthetic_study()
+    selected = next(p["index"] for p in run["policies"] if sm.label_of(p) == sm.SELECTED_ADAPTIVE)
+    assert sr.highest_eig_providers(results, 0, selected, ORDER)[RECORDS[0]] == "REPAYMENT_HISTORY"
+    without = [{**r, "firstDecisionEig": None} for r in results]
+    with pytest.raises(sr.StudyError, match="no first-decision estimates"):
+        sr.highest_eig_providers(without, 0, selected, ORDER)
+    changed = [dict(r) for r in results]
+    unit = next(r for r in changed if r["policyIndex"] == selected and r["scenarioIndex"] == 1 and r["replicate"] == 2)
+    unit["firstDecisionEig"] = {"BILLING_HISTORY": 0.5}
+    with pytest.raises(sr.StudyError, match="differs between replicates"):
+        sr.highest_eig_providers(changed, 1, selected, ORDER)

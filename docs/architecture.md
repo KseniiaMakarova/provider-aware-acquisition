@@ -597,6 +597,7 @@ erDiagram
         int timeouts
         string stop_reason
         jsonb steps "provider, outcome, probability after, EIG, score"
+        jsonb first_decision_eig "EIG of every estimated provider at the first decision"
         bigint execution_us
     }
 ```

@@ -99,7 +99,7 @@ class ExperimentController {
 	}
 
 	record PreviewView(String name, int recordCount, int replicates, long totalUnits, String configHash,
-			List<PreviewPolicy> policies, List<PreviewScenario> scenarios) {
+			String codeVersion, List<PreviewPolicy> policies, List<PreviewScenario> scenarios) {
 
 		static PreviewView of(ExperimentService.Plan plan) {
 			List<PreviewPolicy> policies = new ArrayList<>();
@@ -112,7 +112,7 @@ class ExperimentController {
 				scenarios.add(new PreviewScenario(i, s.version(), plan.unitsOf(s)));
 			}
 			return new PreviewView(plan.name(), plan.recordIds().size(), plan.replicates(), plan.units(),
-					plan.configHash(), policies, scenarios);
+					plan.configHash(), plan.codeVersion(), policies, scenarios);
 		}
 
 	}
@@ -253,7 +253,18 @@ class ExperimentController {
 	static final List<String> CSV_HEADER = List.of("experiment_id", "policy_index", "policy_key", "scenario_index",
 			"scenario_id", "record_id", "replicate", "status", "initial_probability", "final_probability", "total_cost",
 			"simulated_ms", "attempts", "acquisitions", "failures", "timeouts", "stop_reason", "providers",
-			"execution_us", "error");
+			"first_decision_eig", "execution_us", "error");
+
+	/** Provider:EIG pairs of the first decision, sorted by provider ID. */
+	private static String firstEig(UnitResult r) {
+		return r.firstDecisionEig() == null ? ""
+				: r.firstDecisionEig()
+					.entrySet()
+					.stream()
+					.sorted(Map.Entry.comparingByKey())
+					.map(e -> e.getKey() + ":" + e.getValue())
+					.collect(Collectors.joining("|"));
+	}
 
 	static String csvLine(ExperimentRun run, UnitResult r) {
 		String providers = r.steps() == null ? ""
@@ -264,7 +275,7 @@ class ExperimentController {
 				r.status().name(), text(r.initialProbability()), text(r.finalProbability()),
 				r.totalCost() == null ? "" : r.totalCost().toPlainString(), text(r.simulatedMs()), text(r.attempts()),
 				text(r.acquisitions()), text(r.failures()), text(r.timeouts()), text(r.stopReason()), providers,
-				text(r.executionUs()), text(r.error())));
+				firstEig(r), text(r.executionUs()), text(r.error())));
 		return cells.stream().map(ExperimentController::quoted).collect(Collectors.joining(",")) + "\n";
 	}
 

@@ -19,7 +19,9 @@ What is written (all aggregates; no record IDs, per-record predictions or labels
 * ``operations``: provider use, stop reasons and real processing time (kept apart from simulated time).
 * ``equivalent-behavior``, ``replicate-variation``, ``pareto``, ``subgroups`` and the figures.
 
-Subgroups are descriptive. They are defined per record, the same for every strategy compared, and
+Subgroups are descriptive. They are defined per record, the same for every strategy compared (the provider
+with the highest estimated EIG at the first decision is reported separately from the provider actually
+called first, which also depends on prices and the stopping rule), and
 label-based metrics are given only for groups of at least 100 records (no ROC-AUC or PR-AUC when a
 group has one class; flagged as unstable below 20 records of either class).
 """
@@ -50,6 +52,7 @@ from ml_service.analysis.study_matrix import (
     load_study,
     threshold_label,
 )
+from ml_service.config import load_feature_config
 from ml_service.data.prepare import LABELS_DIR
 from ml_service.evaluation.client import BackendClient
 from ml_service.evaluation.compare import RunComparison
@@ -78,7 +81,8 @@ def _family(label: str) -> str:
 class ScenarioView:
     """One scenario of one run: the comparison object, labels and the stored evaluation and summary."""
 
-    def __init__(self, scenario: str, cmp: RunComparison, evaluation: dict, summary: dict, initial: dict[str, float]):
+    def __init__(self, scenario: str, cmp: RunComparison, evaluation: dict, summary: dict, initial: dict[str, float],
+                 highest_eig: dict[str, str]):
         self.scenario = scenario
         self.cmp = cmp
         self.index = cmp.scenario_index[scenario]
@@ -89,6 +93,7 @@ class ScenarioView:
         self.evaluation = evaluation
         self.summary = summary
         self.initial = initial
+        self.highest_eig = highest_eig
 
     def policy(self, label: str) -> int:
         if label not in self.by_label:
@@ -222,6 +227,11 @@ def memberships(view: ScenarioView) -> dict[str, dict[str, list[int]]]:
             raise StudyError(f"the first call of {SELECTED_ADAPTIVE} differs between replicates in {view.scenario}")
         first[calls.pop()].append(i)
     out["adaptive first call"] = dict(sorted(first.items()))
+
+    highest: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(records):
+        highest[view.highest_eig[r]].append(i)
+    out["highest EIG at the first decision"] = dict(sorted(highest.items()))
 
     if view.scenario not in STOCHASTIC:
         repayment = view.policy("REPAYMENT_FIRST")
@@ -415,6 +425,28 @@ def check_scenarios(reported: list[str], expected: tuple[str, ...]) -> None:
         raise StudyError(f"scenarios missing from the study runs: {sorted(set(expected) - set(present))}")
 
 
+def highest_eig_providers(results: list[dict], scenario_index: int, policy_index: int,
+                          order: tuple[str, ...]) -> dict[str, str]:
+    """Per record, the provider with the highest expected information gain at the selected ADAPTIVE's first
+    decision, among the providers it estimated (unavailable or infeasible ones are not estimated). Ties: the
+    provider earlier in the configuration order, as in the policy. "none" if no provider was estimated. The
+    first decision is taken before any outcome, so it must be the same in every replicate."""
+    rank = {p: i for i, p in enumerate(order)}
+    out: dict[str, str] = {}
+    seen_estimates = False
+    for r in results:
+        if r["scenarioIndex"] != scenario_index or r["policyIndex"] != policy_index:
+            continue
+        eig = r.get("firstDecisionEig") or {}
+        seen_estimates = seen_estimates or bool(eig)
+        best = min(eig, key=lambda p: (-eig[p], rank.get(p, len(rank)), p)) if eig else "none"
+        if out.setdefault(r["recordId"], best) != best:
+            raise StudyError(f"the first decision of {SELECTED_ADAPTIVE} differs between replicates")
+    if out and not seen_estimates:
+        raise StudyError("the run stores no first-decision estimates (run made before they were stored?)")
+    return out
+
+
 def initial_probabilities(results: list[dict], scenario_index: int) -> dict[str, float]:
     out: dict[str, float] = {}
     for r in results:
@@ -448,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     study = load_study(args.study_dir)
     labels, labels_sha = load_labels(args.labels_dir, "validation")
     runs, reported = [], []
+    order = load_feature_config().provider_ids
     try:
         collector = Collector(study, args.samples, args.seed)
         by_run: dict[str, list[str]] = defaultdict(list)
@@ -465,8 +498,10 @@ def main(argv: list[str] | None = None) -> int:
             summary = client.summary(run_id)
             for scenario in sorted(scenarios):
                 index = cmp.scenario_index[scenario]
+                selected = next(p["index"] for p in run["policies"] if label_of(p) == SELECTED_ADAPTIVE)
                 collector.add(ScenarioView(scenario, cmp, evaluation["evaluation"], summary,
-                                           initial_probabilities(results, index)))
+                                           initial_probabilities(results, index),
+                                           highest_eig_providers(results, index, selected, order)))
                 reported.append(scenario)
             del cmp, results  # one run in memory at a time
             runs.append({k: run[k] for k in ("id", "name", "codeVersion", "configHash", "modelVersion",

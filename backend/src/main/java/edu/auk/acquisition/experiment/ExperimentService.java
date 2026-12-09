@@ -84,11 +84,11 @@ public class ExperimentService {
 	}
 
 	/**
-	 * A validated run request: what {@link #create} would store, with its exact unit count and
-	 * configuration hash.
+	 * A validated run request: what {@link #create} would store, with its exact unit count, configuration
+	 * hash and the code version this backend records with its runs.
 	 */
 	public record Plan(String name, List<String> recordIds, List<PolicyConfiguration> policies,
-			List<ProviderScenario> scenarios, int replicates, long units, String configHash) {
+			List<ProviderScenario> scenarios, int replicates, long units, String configHash, String codeVersion) {
 
 		/** Units of one scenario over all policies, by the same rule as {@link #totalUnits}. */
 		public long unitsOf(ProviderScenario scenario) {
@@ -127,7 +127,7 @@ public class ExperimentService {
 			throw new InvalidExperimentException(problems);
 		}
 		return new Plan(name, recordIds, configurations, snapshots, replicates, units,
-				configHash(records.split(), recordIds, configurations, snapshots, replicates));
+				configHash(records.split(), recordIds, configurations, snapshots, replicates), properties.codeVersion());
 	}
 
 	/**
@@ -140,7 +140,7 @@ public class ExperimentService {
 		Plan plan = plan(request);
 		ExperimentRun run = new ExperimentRun(UUID.randomUUID(), plan.name(), ExperimentRun.Status.QUEUED,
 				records.split(), records.accessMode(), request.records(), plan.recordIds(), plan.replicates(),
-				plan.policies(), plan.scenarios(), config.version(), null, null, properties.codeVersion(),
+				plan.policies(), plan.scenarios(), config.version(), null, null, plan.codeVersion(),
 				plan.configHash(), (int) plan.units(), 0, 0, false, null, clock.instant(), null, null);
 		repository.insert(run);
 		log.info("Experiment {} '{}' queued: {} records, {} policies, {} scenarios, {} replicates, {} units", run.id(),

@@ -32,7 +32,7 @@ There are 21 scenarios: the four original ones and the 17 matrix presets. Determ
 one replicate, except for `RANDOM`. The six stochastic scenarios (`unreliable-v1`, the three
 Repayment-failure presets and the two timeout presets) have R = 5 replicates for every configuration.
 That gives 162,000 units per deterministic scenario and 630,000 per stochastic one. The scenarios are
-run in eight groups, one run at a time, each evaluated automatically:
+run in eight groups, one run at a time, each evaluated automatically. Before each run, the repository must be at a committed state that the backend reports as its code version. After each run, the units, configurations, scenarios, versions and the completeness of the evaluation are checked. Execution stops at the first problem:
 
 | Run | Scenarios | Units |
 |---|---|---|
@@ -143,8 +143,13 @@ same group for every strategy compared (selected adaptive, full acquisition, rep
 matched threshold):
 - in every scenario:
   - the quintile of initial uncertainty, the binary entropy of the initial prediction;
-  - the provider the selected adaptive configuration calls first. It is decided before any outcome,
-    so it is the same in every replicate;
+  - the provider the selected adaptive configuration calls first, or "none" if it stops at once. It is
+    decided before any outcome, so it is the same in every replicate;
+  - the provider with the highest expected information gain at that first decision, among the providers
+    the policy estimated (unavailable or infeasible providers are not estimated; ties go to the provider
+    earlier in the configuration order, as in the policy). Every unit stores these estimates with its
+    result. This grouping is kept apart from the previous one, because the call also depends on prices,
+    reliability and the stopping rule;
 - in deterministic scenarios only:
   - the selected configuration's whole path;
   - whether its path equals repayment first's.
@@ -167,7 +172,7 @@ cd ml-service
 python -m ml_service.analysis.study_matrix plan --preview          # runs, scenarios and units
 python -m ml_service.analysis.study_matrix threshold-check --submit --confirm
 python -m ml_service.analysis.study_matrix threshold-result --run <id>
-python -m ml_service.analysis.study_matrix submit --group original --confirm   # one run at a time
+python -m ml_service.analysis.study_runner execute --confirm       # every run in order, checked, stops at a problem
 python -m ml_service.analysis.study_matrix replicate-check --run <id>
 python -m ml_service.analysis.study_report
 ```
