@@ -1,0 +1,122 @@
+{
+  "thresholds": [
+    0.5,
+    0.6,
+    0.65,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "thresholdChecks": [
+    {
+      "step": 1,
+      "runs": [
+        {
+          "id": "b80dcf70-bd3c-4f73-8573-63868eb3b38a",
+          "name": "WP-G threshold cost check (validation, cost only)",
+          "datasetSplit": "validation",
+          "recordCount": 4500,
+          "codeVersion": "632e5c6",
+          "configHash": "514162d6ffc8ea474ecb9086a5b842244f1a983c0dc8134e47a3f83c2ca7925a",
+          "modelVersion": "mask-hgb-fg-2-d17dd85b",
+          "referenceVersion": "ref-fg-2-60c26635",
+          "featureConfigVersion": "fg-2",
+          "startedAt": "2026-12-09T11:36:12.219927Z",
+          "finishedAt": "2026-12-09T11:42:13.552428Z",
+          "configurations": [
+            "ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.005,latencyWeightBitsPerSecond=0.005,sampleSize=200]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.5,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.6,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.7,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.8,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.9,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]"
+          ],
+          "scenarios": [
+            "default-v1"
+          ]
+        }
+      ],
+      "adaptiveCost": 1.4088888888888889,
+      "costs": {
+        "0.5": 2.089777777777778,
+        "0.6": 1.6555555555555557,
+        "0.7": 1.2264444444444444,
+        "0.8": 0.7366666666666667,
+        "0.9": 0.2846666666666667
+      },
+      "chosen": 0.7,
+      "costDifference": -0.1824444444444444,
+      "tolerance": 0.1,
+      "covered": false,
+      "next": 0.65,
+      "exhausted": false
+    },
+    {
+      "step": 2,
+      "runs": [
+        {
+          "id": "b80dcf70-bd3c-4f73-8573-63868eb3b38a",
+          "name": "WP-G threshold cost check (validation, cost only)",
+          "datasetSplit": "validation",
+          "recordCount": 4500,
+          "codeVersion": "632e5c6",
+          "configHash": "514162d6ffc8ea474ecb9086a5b842244f1a983c0dc8134e47a3f83c2ca7925a",
+          "modelVersion": "mask-hgb-fg-2-d17dd85b",
+          "referenceVersion": "ref-fg-2-60c26635",
+          "featureConfigVersion": "fg-2",
+          "startedAt": "2026-12-09T11:36:12.219927Z",
+          "finishedAt": "2026-12-09T11:42:13.552428Z",
+          "configurations": [
+            "ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.005,latencyWeightBitsPerSecond=0.005,sampleSize=200]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.5,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.6,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.7,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.8,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.9,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]"
+          ],
+          "scenarios": [
+            "default-v1"
+          ]
+        },
+        {
+          "id": "dd29117e-5825-499f-b99f-2b643c748b80",
+          "name": "WP-G threshold cost check (validation, cost only)",
+          "datasetSplit": "validation",
+          "recordCount": 4500,
+          "codeVersion": "632e5c6",
+          "configHash": "0dae94c4a4097de787f38c1ec1857ab368d8ecac2854a0b9a29d02ff818c93e5",
+          "modelVersion": "mask-hgb-fg-2-d17dd85b",
+          "referenceVersion": "ref-fg-2-60c26635",
+          "featureConfigVersion": "fg-2",
+          "startedAt": "2026-12-09T11:42:45.947135Z",
+          "finishedAt": "2026-12-09T11:50:22.818593Z",
+          "configurations": [
+            "ADAPTIVE@adaptive-v1[costWeightBitsPerUnit=0.005,latencyWeightBitsPerSecond=0.005,sampleSize=200]",
+            "SIMPLE_THRESHOLD@simple-threshold-v1[entropyThresholdBits=0.65,order=(REPAYMENT_HISTORY|PAYMENT_HISTORY|BILLING_HISTORY)]"
+          ],
+          "scenarios": [
+            "default-v1"
+          ]
+        }
+      ],
+      "adaptiveCost": 1.4088888888888889,
+      "costs": {
+        "0.5": 2.089777777777778,
+        "0.6": 1.6555555555555557,
+        "0.65": 1.4233333333333333,
+        "0.7": 1.2264444444444444,
+        "0.8": 0.7366666666666667,
+        "0.9": 0.2846666666666667
+      },
+      "chosen": 0.65,
+      "costDifference": 0.014444444444444482,
+      "tolerance": 0.1,
+      "covered": true,
+      "next": null,
+      "exhausted": false
+    }
+  ],
+  "raisedReplicates": {},
+  "runs": [],
+  "matchedThreshold": 0.65
+}

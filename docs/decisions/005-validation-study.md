@@ -7,7 +7,7 @@ selected in decision 004 with full acquisition and simpler strategies (decision 
 provider scenarios. The design was fixed before any of its runs. The study uses the validation split
 only, so it is not a held-out assessment; the test split is evaluated once, after the freeze.
 
-## Configurations (27)
+## Configurations (28)
 
 | Family | Configurations |
 |---|---|
@@ -17,7 +17,7 @@ only, so it is not a held-out assessment; the test split is evaluated once, afte
 | Cost first | `maxAttempts = 1`, `2`; `maxCost = 2` |
 | Latency first | `maxAttempts = 1`, `2`; `maxSimulatedMs = 400` |
 | Random (seed 1) | `maxAttempts = 1`, `2` (the same order per record and replicate; the budget decides how far it is followed) |
-| Simple threshold | `h` ∈ {0.5, 0.6, 0.7, 0.8, 0.9} bits, before the cost check below |
+| Simple threshold | `h` ∈ {0.5, 0.6, 0.65, 0.7, 0.8, 0.9} bits (0.65 added by the cost check below) |
 | Adaptive (`adaptive-v1`, K = 200, time weight 0.005) | cost weight ∈ {0, 0.0025, 0.005, 0.01, 0.02, 0.04, 0.08}; the selected configuration (cost weight 0.005) with `maxAttempts = 1` |
 
 The budgets `maxCost = 2` and `maxSimulatedMs = 400` are predefined synthetic operating points, not
@@ -31,20 +31,20 @@ as one group (decision 003).
 There are 21 scenarios: the four original ones and the 17 matrix presets. Deterministic scenarios have
 one replicate, except for `RANDOM`. The six stochastic scenarios (`unreliable-v1`, the three
 Repayment-failure presets and the two timeout presets) have R = 5 replicates for every configuration.
-That gives 157,500 units per deterministic scenario and 607,500 per stochastic one. The scenarios are
+That gives 162,000 units per deterministic scenario and 630,000 per stochastic one. The scenarios are
 run in eight groups, one run at a time, each evaluated automatically:
 
 | Run | Scenarios | Units |
 |---|---|---|
-| original | `default-v1`, `costly-repayment-v1`, `repayment-unavailable-v1`, `unreliable-v1` | 1,080,000 |
-| cost | `repayment-cost-2/5/20-v1`, `payment-cost-5-v1` | 630,000 |
-| latency | `repayment-latency-1s/3s/10s-v1` | 472,500 |
-| availability | `billing-unavailable-v1`, `payment-unavailable-v1`, `only-billing-available-v1` | 472,500 |
-| reliability (a) | `repayment-failure-10-v1`, `repayment-failure-30-v1` | 1,215,000 |
-| reliability (b) | `repayment-failure-50-v1` | 607,500 |
-| timeouts | `repayment-timeouts-v1`, `payment-timeouts-v1` | 1,215,000 |
-| combined | `slow-expensive-repayment-v1`, `cheap-alternatives-v1` | 315,000 |
-| Total | | 6,007,500 |
+| original | `default-v1`, `costly-repayment-v1`, `repayment-unavailable-v1`, `unreliable-v1` | 1,116,000 |
+| cost | `repayment-cost-2/5/20-v1`, `payment-cost-5-v1` | 648,000 |
+| latency | `repayment-latency-1s/3s/10s-v1` | 486,000 |
+| availability | `billing-unavailable-v1`, `payment-unavailable-v1`, `only-billing-available-v1` | 486,000 |
+| reliability (a) | `repayment-failure-10-v1`, `repayment-failure-30-v1` | 1,260,000 |
+| reliability (b) | `repayment-failure-50-v1` | 630,000 |
+| timeouts | `repayment-timeouts-v1`, `payment-timeouts-v1` | 1,260,000 |
+| combined | `slow-expensive-repayment-v1`, `cheap-alternatives-v1` | 324,000 |
+| Total | | 6,210,000 |
 
 The backend's preview of each run request (`POST /api/v1/experiments/preview`) gives the
 authoritative unit count before a run is started.
@@ -72,6 +72,25 @@ The check runs are a calibration step on validation, not evidence of the study. 
 summary (mean cost) is read. They are kept out of the automatic evaluation: the evaluator is paused
 while they run, and an evaluation record stating why is stored instead. Every step is recorded in
 `experiments/validation/study.json`, with its run IDs, versions, configurations, costs and decision.
+
+**Result of the check (December 9, 2026):**
+- Run `b80dcf70-bd3c-4f73-8573-63868eb3b38a` (code `632e5c6`) costed the initial grid. The mean cost
+  in `default-v1` was:
+
+  | Configuration | Mean cost |
+  |---|---|
+  | selected adaptive | 1.409 |
+  | h = 0.5 | 2.090 |
+  | h = 0.6 | 1.656 |
+  | h = 0.7 | 1.226 |
+  | h = 0.8 | 0.737 |
+  | h = 0.9 | 0.285 |
+
+- No threshold was within 0.1, so the midpoint of 0.6 and 0.7 was added.
+- Run `dd29117e-5825-499f-b99f-2b643c748b80` costed it: h = 0.65 has a mean cost of 1.423. The
+  adaptive cost was the same, 1.409.
+- The matched threshold is h = 0.65, with a cost difference of +0.014. Every step is recorded in the
+  study file.
 
 The matched threshold has the smallest absolute cost difference in `default-v1` (ties: the smaller
 h). It is used in every scenario, and the actual cost differences are reported. If the cost
@@ -136,7 +155,7 @@ from groups with fewer than 20 records of either class are flagged as unstable.
 
 ## After the study
 
-The test stage evaluates the same final matrix (27 configurations plus any thresholds added above) in
+The test stage evaluates the same final matrix (the 28 configurations) in
 all 21 scenarios. Nothing is selected, dropped or retuned because of the study's results. Because the
 test campaign also runs as several runs, its freeze manifest must list every authorized run, check
 coverage, allow each run to be evaluated once, and mark any documented rerun as a rerun (WP-I).
