@@ -475,8 +475,12 @@ def run_experiment_checks(api: str, config: dict, results: Results, evaluator: b
             status, evaluation = request("GET", f"{api}/api/v1/experiments/{run['id']}/evaluation")
         groups = evaluation.get("evaluation", {}).get("groups", []) if isinstance(evaluation, dict) else []
         text = json.dumps(evaluation)
+        # 20 records with a few defaults give very wide ROC-AUC intervals, so this checks that the metrics are
+        # stored with consistent intervals, not that the model is good on this small sample.
         results.check(status == 200 and evaluation["status"] == "OK" and len(groups) == 6
-                      and all(0.5 < g["metrics"]["rocAuc"]["value"] < 1 for g in groups)
+                      and all(0 <= m["low"] <= m["value"] <= m["high"] <= 1
+                              for g in groups for m in (g["metrics"]["rocAuc"], g["metrics"]["prAuc"]))
+                      and all(g["metrics"]["logLoss"]["value"] > 0 for g in groups)
                       and "recordId" not in text and "finalProbability" not in text,
                       "the evaluator stores label-based metrics with intervals (aggregates only)", f"{status} {text[:300]}")
 
