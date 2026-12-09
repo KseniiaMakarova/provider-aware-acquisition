@@ -60,8 +60,10 @@ def _git(*args: str) -> str:
 
 
 def repository_state() -> tuple[str, bool]:
-    """The current commit (short) and whether tracked files are unchanged."""
-    return _git("rev-parse", "--short", "HEAD"), not _git("status", "--porcelain", "--untracked-files=no")
+    """The current commit (short) and whether every tracked file outside the study's own outputs
+    (`experiments/validation/`, which the runner writes) is unchanged."""
+    changed = _git("status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)experiments/validation")
+    return _git("rev-parse", "--short", "HEAD"), not changed
 
 
 def result_table_bytes() -> int | None:
