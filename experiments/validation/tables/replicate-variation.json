@@ -1,0 +1,3368 @@
+[
+ {
+  "scenarioId": "billing-unavailable-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00454537032869819,
+   "prAuc": 0.004549338253560941,
+   "logLoss": 0.0022575870083744154,
+   "brier": 0.0007169008370966379,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "billing-unavailable-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.0022735733554185554,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.0037789213955280844,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.04092432039753382,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.06802058511950607,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "default-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "default-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-cost-5-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.016965906262520706,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-cost-5-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.009704778001035528,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0009811602345119275,
+   "prAuc": 0.002020017813574471,
+   "logLoss": 0.0005598804781727215,
+   "brier": 0.00019513913855024597,
+   "cost": 0.004761989417236845,
+   "simulatedMs": 0.9602238730732205,
+   "attempts": 0.0016703662642637877,
+   "acquisitions": 0.004761989417236845,
+   "failures": 0.0,
+   "timeouts": 0.0033013278286318005
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0006202309219001077,
+   "prAuc": 0.0017473050886498034,
+   "logLoss": 0.00046506081716968234,
+   "brier": 0.00017655929771270279,
+   "cost": 0.004113812925999888,
+   "simulatedMs": 1.1826857111498497,
+   "attempts": 0.0015916448515084088,
+   "acquisitions": 0.004113812925999888,
+   "failures": 0.0,
+   "timeouts": 0.0028948656123523714
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0006301674403430737,
+   "prAuc": 0.001721460247649343,
+   "logLoss": 0.0003810772495130601,
+   "brier": 0.00015388630590079989,
+   "cost": 0.003444802848737014,
+   "simulatedMs": 0.9459133492014643,
+   "attempts": 0.0022088486470735985,
+   "acquisitions": 0.003444802848737014,
+   "failures": 0.0,
+   "timeouts": 0.0018790593916986392
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0003834155516608372,
+   "prAuc": 0.0006177957767000046,
+   "logLoss": 0.0002916423081286405,
+   "brier": 0.00010285890302841806,
+   "cost": 0.0013203067357789127,
+   "simulatedMs": 0.33334291097351365,
+   "attempts": 0.0005115939748098348,
+   "acquisitions": 0.0013203067357789127,
+   "failures": 0.0,
+   "timeouts": 0.0012069756101333578
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0003403233815687229,
+   "prAuc": 0.0002966673386861833,
+   "logLoss": 0.00018411928570015432,
+   "brier": 6.078129882604476e-05,
+   "cost": 0.0008663817195385936,
+   "simulatedMs": 0.18364323975080724,
+   "attempts": 0.0001571348402636861,
+   "acquisitions": 0.0008663817195385936,
+   "failures": 0.0,
+   "timeouts": 0.0008520128672302586
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 2.3385257979880064e-05,
+   "prAuc": 1.3386541326423062e-05,
+   "logLoss": 8.315085539795237e-06,
+   "brier": 2.1859539650835413e-06,
+   "cost": 9.938079899999627e-05,
+   "simulatedMs": 0.019761916236376152,
+   "attempts": 0.0,
+   "acquisitions": 9.938079899999627e-05,
+   "failures": 0.0,
+   "timeouts": 9.938079899999067e-05
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00022538969258450306,
+   "prAuc": 0.00017429560585657767,
+   "logLoss": 0.00015089745054418694,
+   "brier": 3.83157170989428e-05,
+   "cost": 0.001892154040658498,
+   "simulatedMs": 0.2289639898367742,
+   "attempts": 0.0,
+   "acquisitions": 0.001892154040658498,
+   "failures": 0.0,
+   "timeouts": 0.0018921540406584899
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0006867666380027656,
+   "prAuc": 0.0019660361394915203,
+   "logLoss": 0.0004400472679171668,
+   "brier": 0.00015777755251900565,
+   "cost": 0.004691468484729432,
+   "simulatedMs": 2.2218607894963176,
+   "attempts": 0.0,
+   "acquisitions": 0.004691468484729432,
+   "failures": 0.0,
+   "timeouts": 0.004691468484729475
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006401021219342215,
+   "prAuc": 0.010305246872568109,
+   "logLoss": 0.0032036531294188145,
+   "brier": 0.0010982988377841209,
+   "cost": 0.0010703639625593202,
+   "simulatedMs": 0.8574530099063932,
+   "attempts": 0.0,
+   "acquisitions": 0.0010703639625593202,
+   "failures": 0.0,
+   "timeouts": 0.0010703639625593156
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0028062045358934746,
+   "prAuc": 0.00401517003282032,
+   "logLoss": 0.001803167134400368,
+   "brier": 0.0005831894394154121,
+   "cost": 0.0013608276348795296,
+   "simulatedMs": 1.445672580453995,
+   "attempts": 0.0,
+   "acquisitions": 0.0013608276348795296,
+   "failures": 0.0,
+   "timeouts": 0.0013608276348795454
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0009874173646932615,
+   "prAuc": 0.0020195935372964934,
+   "logLoss": 0.0004449503055070033,
+   "brier": 0.00015298557782217025,
+   "cost": 0.0031840652639257665,
+   "simulatedMs": 1.046260591196714,
+   "attempts": 0.0009296222517044614,
+   "acquisitions": 0.0031840652639257665,
+   "failures": 0.0,
+   "timeouts": 0.0023964995048076283
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.000604508178248919,
+   "prAuc": 0.0019364240795398634,
+   "logLoss": 0.00034083266372630835,
+   "brier": 0.00012256561930930072,
+   "cost": 0.002569527025699965,
+   "simulatedMs": 1.3743846425506165,
+   "attempts": 0.0014367315444662415,
+   "acquisitions": 0.002569527025699965,
+   "failures": 0.0,
+   "timeouts": 0.0037031851488838045
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0009730979755802277,
+   "prAuc": 0.0021762545945404168,
+   "logLoss": 0.00044717684715912765,
+   "brier": 0.00014683809683215419,
+   "cost": 0.002474561939035615,
+   "simulatedMs": 1.0075911795888288,
+   "attempts": 0.0017874735601946697,
+   "acquisitions": 0.002474561939035615,
+   "failures": 0.0,
+   "timeouts": 0.0018148903990307039
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0009732278687092829,
+   "prAuc": 0.0018958386063343984,
+   "logLoss": 0.0003434667998216374,
+   "brier": 0.00010127794406978631,
+   "cost": 0.0024067805451666625,
+   "simulatedMs": 0.7294264785804848,
+   "attempts": 0.0018485897193853578,
+   "acquisitions": 0.0024067805451666625,
+   "failures": 0.0,
+   "timeouts": 0.0017540077565041032
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0004157940269422485,
+   "prAuc": 0.0007661399453021904,
+   "logLoss": 0.00016237226422170187,
+   "brier": 7.297728525847556e-05,
+   "cost": 0.001272695205624592,
+   "simulatedMs": 0.27726867123672605,
+   "attempts": 0.0005577733510227086,
+   "acquisitions": 0.001272695205624592,
+   "failures": 0.0,
+   "timeouts": 0.000753592220347252
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0003233452642502544,
+   "prAuc": 0.0008188916440827871,
+   "logLoss": 0.00020932540115892534,
+   "brier": 9.891398162318274e-05,
+   "cost": 0.00031426968052735256,
+   "simulatedMs": 0.25166494480647417,
+   "attempts": 0.0007269078770576008,
+   "acquisitions": 0.00031426968052735256,
+   "failures": 0.0,
+   "timeouts": 0.0006921071778843309
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0007931719843175193,
+   "prAuc": 0.0019850022095355938,
+   "logLoss": 0.0005116270784394049,
+   "brier": 0.00017243238931826787,
+   "cost": 0.004691468484729516,
+   "simulatedMs": 2.2218607894963176,
+   "attempts": 0.0,
+   "acquisitions": 0.004691468484729516,
+   "failures": 0.0,
+   "timeouts": 0.004691468484729475
+  }
+ },
+ {
+  "scenarioId": "payment-unavailable-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.004423921072741427,
+   "prAuc": 0.009667609379308644,
+   "logLoss": 0.002406672925739167,
+   "brier": 0.0008916509706560796,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "payment-unavailable-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.004547146710837111,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.007557842791056169,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.08639578750590465,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.14359901303006897,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.018188586843348443,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.030231371164224943,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002306121581204353,
+   "prAuc": 0.005026036564019215,
+   "logLoss": 0.001788016431601461,
+   "brier": 0.0006830891457193292,
+   "cost": 0.004214613026478603,
+   "simulatedMs": 0.6137518700783698,
+   "attempts": 0.0030687593503918587,
+   "acquisitions": 0.004214613026478603,
+   "failures": 0.004689362798588966,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002940860258625646,
+   "prAuc": 0.0050593248596332826,
+   "logLoss": 0.002030446167243463,
+   "brier": 0.0007356768468017292,
+   "cost": 0.0028223097099299966,
+   "simulatedMs": 0.6129467380643245,
+   "attempts": 0.0030647336903216376,
+   "acquisitions": 0.0028223097099299966,
+   "failures": 0.0045089759588548325,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002840069486449471,
+   "prAuc": 0.00535130862891604,
+   "logLoss": 0.002015393666133014,
+   "brier": 0.0007515227840068309,
+   "cost": 0.0034087758926658377,
+   "simulatedMs": 1.1672062244395385,
+   "attempts": 0.005836031122197614,
+   "acquisitions": 0.0034087758926658377,
+   "failures": 0.004173993557999609,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002769568143927293,
+   "prAuc": 0.004782942329226721,
+   "logLoss": 0.0018595688545671883,
+   "brier": 0.0006844124630159294,
+   "cost": 0.0015760553979108694,
+   "simulatedMs": 0.8528239220233641,
+   "attempts": 0.004264119610116785,
+   "acquisitions": 0.0015760553979108694,
+   "failures": 0.0032447488441678172,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0026321015384925153,
+   "prAuc": 0.005245100455716484,
+   "logLoss": 0.002013321638102041,
+   "brier": 0.0008020744609554404,
+   "cost": 0.003460535889421632,
+   "simulatedMs": 0.49351348062191813,
+   "attempts": 0.002467567403109573,
+   "acquisitions": 0.003460535889421632,
+   "failures": 0.004495814239824896,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0028847165739663244,
+   "prAuc": 0.005468272525303132,
+   "logLoss": 0.002191967421029504,
+   "brier": 0.0008665079904235302,
+   "cost": 0.004628414655389279,
+   "simulatedMs": 0.27648588471103225,
+   "attempts": 0.0013824294235551926,
+   "acquisitions": 0.004628414655389279,
+   "failures": 0.004683567280304167,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0026683613953785257,
+   "prAuc": 0.004356469429569879,
+   "logLoss": 0.001748102604794019,
+   "brier": 0.0006636247082475941,
+   "cost": 0.00202210011841374,
+   "simulatedMs": 0.01987615980000124,
+   "attempts": 9.938079899999627e-05,
+   "acquisitions": 0.00202210011841374,
+   "failures": 0.002064395406665526,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0031930819881588186,
+   "prAuc": 0.005682408584563969,
+   "logLoss": 0.002215676110130882,
+   "brier": 0.0008553039193432378,
+   "cost": 0.004197588961108499,
+   "simulatedMs": 0.0,
+   "attempts": 1.2412670766236366e-16,
+   "acquisitions": 0.004197588961108499,
+   "failures": 0.00419758896110848,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002317650557192413,
+   "prAuc": 0.004752201978029562,
+   "logLoss": 0.0018025481759476759,
+   "brier": 0.0006696880627147138,
+   "cost": 0.0,
+   "simulatedMs": 0.9111653100410614,
+   "attempts": 0.004555826550205222,
+   "acquisitions": 0.0,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003210690935373463,
+   "prAuc": 0.0053927415106041566,
+   "logLoss": 0.0021472507817558444,
+   "brier": 0.0008170587169183592,
+   "cost": 0.004555826550205297,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205297,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029625042688659737,
+   "prAuc": 0.005336695478469538,
+   "logLoss": 0.0021164288848333395,
+   "brier": 0.0008108083999123493,
+   "cost": 0.004555826550205261,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205261,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003210690935373463,
+   "prAuc": 0.0053927415106041566,
+   "logLoss": 0.0021472507817558444,
+   "brier": 0.0008170587169183592,
+   "cost": 0.004555826550205297,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205297,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029625042688659737,
+   "prAuc": 0.005336695478469538,
+   "logLoss": 0.0021164288848333395,
+   "brier": 0.0008108083999123493,
+   "cost": 0.004555826550205261,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205261,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002508586220326544,
+   "prAuc": 0.0051265884353369215,
+   "logLoss": 0.0018838199083761385,
+   "brier": 0.0007051015197205374,
+   "cost": 0.004555826550205222,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205222,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003210690935373463,
+   "prAuc": 0.0053927415106041566,
+   "logLoss": 0.0021472507817558444,
+   "brier": 0.0008170587169183592,
+   "cost": 0.004555826550205297,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205297,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029625042688659737,
+   "prAuc": 0.005336695478469538,
+   "logLoss": 0.0021164288848333395,
+   "brier": 0.0008108083999123493,
+   "cost": 0.004555826550205261,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205261,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029625042688659737,
+   "prAuc": 0.005336695478469538,
+   "logLoss": 0.0021164288848333395,
+   "brier": 0.0008108083999123493,
+   "cost": 0.004555826550205261,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205261,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006228959721881806,
+   "prAuc": 0.012792485544823142,
+   "logLoss": 0.0035024834692046094,
+   "brier": 0.0012882942045715038,
+   "cost": 0.0017666317257201854,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0017666317257201854,
+   "failures": 0.0017666317257201592,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002121182603196273,
+   "prAuc": 0.004863870022135473,
+   "logLoss": 0.0011228229522710262,
+   "brier": 0.00039819783565398886,
+   "cost": 0.0031450529446563026,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0031450529446563026,
+   "failures": 0.0031450529446563113,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003210690935373463,
+   "prAuc": 0.0053927415106041566,
+   "logLoss": 0.0021472507817558444,
+   "brier": 0.0008170587169183592,
+   "cost": 0.004555826550205297,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205297,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0021335543992030913,
+   "prAuc": 0.004917895488140588,
+   "logLoss": 0.0017103465023764791,
+   "brier": 0.0006665388258947913,
+   "cost": 0.00607890503460568,
+   "simulatedMs": 0.28562256023218086,
+   "attempts": 0.0014281128011609588,
+   "acquisitions": 0.00607890503460568,
+   "failures": 0.005034203996317908,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002481224180789109,
+   "prAuc": 0.004657236081034791,
+   "logLoss": 0.0017878600589088147,
+   "brier": 0.0006890554146060881,
+   "cost": 0.006616477747093034,
+   "simulatedMs": 0.4080668064404605,
+   "attempts": 0.0020403340322023324,
+   "acquisitions": 0.006616477747093034,
+   "failures": 0.005727559538896554,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0023232027393033394,
+   "prAuc": 0.004816303975182044,
+   "logLoss": 0.0017169318982694984,
+   "brier": 0.00067396677648611,
+   "cost": 0.004702507867820477,
+   "simulatedMs": 0.6718318425702681,
+   "attempts": 0.0033591592128513555,
+   "acquisitions": 0.004702507867820477,
+   "failures": 0.005148654384915403,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002564429321389432,
+   "prAuc": 0.004624586360999856,
+   "logLoss": 0.0016475698019251422,
+   "brier": 0.0006520543111403236,
+   "cost": 0.006217458493907059,
+   "simulatedMs": 1.1006619781401772,
+   "attempts": 0.0055033098907009215,
+   "acquisitions": 0.006217458493907059,
+   "failures": 0.005387227693556511,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0018772758947632874,
+   "prAuc": 0.004240811438566648,
+   "logLoss": 0.0011303993593501174,
+   "brier": 0.000488624553867235,
+   "cost": 0.0035590260840104404,
+   "simulatedMs": 0.768130647323763,
+   "attempts": 0.0038406532366188242,
+   "acquisitions": 0.0035590260840104404,
+   "failures": 0.003982678545283528,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0009201767132829277,
+   "prAuc": 0.002547080940808499,
+   "logLoss": 0.0006163543095571063,
+   "brier": 0.00028376631424727183,
+   "cost": 0.0016055459438389865,
+   "simulatedMs": 0.6460516357454592,
+   "attempts": 0.0032302581787272792,
+   "acquisitions": 0.0016055459438389865,
+   "failures": 0.0033503270523972265,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0026819536055172877,
+   "prAuc": 0.005572546399158947,
+   "logLoss": 0.0019880419054355124,
+   "brier": 0.0007458370008695505,
+   "cost": 0.004555826550205261,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.004555826550205261,
+   "failures": 0.004555826550205304,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003220240787839471,
+   "prAuc": 0.0035832814447166223,
+   "logLoss": 0.0009967572677879457,
+   "brier": 0.0003604188476623637,
+   "cost": 0.006460898534766213,
+   "simulatedMs": 0.8615805172207208,
+   "attempts": 0.004307902586103489,
+   "acquisitions": 0.006460898534766213,
+   "failures": 0.006842856958758126,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029920147330122337,
+   "prAuc": 0.002760777468815526,
+   "logLoss": 0.0008008542969739409,
+   "brier": 0.0003121783806872565,
+   "cost": 0.004438885412319509,
+   "simulatedMs": 1.3088870024509913,
+   "attempts": 0.006544435012255074,
+   "acquisitions": 0.004438885412319509,
+   "failures": 0.006763372670239543,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002763787044957892,
+   "prAuc": 0.0030217391030317228,
+   "logLoss": 0.0007184964177184778,
+   "brier": 0.0002879448785353106,
+   "cost": 0.0039333961074714775,
+   "simulatedMs": 1.5423567024300333,
+   "attempts": 0.00771178351215023,
+   "acquisitions": 0.0039333961074714775,
+   "failures": 0.006986759965449991,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0032538610739393094,
+   "prAuc": 0.0038003519808679047,
+   "logLoss": 0.0010427639153577474,
+   "brier": 0.0003926685216645725,
+   "cost": 0.0024088314876309857,
+   "simulatedMs": 1.359375310415747,
+   "attempts": 0.006796876552078718,
+   "acquisitions": 0.0024088314876309857,
+   "failures": 0.006431020501550113,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.004009502113723128,
+   "prAuc": 0.004501011961280353,
+   "logLoss": 0.0015312196797613998,
+   "brier": 0.0005572483248691965,
+   "cost": 0.004080668064404623,
+   "simulatedMs": 0.6147166365162622,
+   "attempts": 0.0030735831825813424,
+   "acquisitions": 0.004080668064404623,
+   "failures": 0.00625112335583586,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029045061029298446,
+   "prAuc": 0.005427407481866161,
+   "logLoss": 0.0013728089899886612,
+   "brier": 0.0006460062365411425,
+   "cost": 0.005699036089171478,
+   "simulatedMs": 0.3316997005696913,
+   "attempts": 0.0016584985028484714,
+   "acquisitions": 0.005699036089171478,
+   "failures": 0.006856554942462886,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003416264928220059,
+   "prAuc": 0.005754544787491744,
+   "logLoss": 0.0013459084616514556,
+   "brier": 0.0006053255919452322,
+   "cost": 0.0041769502726567,
+   "simulatedMs": 0.07950463919999104,
+   "attempts": 0.00039752319599992917,
+   "acquisitions": 0.0041769502726567,
+   "failures": 0.0040600431792388505,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0028973141933429825,
+   "prAuc": 0.005086861590082867,
+   "logLoss": 0.0012919610665332185,
+   "brier": 0.0006782295555726776,
+   "cost": 0.006844660891238482,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006844660891238482,
+   "failures": 0.006844660891238465,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003227915761298984,
+   "prAuc": 0.004387472799001369,
+   "logLoss": 0.0012767208325020793,
+   "brier": 0.0004786008680223818,
+   "cost": 0.0,
+   "simulatedMs": 1.286741506171181,
+   "attempts": 0.006433707530855903,
+   "acquisitions": 0.0,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003284187029541459,
+   "prAuc": 0.00548310881171702,
+   "logLoss": 0.001383084031666573,
+   "brier": 0.0006924451489273665,
+   "cost": 0.006433707530855944,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006433707530855944,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0030221787498261976,
+   "prAuc": 0.004582499145679221,
+   "logLoss": 0.0012322714465023248,
+   "brier": 0.0006380843404730803,
+   "cost": 0.00643370753085599,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00643370753085599,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003284187029541459,
+   "prAuc": 0.00548310881171702,
+   "logLoss": 0.001383084031666573,
+   "brier": 0.0006924451489273665,
+   "cost": 0.006433707530855944,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006433707530855944,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0030221787498261976,
+   "prAuc": 0.004582499145679221,
+   "logLoss": 0.0012322714465023248,
+   "brier": 0.0006380843404730803,
+   "cost": 0.00643370753085599,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00643370753085599,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0030746447535863895,
+   "prAuc": 0.003643070339089362,
+   "logLoss": 0.0010472732801937207,
+   "brier": 0.00035890192360097924,
+   "cost": 0.006433707530855903,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006433707530855903,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003284187029541459,
+   "prAuc": 0.00548310881171702,
+   "logLoss": 0.001383084031666573,
+   "brier": 0.0006924451489273665,
+   "cost": 0.006433707530855944,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006433707530855944,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0030221787498261976,
+   "prAuc": 0.004582499145679221,
+   "logLoss": 0.0012322714465023248,
+   "brier": 0.0006380843404730803,
+   "cost": 0.00643370753085599,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00643370753085599,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0030221787498261976,
+   "prAuc": 0.004582499145679221,
+   "logLoss": 0.0012322714465023248,
+   "brier": 0.0006380843404730803,
+   "cost": 0.00643370753085599,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00643370753085599,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.007530044050078802,
+   "prAuc": 0.012087551243437609,
+   "logLoss": 0.0037701051999459926,
+   "brier": 0.0013157084762500154,
+   "cost": 0.006489497688335616,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006489497688335616,
+   "failures": 0.006489497688335635,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0036229688710786895,
+   "prAuc": 0.0062982207499753,
+   "logLoss": 0.002303507033054654,
+   "brier": 0.0007785233899550694,
+   "cost": 0.003905045802042481,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.003905045802042481,
+   "failures": 0.003905045802042453,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003284187029541459,
+   "prAuc": 0.00548310881171702,
+   "logLoss": 0.001383084031666573,
+   "brier": 0.0006924451489273665,
+   "cost": 0.006433707530855944,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.006433707530855944,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0031525387290498117,
+   "prAuc": 0.003626502781141299,
+   "logLoss": 0.0008914556926224726,
+   "brier": 0.00029803116136849076,
+   "cost": 0.006795059933964689,
+   "simulatedMs": 0.9165690183680196,
+   "attempts": 0.004582845091840137,
+   "acquisitions": 0.006795059933964689,
+   "failures": 0.0052929023054289195,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00290346280999459,
+   "prAuc": 0.0056964052547606074,
+   "logLoss": 0.0014382780487204436,
+   "brier": 0.0005825589645479047,
+   "cost": 0.005419215924335115,
+   "simulatedMs": 0.5833915314883876,
+   "attempts": 0.002916957657441818,
+   "acquisitions": 0.005419215924335115,
+   "failures": 0.005369323014089356,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0023820849969460453,
+   "prAuc": 0.005682109317693495,
+   "logLoss": 0.0014150097614806713,
+   "brier": 0.0006039291340799822,
+   "cost": 0.0050273326997597465,
+   "simulatedMs": 0.6562143582325904,
+   "attempts": 0.0032810717911629828,
+   "acquisitions": 0.0050273326997597465,
+   "failures": 0.005545769158156116,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0032208889834554654,
+   "prAuc": 0.005083085646261254,
+   "logLoss": 0.001260260804694295,
+   "brier": 0.0005191617924633894,
+   "cost": 0.004611847330785045,
+   "simulatedMs": 1.3844283929870334,
+   "attempts": 0.00692214196493522,
+   "acquisitions": 0.004611847330785045,
+   "failures": 0.00689712768986993,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0042781738513851695,
+   "prAuc": 0.00477266352977738,
+   "logLoss": 0.0014973798884084716,
+   "brier": 0.0006090466046508296,
+   "cost": 0.004839651043435051,
+   "simulatedMs": 1.4224305402990005,
+   "attempts": 0.007112152701495015,
+   "acquisitions": 0.004839651043435051,
+   "failures": 0.004258325179379014,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0018427231540015985,
+   "prAuc": 0.0014646109089176585,
+   "logLoss": 0.000428446150853809,
+   "brier": 0.00016004365003920905,
+   "cost": 0.0024545246704860517,
+   "simulatedMs": 0.7244580775813333,
+   "attempts": 0.00362229038790666,
+   "acquisitions": 0.0024545246704860517,
+   "failures": 0.0040806680644046335,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0033562670937712013,
+   "prAuc": 0.004680590978779514,
+   "logLoss": 0.0013252165372947583,
+   "brier": 0.0005616296229109961,
+   "cost": 0.00643370753085599,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00643370753085599,
+   "failures": 0.006433707530855948,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0028395628293427237,
+   "prAuc": 0.004009644148988915,
+   "logLoss": 0.001348678483905242,
+   "brier": 0.0006243466347442222,
+   "cost": 0.004646517347088052,
+   "simulatedMs": 0.926216250780489,
+   "attempts": 0.004631081253902503,
+   "acquisitions": 0.004646517347088052,
+   "failures": 0.005598500681123756,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0023859500468616473,
+   "prAuc": 0.0034723743619857568,
+   "logLoss": 0.001197286345914655,
+   "brier": 0.0005685991909020762,
+   "cost": 0.00851809982868002,
+   "simulatedMs": 1.4457771629605416,
+   "attempts": 0.007228885814802843,
+   "acquisitions": 0.00851809982868002,
+   "failures": 0.005207781452242503,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0026291410839416485,
+   "prAuc": 0.004056053937356818,
+   "logLoss": 0.0014239454183912707,
+   "brier": 0.0006458135454816773,
+   "cost": 0.004282032516123146,
+   "simulatedMs": 1.0043854456615637,
+   "attempts": 0.005021927228307861,
+   "acquisitions": 0.004282032516123146,
+   "failures": 0.005015039110909372,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002788561506836548,
+   "prAuc": 0.004715647257404493,
+   "logLoss": 0.0018966096757290479,
+   "brier": 0.0008247191124653498,
+   "cost": 0.004367670226777255,
+   "simulatedMs": 1.3377703949593278,
+   "attempts": 0.006688851974796647,
+   "acquisitions": 0.004367670226777255,
+   "failures": 0.003680445491016765,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003514573300149962,
+   "prAuc": 0.005044402673320347,
+   "logLoss": 0.0020134788432120358,
+   "brier": 0.0008208169328345859,
+   "cost": 0.004288946459026401,
+   "simulatedMs": 0.41144130883673247,
+   "attempts": 0.0020572065441836493,
+   "acquisitions": 0.004288946459026401,
+   "failures": 0.0035325645564772096,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0019160665062409397,
+   "prAuc": 0.004805300349900814,
+   "logLoss": 0.0013199154940565262,
+   "brier": 0.0006344606846955156,
+   "cost": 0.003845792955528167,
+   "simulatedMs": 0.3120620387829724,
+   "attempts": 0.0015603101939148402,
+   "acquisitions": 0.003845792955528167,
+   "failures": 0.0038154979611261805,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0017835886681253133,
+   "prAuc": 0.0062851044093489485,
+   "logLoss": 0.0015283927085772335,
+   "brier": 0.0007510344483647025,
+   "cost": 0.0021105262347704493,
+   "simulatedMs": 0.07950463919999105,
+   "attempts": 0.00039752319599998506,
+   "acquisitions": 0.0021105262347704493,
+   "failures": 0.0017957425645188474,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0019793351693973287,
+   "prAuc": 0.006253984381727118,
+   "logLoss": 0.001762527352316801,
+   "brier": 0.0007981619101945721,
+   "cost": 0.003290840261943716,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.003290840261943716,
+   "failures": 0.0032908402619436844,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0025466792229295585,
+   "prAuc": 0.003477626916887662,
+   "logLoss": 0.0013400246401287362,
+   "brier": 0.0006253614727231227,
+   "cost": 0.0,
+   "simulatedMs": 1.0548418639894221,
+   "attempts": 0.005274209319947241,
+   "acquisitions": 0.0,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002055796807017035,
+   "prAuc": 0.005956104969247986,
+   "logLoss": 0.001576298955799133,
+   "brier": 0.0007833850386987847,
+   "cost": 0.0052742093199471315,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0052742093199471315,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001886162214017786,
+   "prAuc": 0.006013961751562919,
+   "logLoss": 0.0015564215141439322,
+   "brier": 0.0008374023730193807,
+   "cost": 0.005274209319947166,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947166,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002055796807017035,
+   "prAuc": 0.005956104969247986,
+   "logLoss": 0.001576298955799133,
+   "brier": 0.0007833850386987847,
+   "cost": 0.0052742093199471315,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0052742093199471315,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001886162214017786,
+   "prAuc": 0.006013961751562919,
+   "logLoss": 0.0015564215141439322,
+   "brier": 0.0008374023730193807,
+   "cost": 0.005274209319947166,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947166,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002577572271596906,
+   "prAuc": 0.004087906783370418,
+   "logLoss": 0.0012210847491144054,
+   "brier": 0.0006116046764954949,
+   "cost": 0.005274209319947241,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947241,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002055796807017035,
+   "prAuc": 0.005956104969247986,
+   "logLoss": 0.001576298955799133,
+   "brier": 0.0007833850386987847,
+   "cost": 0.0052742093199471315,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0052742093199471315,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001886162214017786,
+   "prAuc": 0.006013961751562919,
+   "logLoss": 0.0015564215141439322,
+   "brier": 0.0008374023730193807,
+   "cost": 0.005274209319947166,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947166,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001886162214017786,
+   "prAuc": 0.006013961751562919,
+   "logLoss": 0.0015564215141439322,
+   "brier": 0.0008374023730193807,
+   "cost": 0.005274209319947166,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947166,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.005991025268507494,
+   "prAuc": 0.012916690132743672,
+   "logLoss": 0.0034319116325104045,
+   "brier": 0.0012991563218568431,
+   "cost": 0.008461386513355528,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.008461386513355528,
+   "failures": 0.008461386513355545,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0021517876694155842,
+   "prAuc": 0.005076231541965184,
+   "logLoss": 0.0015791448881226952,
+   "brier": 0.00055552298961361,
+   "cost": 0.00530873959140802,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.00530873959140802,
+   "failures": 0.005308739591407993,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002055796807017035,
+   "prAuc": 0.005956104969247986,
+   "logLoss": 0.001576298955799133,
+   "brier": 0.0007833850386987847,
+   "cost": 0.0052742093199471315,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0052742093199471315,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00283967116598809,
+   "prAuc": 0.0027668664470892534,
+   "logLoss": 0.0010596153042062354,
+   "brier": 0.0004785879018292704,
+   "cost": 0.005756370598661615,
+   "simulatedMs": 1.0606310723361605,
+   "attempts": 0.005303155361680793,
+   "acquisitions": 0.005756370598661615,
+   "failures": 0.0038457929555281664,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0014029662446455493,
+   "prAuc": 0.0031464883260239112,
+   "logLoss": 0.001093540190683192,
+   "brier": 0.0005206358432873732,
+   "cost": 0.00528075939170559,
+   "simulatedMs": 0.985625075839419,
+   "attempts": 0.004928125379197096,
+   "acquisitions": 0.00528075939170559,
+   "failures": 0.00596367605582038,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0013223955828980181,
+   "prAuc": 0.002128010070566879,
+   "logLoss": 0.0008736234093235643,
+   "brier": 0.0003924386855552475,
+   "cost": 0.007064779622260755,
+   "simulatedMs": 1.0214489829116933,
+   "attempts": 0.005107244914558514,
+   "acquisitions": 0.007064779622260755,
+   "failures": 0.006154392188500547,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0018460554306260616,
+   "prAuc": 0.002185639505539024,
+   "logLoss": 0.0009816660737764044,
+   "brier": 0.00044984045378760744,
+   "cost": 0.006203145359064082,
+   "simulatedMs": 1.648223885068001,
+   "attempts": 0.008241119425339935,
+   "acquisitions": 0.006203145359064082,
+   "failures": 0.006479978661754223,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002589399483946266,
+   "prAuc": 0.000910985706457111,
+   "logLoss": 0.00023973473120800513,
+   "brier": 0.00013991463003249117,
+   "cost": 0.004557993927373679,
+   "simulatedMs": 1.1815035409527745,
+   "attempts": 0.005907517704763902,
+   "acquisitions": 0.004557993927373679,
+   "failures": 0.0025962936545662067,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0018015530744070927,
+   "prAuc": 0.0039184639034450155,
+   "logLoss": 0.000916859848638743,
+   "brier": 0.00038853031850349305,
+   "cost": 0.003000411494412485,
+   "simulatedMs": 0.7572529952172073,
+   "attempts": 0.003786264976086024,
+   "acquisitions": 0.003000411494412485,
+   "failures": 0.003709846757342268,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002862699322044996,
+   "prAuc": 0.004726224763523979,
+   "logLoss": 0.0012851787048489725,
+   "brier": 0.0005727005107444219,
+   "cost": 0.005274209319947166,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.005274209319947166,
+   "failures": 0.00527420931994711,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.0,
+   "simulatedMs": 44.56203776620336,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.0,
+   "simulatedMs": 74.06685935235123,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.0,
+   "simulatedMs": 3.637717368669664,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.0,
+   "simulatedMs": 6.0462742328450165,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.0,
+   "simulatedMs": 12.732010790343802,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.0,
+   "simulatedMs": 21.16195981495743,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002475857575431028,
+   "prAuc": 0.006818617413720762,
+   "logLoss": 0.0014955211030987195,
+   "brier": 0.0005850657615315851,
+   "cost": 0.004841691368586225,
+   "simulatedMs": 1.7329899617157152,
+   "attempts": 0.00530873959140796,
+   "acquisitions": 0.004841691368586225,
+   "failures": 0.0,
+   "timeouts": 0.004459972872640754
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002628721648648991,
+   "prAuc": 0.0067254645516056765,
+   "logLoss": 0.0015291929878948863,
+   "brier": 0.0006577236994365381,
+   "cost": 0.009201449161228153,
+   "simulatedMs": 0.7256362282869004,
+   "attempts": 0.007518536763342151,
+   "acquisitions": 0.009201449161228153,
+   "failures": 0.0,
+   "timeouts": 0.003560413348176938
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002696051203085899,
+   "prAuc": 0.0068858160425248355,
+   "logLoss": 0.001544897618656667,
+   "brier": 0.0006450040785702285,
+   "cost": 0.00528356407955049,
+   "simulatedMs": 1.6030925775966984,
+   "attempts": 0.00665740096842015,
+   "acquisitions": 0.00528356407955049,
+   "failures": 0.0,
+   "timeouts": 0.004569355791102177
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029317926857859505,
+   "prAuc": 0.006603316732003993,
+   "logLoss": 0.0015961900461206537,
+   "brier": 0.000642166182269666,
+   "cost": 0.005043024763515651,
+   "simulatedMs": 1.82339741508355,
+   "attempts": 0.00762808326652167,
+   "acquisitions": 0.005043024763515651,
+   "failures": 0.0,
+   "timeouts": 0.0031995370035424104
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003344767956021141,
+   "prAuc": 0.006772262742773428,
+   "logLoss": 0.0016321428129447725,
+   "brier": 0.0006228708252114653,
+   "cost": 0.004691994758609057,
+   "simulatedMs": 1.5582172751395353,
+   "attempts": 0.004590919647508186,
+   "acquisitions": 0.004691994758609057,
+   "failures": 0.0,
+   "timeouts": 0.004691468484729488
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0032382193710487448,
+   "prAuc": 0.007196186869695695,
+   "logLoss": 0.0016712790969939828,
+   "brier": 0.0006843987586505896,
+   "cost": 0.0010726683009908574,
+   "simulatedMs": 1.5216667648371311,
+   "attempts": 0.003705184889007344,
+   "acquisitions": 0.0010726683009908574,
+   "failures": 0.0,
+   "timeouts": 0.0037600893081066885
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003157533896953786,
+   "prAuc": 0.005009123223201736,
+   "logLoss": 0.0010733479246173077,
+   "brier": 0.00042031942293024307,
+   "cost": 0.005637178175095912,
+   "simulatedMs": 1.0720295624263658,
+   "attempts": 0.00036514837167013134,
+   "acquisitions": 0.005637178175095912,
+   "failures": 0.0,
+   "timeouts": 0.005525250678632444
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003129232312142792,
+   "prAuc": 0.007934868190076747,
+   "logLoss": 0.0016113715156888522,
+   "brier": 0.0006822529072567336,
+   "cost": 0.004593608011998975,
+   "simulatedMs": 0.6176607283198936,
+   "attempts": 1.2412670766236366e-16,
+   "acquisitions": 0.004593608011998975,
+   "failures": 0.0,
+   "timeouts": 0.004593608011998976
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 6.206335383118183e-17,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 6.206335383118183e-17,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0023214831546226615,
+   "prAuc": 0.009087085633413683,
+   "logLoss": 0.0019480390526566815,
+   "brier": 0.0008545850673028908,
+   "cost": 0.004226313806979047,
+   "simulatedMs": 1.445457670270279,
+   "attempts": 0.0,
+   "acquisitions": 0.004226313806979047,
+   "failures": 0.0,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0025034697732980397,
+   "prAuc": 0.0074203815375537205,
+   "logLoss": 0.0016546719208111562,
+   "brier": 0.0006977699381997456,
+   "cost": 0.004226313806979028,
+   "simulatedMs": 1.4454576702703126,
+   "attempts": 0.0,
+   "acquisitions": 0.004226313806979028,
+   "failures": 0.0,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0025719787643291325,
+   "prAuc": 0.006709284495358923,
+   "logLoss": 0.0014291894377918065,
+   "brier": 0.0005562876642306472,
+   "cost": 0.004226313806979108,
+   "simulatedMs": 1.4454576702703126,
+   "attempts": 0.0,
+   "acquisitions": 0.004226313806979108,
+   "failures": 0.0,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 0.0,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 6.206335383118183e-17,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 6.206335383118183e-17,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00669973767776255,
+   "prAuc": 0.01564502131406477,
+   "logLoss": 0.004191483990414788,
+   "brier": 0.0016380440204211838,
+   "cost": 0.0025848561819725073,
+   "simulatedMs": 2.321511092604646,
+   "attempts": 0.0,
+   "acquisitions": 0.0025848561819725073,
+   "failures": 0.0,
+   "timeouts": 0.0025848561819725073
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0021624497010089097,
+   "prAuc": 0.006925251612355042,
+   "logLoss": 0.0017750067445056184,
+   "brier": 0.0006642193311169622,
+   "cost": 0.004514995590826783,
+   "simulatedMs": 5.719264357426018,
+   "attempts": 0.0,
+   "acquisitions": 0.004514995590826783,
+   "failures": 0.0,
+   "timeouts": 0.00451499559082678
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0023214831546226615,
+   "prAuc": 0.009087085633413683,
+   "logLoss": 0.0019480390526566815,
+   "brier": 0.0008545850673028908,
+   "cost": 0.004226313806979047,
+   "simulatedMs": 1.445457670270279,
+   "attempts": 0.0,
+   "acquisitions": 0.004226313806979047,
+   "failures": 0.0,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002458642116572194,
+   "prAuc": 0.005370994213716796,
+   "logLoss": 0.0008476278669813493,
+   "brier": 0.0003513884290493212,
+   "cost": 0.008077403323125808,
+   "simulatedMs": 1.999168176400035,
+   "attempts": 0.009328834894767248,
+   "acquisitions": 0.008077403323125808,
+   "failures": 0.0,
+   "timeouts": 0.003290089870812753
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001965900811259205,
+   "prAuc": 0.0056425680993637565,
+   "logLoss": 0.0007456063401914022,
+   "brier": 0.00041786045189063265,
+   "cost": 0.007751702321999323,
+   "simulatedMs": 1.701170320473306,
+   "attempts": 0.008973761477871404,
+   "acquisitions": 0.007751702321999323,
+   "failures": 0.0,
+   "timeouts": 0.0037862649760860402
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0020191978395872287,
+   "prAuc": 0.005117910974165539,
+   "logLoss": 0.0007826227527322495,
+   "brier": 0.0003522766009101557,
+   "cost": 0.0055568887289272565,
+   "simulatedMs": 1.7918459782795162,
+   "attempts": 0.007124986463058392,
+   "acquisitions": 0.0055568887289272565,
+   "failures": 0.0,
+   "timeouts": 0.004063082816693344
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0026722605836608983,
+   "prAuc": 0.0039091347170962494,
+   "logLoss": 0.0008123601038875966,
+   "brier": 0.00032785568935818506,
+   "cost": 0.0048007201105924845,
+   "simulatedMs": 1.5895087400099326,
+   "attempts": 0.005344894875913604,
+   "acquisitions": 0.0048007201105924845,
+   "failures": 0.0,
+   "timeouts": 0.0034044270379595693
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002301191159486683,
+   "prAuc": 0.005094592126780968,
+   "logLoss": 0.0011874444467367094,
+   "brier": 0.0005081304047134056,
+   "cost": 0.004986401260514839,
+   "simulatedMs": 2.0156275964094648,
+   "attempts": 0.0042414765656301765,
+   "acquisitions": 0.004986401260514839,
+   "failures": 0.0,
+   "timeouts": 0.00483199215108511
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001722292365352308,
+   "prAuc": 0.0010802503469075778,
+   "logLoss": 0.0005092147584474944,
+   "brier": 0.00021388151359402212,
+   "cost": 0.0026915505650914975,
+   "simulatedMs": 1.7306154018544389,
+   "attempts": 0.004026455721725048,
+   "acquisitions": 0.0026915505650914975,
+   "failures": 0.0,
+   "timeouts": 0.0040264557217250425
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0025525272793482183,
+   "prAuc": 0.010091331838990735,
+   "logLoss": 0.0018359072395558544,
+   "brier": 0.0008010984621986206,
+   "cost": 0.004226313806979028,
+   "simulatedMs": 1.4454576702703126,
+   "attempts": 0.0,
+   "acquisitions": 0.004226313806979028,
+   "failures": 0.0,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "repayment-unavailable-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.004815979157691398,
+   "prAuc": 0.005455231365076973,
+   "logLoss": 0.002219128177205936,
+   "brier": 0.000753995945426096,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "repayment-unavailable-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 6.206335383118183e-17,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.006605810117028261,
+   "prAuc": 0.01021577362546434,
+   "logLoss": 0.0032688976430178813,
+   "brier": 0.0011046812324448504,
+   "cost": 0.018188586843348443,
+   "simulatedMs": 12.732010790343802,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0034389448717655497,
+   "prAuc": 0.0031551787461217735,
+   "logLoss": 0.0018386638821433954,
+   "brier": 0.0005520103985972482,
+   "cost": 0.030231371164224943,
+   "simulatedMs": 21.16195981495743,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003127249326732843,
+   "prAuc": 0.007521939538612119,
+   "logLoss": 0.0021719307135342615,
+   "brier": 0.0009085430173567849,
+   "cost": 0.008324588003745298,
+   "simulatedMs": 6.489252969999061,
+   "attempts": 0.009509449491407569,
+   "acquisitions": 0.008324588003745298,
+   "failures": 0.005382642427857613,
+   "timeouts": 0.007046582220314643
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.0025",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003446313426768651,
+   "prAuc": 0.008222845688809741,
+   "logLoss": 0.002438778800499145,
+   "brier": 0.0010589778502244345,
+   "cost": 0.00885465630454421,
+   "simulatedMs": 6.352754990193816,
+   "attempts": 0.01189314565538686,
+   "acquisitions": 0.00885465630454421,
+   "failures": 0.005305482838361474,
+   "timeouts": 0.0061250346433890605
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.005",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.004069180760076833,
+   "prAuc": 0.008735098144854611,
+   "logLoss": 0.0027705745611039294,
+   "brier": 0.0011052596487353577,
+   "cost": 0.003873302097152057,
+   "simulatedMs": 5.328236758355068,
+   "attempts": 0.00833111081473579,
+   "acquisitions": 0.003873302097152057,
+   "failures": 0.002797706291558707,
+   "timeouts": 0.00693461526610443
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.01",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.004623522872535156,
+   "prAuc": 0.00822642675831303,
+   "logLoss": 0.0028825336566959308,
+   "brier": 0.0011200915942321259,
+   "cost": 0.002431277670508077,
+   "simulatedMs": 4.939918096986859,
+   "attempts": 0.008139220698583315,
+   "acquisitions": 0.002431277670508077,
+   "failures": 0.002332804172801909,
+   "timeouts": 0.008373974969518558
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.02",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0038877396214418787,
+   "prAuc": 0.007480157010505457,
+   "logLoss": 0.002422528758021801,
+   "brier": 0.0009276851305244491,
+   "cost": 0.006536507165598908,
+   "simulatedMs": 2.5584739355741415,
+   "attempts": 0.004024615616949951,
+   "acquisitions": 0.006536507165598908,
+   "failures": 0.0016223744220839086,
+   "timeouts": 0.005997118649715515
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.04",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0035236469698081935,
+   "prAuc": 0.0064973179430983345,
+   "logLoss": 0.0020535227763511647,
+   "brier": 0.0008041365946909664,
+   "cost": 0.0007470105028431787,
+   "simulatedMs": 2.044160980348743,
+   "attempts": 0.00303640463153706,
+   "acquisitions": 0.0007470105028431787,
+   "failures": 0.0016674072428714728,
+   "timeouts": 0.002921186973360881
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE c=0.08",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003274813728704155,
+   "prAuc": 0.006653463694922518,
+   "logLoss": 0.0017590344181301093,
+   "brier": 0.0007046649014807487,
+   "cost": 0.0041216082202203096,
+   "simulatedMs": 0.8897497220574073,
+   "attempts": 0.00036514837167013134,
+   "acquisitions": 0.0041216082202203096,
+   "failures": 0.0011287488977066917,
+   "timeouts": 0.0046993564045818064
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "ADAPTIVE selected k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0037585922138585665,
+   "prAuc": 0.007191674103409155,
+   "logLoss": 0.0021989149117983635,
+   "brier": 0.0008680390153061446,
+   "cost": 0.005032241726122023,
+   "simulatedMs": 0.9077135377786597,
+   "attempts": 0.0,
+   "acquisitions": 0.005032241726122023,
+   "failures": 0.001165343164633502,
+   "timeouts": 0.005088355139403239
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "COST_FIRST cost<=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00425196651655772,
+   "prAuc": 0.01145570361484182,
+   "logLoss": 0.0032698597154998017,
+   "brier": 0.0013958999719299388,
+   "cost": 0.008240819808193316,
+   "simulatedMs": 3.7156232403457006,
+   "attempts": 0.004752127528737397,
+   "acquisitions": 0.008240819808193316,
+   "failures": 0.009339151625625309,
+   "timeouts": 0.006746924310700477
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "COST_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0013845392744696898,
+   "prAuc": 0.002377354767584904,
+   "logLoss": 0.0003309698490530713,
+   "brier": 0.00013643825444405663,
+   "cost": 0.008648984811618349,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.008648984811618349,
+   "failures": 0.008648984811618349,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "COST_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001634343810395348,
+   "prAuc": 0.005137569106550514,
+   "logLoss": 0.0010413761905451197,
+   "brier": 0.0004742325856202275,
+   "cost": 0.007556535884113891,
+   "simulatedMs": 2.2218607894963176,
+   "attempts": 0.0,
+   "acquisitions": 0.007556535884113891,
+   "failures": 0.008648984811618349,
+   "timeouts": 0.004691468484729475
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "FIXED_ORDER k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002770623594443567,
+   "prAuc": 0.007282824609834012,
+   "logLoss": 0.002120270793490011,
+   "brier": 0.0008568426640964625,
+   "cost": 0.004070368685336495,
+   "simulatedMs": 1.445457670270279,
+   "attempts": 0.0,
+   "acquisitions": 0.004070368685336495,
+   "failures": 0.0012212117034696968,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "FIXED_ORDER k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002617048415617414,
+   "prAuc": 0.0059650169286764,
+   "logLoss": 0.001971041194021457,
+   "brier": 0.0007915785014249223,
+   "cost": 0.008005553627881665,
+   "simulatedMs": 1.4454576702703126,
+   "attempts": 0.0,
+   "acquisitions": 0.008005553627881665,
+   "failures": 0.008349465865964944,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "FULL_ACQUISITION",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003338246824662611,
+   "prAuc": 0.006852993922283778,
+   "logLoss": 0.0023556960732127995,
+   "brier": 0.0009001896850591441,
+   "cost": 0.008975412229605849,
+   "simulatedMs": 2.483827111734553,
+   "attempts": 0.0,
+   "acquisitions": 0.008975412229605849,
+   "failures": 0.008349465865964944,
+   "timeouts": 0.008418967415644227
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "INITIAL_ONLY",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0,
+   "prAuc": 0.0,
+   "logLoss": 6.206335383118183e-17,
+   "brier": 0.0,
+   "cost": 0.0,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.0,
+   "failures": 0.0,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "LATENCY_FIRST k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0013845392744696898,
+   "prAuc": 0.002377354767584904,
+   "logLoss": 0.0003309698490530713,
+   "brier": 0.00013643825444405663,
+   "cost": 0.008648984811618349,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.008648984811618349,
+   "failures": 0.008648984811618349,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "LATENCY_FIRST k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.001634343810395348,
+   "prAuc": 0.005137569106550514,
+   "logLoss": 0.0010413761905451197,
+   "brier": 0.0004742325856202275,
+   "cost": 0.007556535884113891,
+   "simulatedMs": 2.2218607894963176,
+   "attempts": 0.0,
+   "acquisitions": 0.007556535884113891,
+   "failures": 0.008648984811618349,
+   "timeouts": 0.004691468484729475
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "LATENCY_FIRST time<=400ms",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0013845392744696898,
+   "prAuc": 0.002377354767584904,
+   "logLoss": 0.0003309698490530713,
+   "brier": 0.00013643825444405663,
+   "cost": 0.008648984811618349,
+   "simulatedMs": 0.0,
+   "attempts": 0.0,
+   "acquisitions": 0.008648984811618349,
+   "failures": 0.008648984811618349,
+   "timeouts": 0.0
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "RANDOM k=1",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.00745638244191096,
+   "prAuc": 0.01839984349569151,
+   "logLoss": 0.004684744828665281,
+   "brier": 0.0018764121379698886,
+   "cost": 0.007625493305232646,
+   "simulatedMs": 2.2033833266026663,
+   "attempts": 0.0,
+   "acquisitions": 0.007625493305232646,
+   "failures": 0.005262023269512297,
+   "timeouts": 0.0033935305189015208
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "RANDOM k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0038908931297634017,
+   "prAuc": 0.008688723613518249,
+   "logLoss": 0.002626880663856025,
+   "brier": 0.0010294437762575779,
+   "cost": 0.00708223303000952,
+   "simulatedMs": 4.658422095490431,
+   "attempts": 0.0,
+   "acquisitions": 0.00708223303000952,
+   "failures": 0.0036629610905136983,
+   "timeouts": 0.004060043179238858
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "REPAYMENT_FIRST",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002770623594443567,
+   "prAuc": 0.007282824609834012,
+   "logLoss": 0.002120270793490011,
+   "brier": 0.0008568426640964625,
+   "cost": 0.004070368685336495,
+   "simulatedMs": 1.445457670270279,
+   "attempts": 0.0,
+   "acquisitions": 0.004070368685336495,
+   "failures": 0.0012212117034696968,
+   "timeouts": 0.00422631380697906
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.5",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.002791060109634971,
+   "prAuc": 0.005861783775963535,
+   "logLoss": 0.0018474600183883594,
+   "brier": 0.0007395171674920633,
+   "cost": 0.011747340124470722,
+   "simulatedMs": 4.509279241084317,
+   "attempts": 0.010865053277184115,
+   "acquisitions": 0.011747340124470722,
+   "failures": 0.007287059390995875,
+   "timeouts": 0.006763372670239541
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.6",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0022292402900668594,
+   "prAuc": 0.005467911493662073,
+   "logLoss": 0.001508875843647907,
+   "brier": 0.0006609905246420663,
+   "cost": 0.011112666557793029,
+   "simulatedMs": 2.560479770822286,
+   "attempts": 0.007737993487324538,
+   "acquisitions": 0.011112666557793029,
+   "failures": 0.008571269839800088,
+   "timeouts": 0.00428203251612316
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.65",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0024776427511011313,
+   "prAuc": 0.005536737664573796,
+   "logLoss": 0.0016788858473355797,
+   "brier": 0.0007053049124801315,
+   "cost": 0.009289048377152857,
+   "simulatedMs": 3.143344028103273,
+   "attempts": 0.007608312543073284,
+   "acquisitions": 0.009289048377152857,
+   "failures": 0.00870561050822902,
+   "timeouts": 0.005127028355010962
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.7",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0024332971598004507,
+   "prAuc": 0.0034491250215777252,
+   "logLoss": 0.0013065509582222937,
+   "brier": 0.0005102610956412734,
+   "cost": 0.010146336686122146,
+   "simulatedMs": 2.8485848008969716,
+   "attempts": 0.007979913053766911,
+   "acquisitions": 0.010146336686122146,
+   "failures": 0.008007095618694315,
+   "timeouts": 0.005318033610412913
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.8",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0029197079012379646,
+   "prAuc": 0.005197836276562836,
+   "logLoss": 0.0014134624748565368,
+   "brier": 0.0005842130747547507,
+   "cost": 0.007186063329309,
+   "simulatedMs": 2.5989694985361047,
+   "attempts": 0.004627881151306432,
+   "acquisitions": 0.007186063329309,
+   "failures": 0.004844750245190316,
+   "timeouts": 0.006200358412579446
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "SIMPLE_THRESHOLD h=0.9",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.0021351408309538997,
+   "prAuc": 0.002578802978687621,
+   "logLoss": 0.0006418178240324233,
+   "brier": 0.0002625515465714309,
+   "cost": 0.0030061665018819347,
+   "simulatedMs": 3.1788919453168027,
+   "attempts": 0.006366191566527695,
+   "acquisitions": 0.0030061665018819347,
+   "failures": 0.0012432533982843883,
+   "timeouts": 0.005214888467493345
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configuration": "STATIC_IMPORTANCE k=2",
+  "replicates": 5,
+  "replicateSd": {
+   "rocAuc": 0.003990539980461331,
+   "prAuc": 0.009656682786909575,
+   "logLoss": 0.002731756458291356,
+   "brier": 0.0010510439594445863,
+   "cost": 0.008529397240365225,
+   "simulatedMs": 2.483827111734553,
+   "attempts": 0.0,
+   "acquisitions": 0.008529397240365225,
+   "failures": 0.0012212117034696968,
+   "timeouts": 0.008418967415644227
+  }
+ }
+]

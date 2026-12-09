@@ -1,0 +1,1178 @@
+[
+ {
+  "scenarioId": "billing-unavailable-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9977777777777778,
+    "acquisitions": 0.9977777777777778,
+    "cost": 0.9977777777777778,
+    "simulatedMs": 199.55555555555554,
+    "rocAuc": 0.7716965713015864,
+    "logLoss": 0.43425907297392524
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.002117147793174068,
+    "low": -0.005575850135594118,
+    "high": 0.0011120675260130127
+   },
+   "logLoss": {
+    "difference": 0.0007315076935012765,
+    "low": -0.0011676327560839138,
+    "high": 0.0027478814007792095
+   },
+   "cost": {
+    "difference": -0.0022222222222222365,
+    "low": -0.003777777777777769,
+    "high": -0.000888888888888939
+   },
+   "simulatedMs": {
+    "difference": -0.4444444444444571,
+    "low": -0.75555555555556,
+    "high": -0.17777777777777715
+   },
+   "prAuc": {
+    "difference": -0.0008480945195342704,
+    "low": -0.005291864152260609,
+    "high": 0.003018511722306766
+   },
+   "brier": {
+    "difference": 8.414944760679055e-05,
+    "low": -0.0006077961954938441,
+    "high": 0.0008281430364710591
+   }
+  }
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9997777777777778,
+    "acquisitions": 0.9997777777777778,
+    "cost": 0.9232222222222223,
+    "simulatedMs": 199.95555555555555,
+    "rocAuc": 0.7719684012071771,
+    "logLoss": 0.4341590690486973
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0018453178875833531,
+    "low": -0.005762398993434175,
+    "high": 0.001848063561740837
+   },
+   "logLoss": {
+    "difference": 0.0006315037682733116,
+    "low": -0.0015084846445713076,
+    "high": 0.0028963555887867925
+   },
+   "cost": {
+    "difference": -0.07677777777777772,
+    "low": -0.08199999999999996,
+    "high": -0.07121944444444442
+   },
+   "simulatedMs": {
+    "difference": -0.04444444444445139,
+    "low": -0.13333333333332575,
+    "high": 0.0
+   },
+   "prAuc": {
+    "difference": -0.00025691334666988475,
+    "low": -0.004975076487550079,
+    "high": 0.0038249044697644453
+   },
+   "brier": {
+    "difference": -1.1593447531793588e-05,
+    "low": -0.000751930344133022,
+    "high": 0.0007990936907993128
+   }
+  }
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9793333333333333,
+    "acquisitions": 0.9793333333333333,
+    "cost": 6.709333333333333,
+    "simulatedMs": 195.86666666666667,
+    "rocAuc": 0.7669009813690421,
+    "logLoss": 0.43657938174550237
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 10.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.006912737725718432,
+    "low": -0.012479276405014113,
+    "high": -0.0013262441660315683
+   },
+   "logLoss": {
+    "difference": 0.003051816465078405,
+    "low": -0.00035013152485384447,
+    "high": 0.006412390811258502
+   },
+   "cost": {
+    "difference": -3.2906666666666666,
+    "low": -3.4166722222222226,
+    "high": -3.154183333333333
+   },
+   "simulatedMs": {
+    "difference": -4.133333333333326,
+    "low": -4.978888888888899,
+    "high": -3.333333333333343
+   },
+   "prAuc": {
+    "difference": -0.00029156316264056237,
+    "low": -0.009726114492880977,
+    "high": 0.009991635123948192
+   },
+   "brier": {
+    "difference": 0.0009080312285224823,
+    "low": -0.00034787969692087544,
+    "high": 0.002149495932936201
+   }
+  }
+ },
+ {
+  "scenarioId": "default-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9982222222222222,
+    "acquisitions": 0.9982222222222222,
+    "cost": 0.9982222222222222,
+    "simulatedMs": 199.64444444444445,
+    "rocAuc": 0.7719933476225636,
+    "logLoss": 0.43411164743055586
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0018203714721969355,
+    "low": -0.005191146744489903,
+    "high": 0.0012968749116723632
+   },
+   "logLoss": {
+    "difference": 0.0005840821501318927,
+    "low": -0.001339789060372315,
+    "high": 0.0026874376433351495
+   },
+   "cost": {
+    "difference": -0.001777777777777767,
+    "low": -0.0031111111111110645,
+    "high": -0.0006666666666667043
+   },
+   "simulatedMs": {
+    "difference": -0.3555555555555543,
+    "low": -0.6222222222222342,
+    "high": -0.13333333333332575
+   },
+   "prAuc": {
+    "difference": -0.0005116974704774124,
+    "low": -0.00488752084524881,
+    "high": 0.0033015651437886583
+   },
+   "brier": {
+    "difference": 2.2175918122951943e-05,
+    "low": -0.0006698160251046213,
+    "high": 0.0007725608118563432
+   }
+  }
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.2628888888888889,
+    "acquisitions": 0.2628888888888889,
+    "cost": 0.2628888888888889,
+    "simulatedMs": 52.577777777777776,
+    "rocAuc": 0.691081369758923,
+    "logLoss": 0.4866454680610952
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.6991179865088638,
+    "logLoss": 0.48445985626107735
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.008036616749940828,
+    "low": -0.013433258894072203,
+    "high": -0.0028559977144202615
+   },
+   "logLoss": {
+    "difference": 0.0021856118000178615,
+    "low": 0.0005419403732479566,
+    "high": 0.003871737151137785
+   },
+   "cost": {
+    "difference": -0.737111111111111,
+    "low": -0.7495611111111111,
+    "high": -0.7242222222222222
+   },
+   "simulatedMs": {
+    "difference": -147.42222222222222,
+    "low": -149.9122222222222,
+    "high": -144.84444444444443
+   },
+   "prAuc": {
+    "difference": -0.008658307323558212,
+    "low": -0.013484877565064158,
+    "high": -0.0037884824594305714
+   },
+   "brier": {
+    "difference": 0.0008708352875499148,
+    "low": 0.0003122260220798083,
+    "high": 0.001416755447184559
+   }
+  }
+ },
+ {
+  "scenarioId": "payment-cost-5-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9526666666666667,
+    "acquisitions": 0.9526666666666667,
+    "cost": 0.9553333333333334,
+    "simulatedMs": 190.53333333333333,
+    "rocAuc": 0.7726792306754887,
+    "logLoss": 0.4342730381350936
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.001134488419271773,
+    "low": -0.003000016865368396,
+    "high": 0.0004001642643099767
+   },
+   "logLoss": {
+    "difference": 0.0007454728546696376,
+    "low": -0.00023341046417172106,
+    "high": 0.0019806953083398022
+   },
+   "cost": {
+    "difference": -0.04466666666666663,
+    "low": -0.05155555555555558,
+    "high": -0.03799444444444451
+   },
+   "simulatedMs": {
+    "difference": -9.466666666666669,
+    "low": -10.711111111111109,
+    "high": -8.26666666666668
+   },
+   "prAuc": {
+    "difference": -0.0009403285888052171,
+    "low": -0.003243927961208129,
+    "high": 0.0008119396360326964
+   },
+   "brier": {
+    "difference": 0.00018045628467697195,
+    "low": -0.00015236192755498855,
+    "high": 0.0006059148722337593
+   }
+  }
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9893333333333333,
+    "acquisitions": 0.9693333333333334,
+    "cost": 0.9693333333333334,
+    "simulatedMs": 219.5743111111111,
+    "rocAuc": 0.7719916845282044,
+    "logLoss": 0.43444092978335647
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.4335275652804239
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0018220345665559857,
+    "low": -0.004208151510838299,
+    "high": 0.00020666079334605942
+   },
+   "logLoss": {
+    "difference": 0.0009133645029325121,
+    "low": -0.0003146472062799937,
+    "high": 0.002403810465918068
+   },
+   "cost": {
+    "difference": -0.030666666666666686,
+    "low": -0.034533333333333326,
+    "high": -0.026798888888888876
+   },
+   "simulatedMs": {
+    "difference": 19.574311111111104,
+    "low": 17.37270888888889,
+    "high": 21.954341111111106
+   },
+   "prAuc": {
+    "difference": -0.0009627937301544432,
+    "low": -0.003687071994637686,
+    "high": 0.0012965937239341485
+   },
+   "brier": {
+    "difference": 0.00018967246109897196,
+    "low": -0.00023898281278106866,
+    "high": 0.0007167767990431419
+   }
+  }
+ },
+ {
+  "scenarioId": "payment-unavailable-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.952,
+    "acquisitions": 0.952,
+    "cost": 0.952,
+    "simulatedMs": 190.4,
+    "rocAuc": 0.7727901992128976,
+    "logLoss": 0.43421753983242284
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0010235198818628888,
+    "low": -0.0028476269331159237,
+    "high": 0.000477614712162877
+   },
+   "logLoss": {
+    "difference": 0.0006899745519988731,
+    "low": -0.0002918053671104676,
+    "high": 0.0019064626248701945
+   },
+   "cost": {
+    "difference": -0.04800000000000004,
+    "low": -0.05422777777777773,
+    "high": -0.0417777777777778
+   },
+   "simulatedMs": {
+    "difference": -9.599999999999994,
+    "low": -10.845555555555546,
+    "high": -8.355555555555554
+   },
+   "prAuc": {
+    "difference": -0.0008276028724242268,
+    "low": -0.0031159244008092473,
+    "high": 0.0009527860896870797
+   },
+   "brier": {
+    "difference": 0.00016150509765294752,
+    "low": -0.00017025257506416008,
+    "high": 0.0005894424488666443
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9882222222222222,
+    "acquisitions": 0.9882222222222222,
+    "cost": 1.8126666666666666,
+    "simulatedMs": 197.64444444444445,
+    "rocAuc": 0.7702746256245564,
+    "logLoss": 0.43488093550202866
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 2.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.003539093470204091,
+    "low": -0.00800288032607942,
+    "high": 0.000736016832955705
+   },
+   "logLoss": {
+    "difference": 0.0013533702216046994,
+    "low": -0.0008713847059916887,
+    "high": 0.0038559274195537462
+   },
+   "cost": {
+    "difference": -0.18733333333333335,
+    "low": -0.19911666666666658,
+    "high": -0.17422222222222228
+   },
+   "simulatedMs": {
+    "difference": -2.3555555555555543,
+    "low": -3.0222222222222115,
+    "high": -1.73333333333332
+   },
+   "prAuc": {
+    "difference": -0.0016495321602665314,
+    "low": -0.006523010802856213,
+    "high": 0.0027289879817870683
+   },
+   "brier": {
+    "difference": 0.00022638985210557405,
+    "low": -0.0005499342639589094,
+    "high": 0.0010697342561122236
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.968,
+    "acquisitions": 0.968,
+    "cost": 6.942444444444445,
+    "simulatedMs": 193.6,
+    "rocAuc": 0.7506903992143313,
+    "logLoss": 0.45163082779910246
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 20.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.02312331988042915,
+    "low": -0.03302862328755777,
+    "high": -0.013386389461819833
+   },
+   "logLoss": {
+    "difference": 0.018103262518678498,
+    "low": 0.011876076884428792,
+    "high": 0.02485381135691574
+   },
+   "cost": {
+    "difference": -13.057555555555556,
+    "low": -13.31336111111111,
+    "high": -12.80692777777778
+   },
+   "simulatedMs": {
+    "difference": -6.400000000000006,
+    "low": -7.466666666666669,
+    "high": -5.422222222222217
+   },
+   "prAuc": {
+    "difference": -0.04903103976043699,
+    "low": -0.06751611679334801,
+    "high": -0.031166165857703793
+   },
+   "brier": {
+    "difference": 0.00725872712943712,
+    "low": 0.004752176942267886,
+    "high": 0.00995722256478049
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9835555555555555,
+    "acquisitions": 0.9835555555555555,
+    "cost": 3.916,
+    "simulatedMs": 196.7111111111111,
+    "rocAuc": 0.7684490928250381,
+    "logLoss": 0.4358438782790332
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 5.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.005364626269722339,
+    "low": -0.010520610051164489,
+    "high": -0.0003798553698308897
+   },
+   "logLoss": {
+    "difference": 0.002316312998609238,
+    "low": -0.0003717667309537376,
+    "high": 0.005221933935468056
+   },
+   "cost": {
+    "difference": -1.084,
+    "low": -1.1362388888888888,
+    "high": -1.0299944444444442
+   },
+   "simulatedMs": {
+    "difference": -3.2888888888888914,
+    "low": -4.044444444444451,
+    "high": -2.5766666666666778
+   },
+   "prAuc": {
+    "difference": -0.0035423425012873766,
+    "low": -0.009214578091323616,
+    "high": 0.0014855035101364344
+   },
+   "brier": {
+    "difference": 0.0005947316128180336,
+    "low": -0.0003459025291981638,
+    "high": 0.0016084141202754466
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9982222222222223,
+    "acquisitions": 0.9103555555555556,
+    "cost": 0.9103555555555556,
+    "simulatedMs": 199.64444444444445,
+    "rocAuc": 0.7671884386268001,
+    "logLoss": 0.4382175778550944
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 0.8978666666666666,
+    "cost": 0.8978666666666666,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7688363930924236,
+    "logLoss": 0.43775591706858014
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0016479544656234023,
+    "low": -0.005154423506647218,
+    "high": 0.0015611565028764848
+   },
+   "logLoss": {
+    "difference": 0.0004616607865142841,
+    "low": -0.0014072961684690197,
+    "high": 0.002437776899609636
+   },
+   "cost": {
+    "difference": 0.012488888888888883,
+    "low": 0.010177777777777796,
+    "high": 0.014577777777777778
+   },
+   "simulatedMs": {
+    "difference": -0.3555555555555543,
+    "low": -0.6222222222222342,
+    "high": -0.13333333333332575
+   },
+   "prAuc": {
+    "difference": 0.000110896874105193,
+    "low": -0.004241486470586911,
+    "high": 0.003966088830728387
+   },
+   "brier": {
+    "difference": -5.1210857957684206e-05,
+    "low": -0.0007063007674627993,
+    "high": 0.0006350176038229968
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.998,
+    "acquisitions": 0.7428444444444444,
+    "cost": 0.7428444444444444,
+    "simulatedMs": 199.6,
+    "rocAuc": 0.7525358031240367,
+    "logLoss": 0.44989037959717393
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 0.6960444444444445,
+    "cost": 0.6960444444444445,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7534440533623897,
+    "logLoss": 0.4495234627616161
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0009082502383529478,
+    "low": -0.004863124904669015,
+    "high": 0.002787507456847492
+   },
+   "logLoss": {
+    "difference": 0.00036691683555787333,
+    "low": -0.001529826164511072,
+    "high": 0.0024091181813732563
+   },
+   "cost": {
+    "difference": 0.046799999999999974,
+    "low": 0.04239999999999999,
+    "high": 0.050933333333333344
+   },
+   "simulatedMs": {
+    "difference": -0.4000000000000057,
+    "low": -0.6666666666666572,
+    "high": -0.17777777777777715
+   },
+   "prAuc": {
+    "difference": 0.0008999183620669093,
+    "low": -0.003694943593972361,
+    "high": 0.005177670773408379
+   },
+   "brier": {
+    "difference": -8.114517442793234e-05,
+    "low": -0.0007305005563401223,
+    "high": 0.0005936459250169354
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9951111111111111,
+    "acquisitions": 0.5976444444444444,
+    "cost": 0.5976444444444444,
+    "simulatedMs": 199.0222222222222,
+    "rocAuc": 0.7370044516448147,
+    "logLoss": 0.4607422160200339
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 0.49875555555555556,
+    "cost": 0.49875555555555556,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7371804815805131,
+    "logLoss": 0.4601553857496189
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.00017602993569847402,
+    "low": -0.004651251782854286,
+    "high": 0.004264812006926866
+   },
+   "logLoss": {
+    "difference": 0.0005868302704150396,
+    "low": -0.0015977883309102887,
+    "high": 0.0028788650271246194
+   },
+   "cost": {
+    "difference": 0.09888888888888887,
+    "low": 0.09195555555555554,
+    "high": 0.10533333333333332
+   },
+   "simulatedMs": {
+    "difference": -0.9777777777777885,
+    "low": -1.4222222222222172,
+    "high": -0.5777777777777828
+   },
+   "prAuc": {
+    "difference": 0.00026252375803345054,
+    "low": -0.00488633567275697,
+    "high": 0.005410178915104751
+   },
+   "brier": {
+    "difference": 2.7064500259049717e-05,
+    "low": -0.0007098098861494717,
+    "high": 0.0007671813578190091
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9786666666666667,
+    "acquisitions": 0.9786666666666667,
+    "cost": 0.9786666666666667,
+    "simulatedMs": 6223.822222222222,
+    "rocAuc": 0.7649005369214116,
+    "logLoss": 0.4381794684177058
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 10000.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.00891318217334891,
+    "low": -0.015221901135242726,
+    "high": -0.0030413186852193963
+   },
+   "logLoss": {
+    "difference": 0.00465190313728181,
+    "low": 0.0009929829275635211,
+    "high": 0.008385058659671945
+   },
+   "cost": {
+    "difference": -0.021333333333333315,
+    "low": -0.02556111111111111,
+    "high": -0.01733333333333331
+   },
+   "simulatedMs": {
+    "difference": -3776.177777777778,
+    "low": -3911.9011111111113,
+    "high": -3625.1988888888886
+   },
+   "prAuc": {
+    "difference": -0.004266275983353052,
+    "low": -0.014354062850534591,
+    "high": 0.0062143357285307935
+   },
+   "brier": {
+    "difference": 0.00152298691633998,
+    "low": 0.00016376609023741536,
+    "high": 0.0029407658075172112
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9888888888888889,
+    "acquisitions": 0.9888888888888889,
+    "cost": 0.9888888888888889,
+    "simulatedMs": 862.8444444444444,
+    "rocAuc": 0.7704501107534821,
+    "logLoss": 0.4347924440002028
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 1000.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.003363608341278357,
+    "low": -0.00773713649134285,
+    "high": 0.0007501112055333757
+   },
+   "logLoss": {
+    "difference": 0.001264878719778817,
+    "low": -0.0009887306690946353,
+    "high": 0.0036802857890527126
+   },
+   "cost": {
+    "difference": -0.011111111111111072,
+    "low": -0.014444444444444482,
+    "high": -0.008222222222222242
+   },
+   "simulatedMs": {
+    "difference": -137.15555555555557,
+    "low": -145.77777777777783,
+    "high": -127.73222222222225
+   },
+   "prAuc": {
+    "difference": -0.001518152503531156,
+    "low": -0.0063809491856751995,
+    "high": 0.0028072064879484933
+   },
+   "brier": {
+    "difference": 0.0001996726817478367,
+    "low": -0.0005752518780555126,
+    "high": 0.0010429165368428055
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9844444444444445,
+    "acquisitions": 0.9844444444444445,
+    "cost": 0.9844444444444445,
+    "simulatedMs": 2325.511111111111,
+    "rocAuc": 0.7690062294353365,
+    "logLoss": 0.4355892661992806
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 3000.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0048074896594240135,
+    "low": -0.010018376205457457,
+    "high": -0.00014980245404144578
+   },
+   "logLoss": {
+    "difference": 0.002061700918856657,
+    "low": -0.0005856715870233287,
+    "high": 0.00488898405478078
+   },
+   "cost": {
+    "difference": -0.015555555555555545,
+    "low": -0.019333333333333313,
+    "high": -0.01200000000000001
+   },
+   "simulatedMs": {
+    "difference": -674.488888888889,
+    "low": -708.94,
+    "high": -637.8655555555557
+   },
+   "prAuc": {
+    "difference": -0.003267684594953524,
+    "low": -0.00876041666065569,
+    "high": 0.0017240336652658917
+   },
+   "brier": {
+    "difference": 0.0005324935109123075,
+    "low": -0.0004007662390012795,
+    "high": 0.0015262450782173107
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9871111111111113,
+    "acquisitions": 0.6232,
+    "cost": 0.6232,
+    "simulatedMs": 711.2935111111111,
+    "rocAuc": 0.7314962544534369,
+    "logLoss": 0.46350488809180695
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 0.5047111111111111,
+    "cost": 0.5047111111111111,
+    "simulatedMs": 899.2251111111112,
+    "rocAuc": 0.7331936716392232,
+    "logLoss": 0.4622798639290052
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0016974171857862875,
+    "low": -0.006899168065502416,
+    "high": 0.003299794332847927
+   },
+   "logLoss": {
+    "difference": 0.0012250241628017021,
+    "low": -0.0012496018618023033,
+    "high": 0.003733136704046401
+   },
+   "cost": {
+    "difference": 0.11848888888888887,
+    "low": 0.11097777777777777,
+    "high": 0.12564555555555554
+   },
+   "simulatedMs": {
+    "difference": -187.93159999999997,
+    "low": -196.78358444444444,
+    "high": -178.06045444444445
+   },
+   "prAuc": {
+    "difference": -0.0016745272794384536,
+    "low": -0.00784542983135917,
+    "high": 0.00441434177504265
+   },
+   "brier": {
+    "difference": 0.00030844751054767694,
+    "low": -0.0005474006826844902,
+    "high": 0.001219377620714752
+   }
+  }
+ },
+ {
+  "scenarioId": "repayment-unavailable-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.966,
+    "acquisitions": 0.966,
+    "cost": 0.966,
+    "simulatedMs": 193.2,
+    "rocAuc": 0.7169549602506111,
+    "logLoss": 0.4747436279255446
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 1.0,
+    "simulatedMs": 200.0,
+    "rocAuc": 0.7132385178388375,
+    "logLoss": 0.47801690801527236
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": 0.0037164424117736017,
+    "low": -0.0008610222816501755,
+    "high": 0.008418737253114116
+   },
+   "logLoss": {
+    "difference": -0.0032732800897277703,
+    "low": -0.005739843936358078,
+    "high": -0.0009566626870700459
+   },
+   "cost": {
+    "difference": -0.03400000000000003,
+    "low": -0.039555555555555566,
+    "high": -0.028888888888888853
+   },
+   "simulatedMs": {
+    "difference": -6.800000000000011,
+    "low": -7.911111111111097,
+    "high": -5.7777777777777715
+   },
+   "prAuc": {
+    "difference": 0.017616985876083402,
+    "low": 0.006845753028802713,
+    "high": 0.02747607692323124
+   },
+   "brier": {
+    "difference": -0.0015550407334933292,
+    "low": -0.002537962992417328,
+    "high": -0.0005956350275146267
+   }
+  }
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.982,
+    "acquisitions": 0.982,
+    "cost": 3.734888888888889,
+    "simulatedMs": 2123.4222222222224,
+    "rocAuc": 0.7674422038867662,
+    "logLoss": 0.43684082665886903
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 1.0,
+    "cost": 5.0,
+    "simulatedMs": 3000.0,
+    "rocAuc": 0.7738137190947605,
+    "logLoss": 0.43352756528042397
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.006371515207994283,
+    "low": -0.011738293352695824,
+    "high": -0.001025643736899742
+   },
+   "logLoss": {
+    "difference": 0.003313261378445065,
+    "low": 0.0003328073948500932,
+    "high": 0.006421427563622555
+   },
+   "cost": {
+    "difference": -1.265111111111111,
+    "low": -1.319588888888889,
+    "high": -1.2055500000000001
+   },
+   "simulatedMs": {
+    "difference": -876.5777777777776,
+    "low": -914.4122222222223,
+    "high": -835.37
+   },
+   "prAuc": {
+    "difference": -0.005112125866541195,
+    "low": -0.011645577915264632,
+    "high": 0.0013038917994148101
+   },
+   "brier": {
+    "difference": 0.0010035480019144893,
+    "low": -8.120284338256622e-05,
+    "high": 0.0021374869673419813
+   }
+  }
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "comparison": "equal attempt budget (at most one call)",
+  "configuration": "ADAPTIVE selected k=1",
+  "other": "REPAYMENT_FIRST",
+  "values": {
+   "ADAPTIVE selected k=1": {
+    "attempts": 0.9628888888888889,
+    "acquisitions": 0.4900888888888889,
+    "cost": 0.4900888888888889,
+    "simulatedMs": 785.3523111111111,
+    "rocAuc": 0.7289748313607982,
+    "logLoss": 0.46499844458074097
+   },
+   "REPAYMENT_FIRST": {
+    "attempts": 1.0,
+    "acquisitions": 0.4528888888888889,
+    "cost": 0.4528888888888889,
+    "simulatedMs": 899.2251111111112,
+    "rocAuc": 0.7296457752385321,
+    "logLoss": 0.46417751524925066
+   }
+  },
+  "differences": {
+   "rocAuc": {
+    "difference": -0.0006709438777338983,
+    "low": -0.0044469435976463864,
+    "high": 0.0029571595470647594
+   },
+   "logLoss": {
+    "difference": 0.0008209293314902944,
+    "low": -0.0008936267998059721,
+    "high": 0.002665498269085973
+   },
+   "cost": {
+    "difference": 0.0372,
+    "low": 0.031244444444444453,
+    "high": 0.04315666666666666
+   },
+   "simulatedMs": {
+    "difference": -113.87280000000001,
+    "low": -120.81050111111114,
+    "high": -106.85080888888889
+   },
+   "prAuc": {
+    "difference": -0.000635935147501998,
+    "low": -0.005256326401162199,
+    "high": 0.003615804605940415
+   },
+   "brier": {
+    "difference": 0.00020189775426411317,
+    "low": -0.00037304079719233314,
+    "high": 0.0008268035753176071
+   }
+  }
+ }
+]

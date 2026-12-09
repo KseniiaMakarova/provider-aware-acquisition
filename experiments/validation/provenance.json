@@ -1,0 +1,177 @@
+{
+  "split": "validation",
+  "labelsSha256": "cbd21b4faf1b3b1db7e5f2ab9f0c3869518a2efd1f4155ccabdbe8d52e46461b",
+  "runs": [
+    {
+      "id": "0525763b-fa55-435c-b014-ecbbcf82ca42",
+      "name": "WP-G combined (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "429f5baa59a1daed3044d7900dc62b6b4dfb864cbd355274384e11b94ffdcf10",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T13:54:52.434266Z",
+      "finishedAt": "2026-12-09T14:07:33.958055Z",
+      "scenarios": [
+        "cheap-alternatives-v1",
+        "slow-expensive-repayment-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T14:08:20.562194Z"
+    },
+    {
+      "id": "8b33715f-2ff2-4da7-a420-82c929dd2700",
+      "name": "WP-G cost (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "19890326c02021dba8f31ad1a322cf78c035ea2089d70ba8081b6d1f6def0f55",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T12:26:47.432204Z",
+      "finishedAt": "2026-12-09T12:39:52.385579Z",
+      "scenarios": [
+        "payment-cost-5-v1",
+        "repayment-cost-2-v1",
+        "repayment-cost-20-v1",
+        "repayment-cost-5-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T12:41:34.797151Z"
+    },
+    {
+      "id": "9a31c4db-0263-42e0-9a88-ce843543f65e",
+      "name": "WP-G timeouts (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "afade9e63f78ec41511758a99b6fd4fbe133f537d1e6ae0fae5706b6cbc3de53",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T13:36:51.489214Z",
+      "finishedAt": "2026-12-09T13:51:19.703763Z",
+      "scenarios": [
+        "payment-timeouts-v1",
+        "repayment-timeouts-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T13:54:37.765265Z"
+    },
+    {
+      "id": "a5c342cf-abad-4f9b-a5f1-632b32474823",
+      "name": "WP-G reliability-a (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "61faffd5aebf26281abd1f2cbacaa2357b075c412cbea46f74a7db33d3e84b48",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T13:06:19.783413Z",
+      "finishedAt": "2026-12-09T13:18:56.589443Z",
+      "scenarios": [
+        "repayment-failure-10-v1",
+        "repayment-failure-30-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T13:21:59.217737Z"
+    },
+    {
+      "id": "b552f17d-bf12-4d80-8520-b36279b44f1c",
+      "name": "WP-G availability (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "9f1124ebf1060911bb9a835af0dc3ffe36c3a6d93670ad8fe05a8355673e771a",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T12:54:49.007184Z",
+      "finishedAt": "2026-12-09T13:04:58.570673Z",
+      "scenarios": [
+        "billing-unavailable-v1",
+        "only-billing-available-v1",
+        "payment-unavailable-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T13:06:10.488597Z"
+    },
+    {
+      "id": "bc9595f4-168f-4edc-b962-0c828a099f6a",
+      "name": "WP-G latency (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "c8bd58684393aae733824c3a2ad584a113b0c21f90fc5255a944bac5823f5182",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T12:41:48.258743Z",
+      "finishedAt": "2026-12-09T12:53:09.744175Z",
+      "scenarios": [
+        "repayment-latency-10s-v1",
+        "repayment-latency-1s-v1",
+        "repayment-latency-3s-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T12:54:36.698024Z"
+    },
+    {
+      "id": "d4b07cac-e962-4b2f-a61f-b2bf13c9139b",
+      "name": "WP-G reliability-b (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "9b13b87f689a829a524c472d0a8d8991e37721c8262fb7174e0109e647eb4fa1",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T13:22:20.699264Z",
+      "finishedAt": "2026-12-09T13:35:28.663963Z",
+      "scenarios": [
+        "repayment-failure-50-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T13:36:47.643958Z"
+    },
+    {
+      "id": "e1c84fd9-1555-4303-bc0c-bec29a076f2f",
+      "name": "WP-G original (validation)",
+      "codeVersion": "cc8b2df",
+      "configHash": "02ddf853abe97f0984516aeb964ea2bb45babdcd015feb3b3050d68b72eb40b8",
+      "modelVersion": "mask-hgb-fg-2-d17dd85b",
+      "referenceVersion": "ref-fg-2-60c26635",
+      "featureConfigVersion": "fg-2",
+      "recordCount": 4500,
+      "startedAt": "2026-12-09T12:10:16.337521Z",
+      "finishedAt": "2026-12-09T12:24:03.707603Z",
+      "scenarios": [
+        "costly-repayment-v1",
+        "default-v1",
+        "repayment-unavailable-v1",
+        "unreliable-v1"
+      ],
+      "evaluatorVersion": "eval-v1",
+      "evaluatedAt": "2026-12-09T12:26:40.643605Z"
+    }
+  ],
+  "studyFileSha256": "09f486170c2a3dafdea10549da332dd8b6cf91d65e6eb933a99bd4293080c312",
+  "analysisCode": {
+    "commit": "a867ef95171444becbe7b57e322890bce89a33ec",
+    "uncommittedChanges": false,
+    "scope": "ml-service and config (the analysis code and its configuration)"
+  },
+  "analysisVersion": "study-v1",
+  "matchedThreshold": "SIMPLE_THRESHOLD h=0.65",
+  "thresholdCostMatchedInDefault": true,
+  "notes": {
+    "realProcessingTime": "realProcessingUsMean in the operations table is the real time per unit inside a run. A run caches predictions and value estimates, so the configurations that compute them first pay for all others; it is not comparable between configurations and is not a provider response time. Real performance is measured separately, without the cache.",
+    "subgroups": "Descriptive, not causal; the same records for every strategy compared.",
+    "split": "Validation split only; not a held-out assessment."
+  },
+  "subgroups": {
+    "minimumRecords": 100,
+    "unstableBelowPerClass": 20
+  },
+  "bootstrap": {
+    "samples": 2000,
+    "seed": 20261209
+  }
+}

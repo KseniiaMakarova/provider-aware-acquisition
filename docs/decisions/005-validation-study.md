@@ -1,7 +1,7 @@
 # 005 — Validation study: configurations, scenarios, comparisons and reporting
 
-**Status:** design accepted by the project owner on December 9, 2026. The runs start only after a
-separate go-ahead; results will be added when they are evaluated.
+**Status:** design accepted by the project owner on December 9, 2026; runs approved and completed the
+same day. Results below; their review by the project owner is pending.
 **Scope:** the main comparison on the validation split. It compares the adaptive configuration
 selected in decision 004 with full acquisition and simpler strategies (decision 003) across 21
 provider scenarios. The design was fixed before any of its runs. The study uses the validation split
@@ -157,6 +157,68 @@ matched threshold):
 Label-based metrics are given only for groups of at least 100 records. Smaller groups show their size
 and resource use only. ROC-AUC and PR-AUC are omitted for groups with one outcome class. Estimates
 from groups with fewer than 20 records of either class are flagged as unstable.
+
+## Results (validation split, December 9, 2026)
+
+**Runs and checks.** Code `cc8b2df`, model `mask-hgb-fg-2-d17dd85b`, value reference
+`ref-fg-2-60c26635`, `fg-2`, all 4,500 validation records.
+- All eight runs passed the checks: 6,210,000 units, no failed unit, and a complete evaluation for
+  each. The run IDs are listed in `experiments/validation/study.json` and `provenance.json`.
+- The replicate rule did not trigger in any of the six stochastic scenarios. The largest standard
+  error over replicates was 0.0018, against limits of about 0.004.
+- The runs took 101 minutes, about 2 hours including evaluation, and added 3.5 GB to the database.
+
+**Quality criterion** (selected adaptive configuration against `FULL_ACQUISITION`): met in 19 of the
+21 scenarios, including `default-v1`. It is not met in:
+- `only-billing-available-v1`: ROC-AUC −0.0080 [−0.0134, −0.0029]. The policy buys the only, weak
+  provider for 26% of records.
+- `repayment-cost-20-v1`: ROC-AUC −0.0084 [−0.0158, −0.0005]; log loss +0.0055 [+0.0001, +0.0112]. The
+  cost is 9.36 against 22.00.
+
+In `default-v1`, the mean cost is 1.41 against 3.00, and the simulated time 282 ms against 600 ms.
+
+**Against repayment first** (ROC-AUC difference, paired 95% interval):
+- **Better** in the five scenarios where Repayment History is unreliable or missing:
+  - `repayment-failure-30-v1`: +0.0075;
+  - `repayment-failure-50-v1`: +0.0146;
+  - `repayment-timeouts-v1`: +0.0146;
+  - `repayment-unavailable-v1`: +0.0081;
+  - `unreliable-v1`: +0.0119.
+
+  In all five, the adaptive policy uses more resources: 0.26–0.85 cost units more.
+- **Worse** where the provider is expensive, slow or alone, while using fewer resources:
+  - `repayment-cost-20-v1`: −0.0103, with 10.6 units less cost;
+  - `repayment-latency-10s-v1`: −0.0061, with 2.7 s less time;
+  - `only-billing-available-v1`: −0.0080, with 0.74 units less cost.
+- **No difference shown** in the other 13 scenarios. In most of them repayment first is cheaper; in
+  `default-v1` by 0.41 units.
+
+**Against simple threshold at h = 0.65** (cost-matched in `default-v1`, where the cost difference is
+−0.01 [−0.05, +0.02]):
+- better in 19 scenarios, by +0.010 to +0.024 ROC-AUC;
+- no difference in `repayment-unavailable-v1`;
+- worse in `only-billing-available-v1` (−0.0096).
+
+**Equal attempt budget** (selected configuration with one call, against repayment first): no
+scenario shows a ROC-AUC gain. Repayment first is better in seven scenarios where Repayment History is
+expensive, slow or alone; there the budgeted adaptive policy spends less.
+
+**Context.** In this model, acquiring Repayment History alone gives a slightly higher ROC-AUC (0.7738)
+than acquiring all three groups (0.7719), as in decision 001. Repayment first is therefore a very
+strong baseline, and full acquisition is not an upper bound on quality. In `default-v1`, repayment
+first, fixed order, cost first and latency first with one call behave identically.
+
+**Subgroups** (descriptive):
+- In `default-v1`, Repayment History has the highest expected information gain for 3,941 records.
+  The policy calls it first for 3,940; for 525 it calls Payment History first, and for 8 it stops at
+  once.
+- Where its path differs from repayment first's, the adaptive policy:
+  - gains in `repayment-unavailable-v1`: +0.029 ROC-AUC on 1,650 records;
+  - loses in `repayment-cost-20-v1`: −0.015 on 3,365 records, at 5.8 units against 20.
+
+**Notes.** The per-unit real processing time in the tables includes the run's shared cache, so it is
+not comparable between configurations. Real performance is measured separately. All results are on the
+validation split, so they are not a held-out assessment.
 
 ## After the study
 
