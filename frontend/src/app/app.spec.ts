@@ -56,13 +56,13 @@ describe('routes', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)] });
   });
 
-  it('open the accounts by default and earlier session links as assessments', async () => {
+  it('open the overview by default and earlier session links as assessments', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');
-    expect(router.url).toBe('/accounts');
+    expect(router.url).toBe('/overview');
     await router.navigateByUrl('/?session=s-7');
     expect(router.url).toBe('/assessments/s-7');
     await router.navigateByUrl('/no-such-page');
-    expect(router.url).toBe('/accounts');
+    expect(router.url).toBe('/overview');
   });
 });

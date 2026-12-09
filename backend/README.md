@@ -33,6 +33,7 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `POST /api/v1/scenarios` `{"displayName", "description", "seed", "providers": {...}}` | Create a custom scenario (generated ID); 400 `INVALID_SCENARIO` lists every invalid value in `details` |
 | `DELETE /api/v1/scenarios/{id}` | Delete (archive) a custom scenario; 409 `SCENARIO_PROTECTED` for presets |
 | `GET /api/v1/policies` | Policy presets with their family, version, parameters, budget and key |
+| `GET /api/v1/system` | The served split, the number of records, the feature configuration and the versions the ML service has loaded (from its `/health`; `available: false` if it cannot be reached); no data values |
 | `POST /api/v1/sessions` `{"recordId", "policyId", "scenarioId", "policyParameters", "budget"}` | Start a session with a policy preset (`scenarioId` optional, the default scenario if omitted; `policyParameters` and `budget` optional, e.g. `"budget": {"maxAttempts": 2, "maxCost": 5, "maxSimulatedMs": 1000}`); returns 201 with the initial prediction; 400 `INVALID_POLICY` lists invalid parameters |
 | `GET /api/v1/sessions/{id}` | Session state and history, with the details of every decision and the stop explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |

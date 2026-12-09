@@ -278,8 +278,23 @@ a {
   text-align: right;
 }
 
+.data-table a,
+.plain-table a {
+  text-decoration: none;
+}
+
+.data-table a:hover,
+.plain-table a:hover {
+  text-decoration: underline;
+}
+
 .data-table .mat-mdc-row:hover {
   background: var(--surface-tint);
+}
+
+.data-table .mat-mdc-header-cell,
+.data-table .mat-mdc-cell {
+  padding: 0 var(--s3);
 }
 
 .data-table .mat-mdc-header-cell:first-child,

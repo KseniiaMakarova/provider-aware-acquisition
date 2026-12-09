@@ -1,0 +1,162 @@
+<header class="page-header">
+  <p class="crumb"><a routerLink="/scenarios">Scenarios</a> › New scenario</p>
+  <h1 class="page-title">New scenario</h1>
+  @if (source(); as s) {
+    <p class="page-subtitle" data-testid="source">
+      Starts from the settings of <strong>{{ s.displayName }}</strong
+      >. Change what the scenario should test; a new custom scenario is saved and can be selected
+      right away.
+    </p>
+  }
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert" data-testid="form-error">{{ message }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <section class="card">
+    <h2 class="section-title">Name and description</h2>
+    <div class="row">
+      <mat-form-field appearance="outline" class="name">
+        <mat-label>Name</mat-label>
+        <input
+          matInput
+          formControlName="displayName"
+          [maxlength]="limits.name"
+          data-testid="name"
+        />
+        @if (form.controls.displayName.hasError('required')) {
+          <mat-error>A name is required.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="seed">
+        <mat-label>Seed</mat-label>
+        <input matInput formControlName="seed" inputmode="numeric" data-testid="seed" />
+        <mat-hint>For reproducible random draws</mat-hint>
+        @if (form.controls.seed.invalid) {
+          <mat-error>A whole number.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Description (optional)</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="2"
+        [maxlength]="limits.description"
+        data-testid="description"
+      ></textarea>
+      <mat-hint>What this scenario changes, and why</mat-hint>
+    </mat-form-field>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Providers</h2>
+    <div class="scroll">
+      <table class="plain-table providers" formArrayName="providers" aria-label="Provider settings">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Available</th>
+            <th class="num">Cost (units)</th>
+            <th class="num">Response time (ms)</th>
+            <th class="num">Extra time, up to (ms)</th>
+            <th class="num">Timeout (ms)</th>
+            <th class="num">Fails (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (group of providers.controls; track $index; let i = $index) {
+            <tr [formGroupName]="i" [attr.data-testid]="'provider-' + providerIds()[i]">
+              <td class="strong">{{ providerLabel(providerIds()[i]) }}</td>
+              <td>
+                <mat-checkbox
+                  formControlName="available"
+                  [attr.aria-label]="providerLabel(providerIds()[i]) + ' available'"
+                />
+              </td>
+              <td>
+                <input
+                  class="cell"
+                  type="number"
+                  min="0"
+                  step="any"
+                  formControlName="cost"
+                  data-testid="cost"
+                  aria-label="Cost"
+                />
+              </td>
+              <td>
+                <input
+                  class="cell"
+                  type="number"
+                  min="0"
+                  step="1"
+                  formControlName="latencyMs"
+                  aria-label="Response time in ms"
+                />
+              </td>
+              <td>
+                <input
+                  class="cell"
+                  type="number"
+                  min="0"
+                  step="1"
+                  formControlName="latencyJitterMs"
+                  aria-label="Extra time in ms"
+                />
+              </td>
+              <td>
+                <input
+                  class="cell"
+                  type="number"
+                  min="1"
+                  step="1"
+                  formControlName="timeoutMs"
+                  placeholder="None"
+                  aria-label="Timeout in ms, empty for none"
+                />
+              </td>
+              <td>
+                <input
+                  class="cell"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="any"
+                  formControlName="failurePercent"
+                  aria-label="Failure rate in percent"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (providers.invalid && providers.touched) {
+      <p class="error">
+        Check the highlighted values: costs from 0 to {{ limits.cost }}, times from 0 to
+        {{ limits.latencyMs }} ms, extra time up to {{ limits.jitterMs }} ms, a timeout of at least
+        1 ms or none, failures from 0 to 100%.
+      </p>
+    }
+    <p class="hint">
+      A call takes its response time plus a random extra time up to the given value. With a timeout,
+      a call that takes longer fails. An unavailable provider is never called. Costs are
+      experimental units, not money.
+    </p>
+  </section>
+
+  <div class="footer">
+    <a
+      mat-button
+      [routerLink]="source()?.id && duplicate() ? ['/scenarios', source()!.id] : ['/scenarios']"
+      >Cancel</a
+    >
+    <button mat-flat-button type="submit" [disabled]="busy() || !source()" data-testid="save">
+      Save scenario
+    </button>
+  </div>
+</form>

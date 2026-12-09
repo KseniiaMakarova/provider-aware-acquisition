@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +12,7 @@ import { Subject, debounceTime, forkJoin } from 'rxjs';
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { PolicyInfo, ScenarioInfo, SessionSummary } from '../api/models';
 import { shortStopLabel, strategyLabel } from '../shared/labels';
+import { ScenarioNames } from '../shared/scenario-names';
 
 /** Status filter values of the backend: an assessment is in progress (ACTIVE) or finished (COMPLETED). */
 export const STATUSES = [
@@ -67,9 +68,9 @@ export class AssessmentsPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
-  private readonly scenarioNames = computed(
-    () => new Map(this.scenarios().map((s) => [s.id, s.displayName])),
-  );
+  /** Names of the scenarios in the list, including deleted custom ones. */
+  protected readonly names = new ScenarioNames(this.api);
+  private readonly catalogLoaded = signal(false);
   private readonly currentKeys = computed(() => new Map(this.policies().map((p) => [p.id, p.key])));
 
   /** True if the assessment ran with other settings than the strategy has now (e.g. before a calibration). */
@@ -85,6 +86,8 @@ export class AssessmentsPage {
         next: ({ policies, scenarios }) => {
           this.policies.set(policies);
           this.scenarios.set(scenarios.scenarios);
+          this.names.addCatalog(scenarios.scenarios);
+          this.catalogLoaded.set(true);
         },
         error: (e) => this.error.set(errorMessage(e)),
       });
@@ -92,12 +95,13 @@ export class AssessmentsPage {
       this.account.set(text.trim());
       this.filterChanged();
     });
+    // Scenarios no longer in the catalog (deleted custom ones) are looked up by ID.
+    effect(() => {
+      if (this.catalogLoaded()) {
+        this.names.resolve(this.sessions().map((s) => s.scenarioVersion));
+      }
+    });
     this.load();
-  }
-
-  /** A scenario's display name; scenarios that are no longer selectable keep their ID. */
-  protected scenarioName(id: string): string {
-    return this.scenarioNames().get(id) ?? id;
   }
 
   protected onAccount(event: Event): void {

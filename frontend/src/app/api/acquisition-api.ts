@@ -4,13 +4,17 @@ import { Observable, map } from 'rxjs';
 
 import {
   AdvanceResponse,
+  CreateScenarioRequest,
   CreateSessionRequest,
+  ExperimentRunInfo,
   PolicyInfo,
   ProviderInfo,
   RecordsResponse,
+  ScenarioInfo,
   ScenariosResponse,
   Session,
   SessionListResponse,
+  SystemInfo,
 } from './models';
 
 const BASE = '/api/v1';
@@ -26,6 +30,32 @@ export class AcquisitionApi {
 
   scenarios(): Observable<ScenariosResponse> {
     return this.http.get<ScenariosResponse>(`${BASE}/scenarios`);
+  }
+
+  /** One scenario, also a deleted one (stored results keep referring to it). */
+  scenario(id: string): Observable<ScenarioInfo> {
+    return this.http.get<ScenarioInfo>(`${BASE}/scenarios/${encodeURIComponent(id)}`);
+  }
+
+  createScenario(request: CreateScenarioRequest): Observable<ScenarioInfo> {
+    return this.http.post<ScenarioInfo>(`${BASE}/scenarios`, request);
+  }
+
+  /** Deletes a custom scenario: it can no longer be selected; stored assessments and runs keep their copy. */
+  deleteScenario(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE}/scenarios/${encodeURIComponent(id)}`);
+  }
+
+  /** The served split, record count and versions in use. */
+  system(): Observable<SystemInfo> {
+    return this.http.get<SystemInfo>(`${BASE}/system`);
+  }
+
+  /** Experiment runs, newest first. */
+  experiments(limit: number): Observable<ExperimentRunInfo[]> {
+    return this.http
+      .get<{ experiments: ExperimentRunInfo[] }>(`${BASE}/experiments`, { params: { limit } })
+      .pipe(map((r) => r.experiments));
   }
 
   /** Providers with the features they supply (the same in every scenario). */

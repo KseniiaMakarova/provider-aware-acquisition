@@ -29,6 +29,77 @@ const FEATURES: Record<string, string> = {
   PAY_0: 'Repayment status, latest month',
 };
 
+/** When each strategy family stops, in plain words; a budget can stop any of them earlier. */
+const STOP_RULES: Record<string, string> = {
+  ADAPTIVE: 'When no remaining provider is expected to be worth its price, or when none is left.',
+  FULL_ACQUISITION: 'When every available provider has been called.',
+  FIXED_ORDER: 'At the end of its order.',
+  STATIC_IMPORTANCE: 'At the end of its order.',
+  COST_FIRST: 'When no provider is left to call.',
+  LATENCY_FIRST: 'When no provider is left to call.',
+  RANDOM: 'When no provider is left to call.',
+  SIMPLE_THRESHOLD: 'As soon as the prediction is certain enough, or when no provider is left.',
+  INITIAL_ONLY: 'Immediately: it never calls a provider.',
+};
+
+const PARAMETERS: Record<string, string> = {
+  costWeightBitsPerUnit: 'Price of cost (bits per unit)',
+  latencyWeightBitsPerSecond: 'Price of time (bits per second)',
+  sampleSize: 'Estimation sample (K records)',
+  order: 'Order of providers',
+  seed: 'Random seed',
+  entropyThresholdBits: 'Uncertainty threshold (bits)',
+};
+
+/** The role of a strategy in the study: the proposed one, a baseline, or a reference point. */
+export function strategyRole(id: string): 'Proposed' | 'Baseline' | 'Reference' {
+  if (id === 'ADAPTIVE') {
+    return 'Proposed';
+  }
+  return id === 'FULL_ACQUISITION' || id === 'INITIAL_ONLY' ? 'Reference' : 'Baseline';
+}
+
+export function stopRule(family: string): string {
+  return STOP_RULES[family] ?? '';
+}
+
+export function parameterLabel(name: string): string {
+  return PARAMETERS[name] ?? name;
+}
+
+/** A parameter value in plain words: provider orders as names joined by arrows. */
+export function parameterValue(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.map((v) => providerLabel(String(v))).join(' → ');
+  }
+  return String(value);
+}
+
+/** A budget in plain words, e.g. "At most 1 provider call"; empty if there is none. */
+export function budgetText(
+  budget: {
+    maxAttempts: number | null;
+    maxCost: number | null;
+    maxSimulatedMs: number | null;
+  } | null,
+): string {
+  if (!budget) {
+    return '';
+  }
+  const parts: string[] = [];
+  if (budget.maxAttempts !== null) {
+    parts.push(`at most ${budget.maxAttempts} provider call${budget.maxAttempts === 1 ? '' : 's'}`);
+  }
+  if (budget.maxCost !== null) {
+    parts.push(`a cost of at most ${budget.maxCost} unit${budget.maxCost === 1 ? '' : 's'}`);
+  }
+  if (budget.maxSimulatedMs !== null) {
+    parts.push(`at most ${budget.maxSimulatedMs} ms of simulated time`);
+  }
+  const text = parts.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** "REPAYMENT_HISTORY" -> "Repayment history". */
 export function providerLabel(id: string): string {
   const words = id.toLowerCase().split('_').join(' ');
@@ -73,8 +144,24 @@ export function shortStopLabel(reason: string | null): string {
   return reason === null ? '' : (SHORT_STOP_REASONS[reason] ?? stopReasonLabel(reason));
 }
 
-/** Categories of provider scenarios, in the order they are offered. */
-export const SCENARIO_GROUPS = ['Original', 'Cost', 'Latency', 'Availability', 'Reliability', 'Timeouts', 'Combined', 'Custom'];
+/** Categories of provider scenarios, in the order they are offered: the user's own (custom) ones first. */
+export const SCENARIO_GROUPS = ['Custom', 'Original', 'Cost', 'Latency', 'Availability', 'Reliability', 'Timeouts', 'Combined'];
+
+/**
+ * Scenarios by category, in the order above: custom ones newest first, presets in the backend's order (default
+ * first). Categories without scenarios are left out.
+ */
+export function scenariosByCategory<T extends { id: string; kind: string; createdAt: string }>(
+  scenarios: T[],
+): { name: string; scenarios: T[] }[] {
+  return SCENARIO_GROUPS.map((name) => {
+    const inGroup = scenarios.filter((s) => scenarioGroup(s.id, s.kind) === name);
+    return {
+      name,
+      scenarios: name === 'Custom' ? [...inGroup].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : inGroup,
+    };
+  }).filter((g) => g.scenarios.length > 0);
+}
 
 /** The category of a scenario, from its ID (presets) or its kind (custom scenarios). */
 export function scenarioGroup(id: string, kind: string): string {

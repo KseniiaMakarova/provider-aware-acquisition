@@ -9,7 +9,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 
 import { AcquisitionApi, errorMessage } from '../api/acquisition-api';
 import { PolicyInfo, ScenarioInfo } from '../api/models';
-import { SCENARIO_GROUPS, providerLabel, scenarioGroup, strategyLabel } from '../shared/labels';
+import { providerLabel, scenariosByCategory, strategyLabel } from '../shared/labels';
 
 export interface StartAssessmentData {
   recordId: string;
@@ -38,13 +38,8 @@ export class StartAssessmentDialog {
 
   protected readonly policy = computed(() => this.policies().find((p) => p.id === this.policyId()));
   protected readonly scenario = computed(() => this.scenarios().find((s) => s.id === this.scenarioId()));
-  /** The scenarios by category, in a fixed order of categories. */
-  protected readonly scenarioGroups = computed(() =>
-    SCENARIO_GROUPS.map((name) => ({
-      name,
-      scenarios: this.scenarios().filter((s) => scenarioGroup(s.id, s.kind) === name),
-    })).filter((g) => g.scenarios.length > 0),
-  );
+  /** The scenarios by category: custom ones first (newest first), then the presets. */
+  protected readonly scenarioGroups = computed(() => scenariosByCategory(this.scenarios()));
 
   constructor() {
     forkJoin({ policies: this.api.policies(), scenarios: this.api.scenarios() })
