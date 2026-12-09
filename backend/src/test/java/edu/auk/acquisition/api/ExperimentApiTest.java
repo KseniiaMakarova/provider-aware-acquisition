@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -194,6 +195,65 @@ class ExperimentApiTest extends AdvanceTestSupport {
 			assertThat(body).doesNotContain(config.targetColumn());
 			config.excludedColumns().forEach(c -> assertThat(body).doesNotContain("\"" + c + "\""));
 		}
+	}
+
+	@Test
+	void moreReplicatesKeepTheEarlierOnesAndRandomBudgetsShareOneOrder() throws Exception {
+		fakeEstimates(ExperimentApiTest::gains);
+		String body = """
+				{"name": "replicates", "records": {"mode": "ALL"}, "replicates": REPLICATES,
+				 "scenarioIds": ["unreliable-v1"],
+				 "policies": [{"policyId": "ADAPTIVE"}, {"policyId": "RANDOM", "budget": {"maxAttempts": 1}},
+				              {"policyId": "RANDOM", "budget": {"maxAttempts": 2}}]}
+				""";
+		UUID two = started(body.replace("REPLICATES", "2"));
+		waitFor(two);
+		UUID four = started(body.replace("REPLICATES", "4"));
+		waitFor(four);
+		Map<UnitResult.UnitKey, UnitResult> fewer = new HashMap<>();
+		repository.results(two, ExperimentRepository.ResultFilter.ALL, 0, 1000).forEach(r -> fewer.put(r.key(), r));
+		Map<UnitResult.UnitKey, UnitResult> more = new HashMap<>();
+		repository.results(four, ExperimentRepository.ResultFilter.ALL, 0, 1000).forEach(r -> more.put(r.key(), r));
+
+		// Replicates 1 and 2 have the same simulated outcomes whether the run has 2 or 4 replicates.
+		assertThat(more).hasSize(2 * fewer.size());
+		fewer.forEach((key, r) -> {
+			UnitResult same = more.get(key);
+			assertThat(same.steps()).as("steps of %s", key).isEqualTo(r.steps());
+			assertThat(same.finalProbability()).isEqualTo(r.finalProbability());
+			assertThat(same.simulatedMs()).isEqualTo(r.simulatedMs());
+		});
+		// RANDOM with one call makes the first call of RANDOM with two calls: one order per record and replicate.
+		more.values().stream().filter(r -> r.policyIndex() == 1).forEach(r -> {
+			UnitResult twoCalls = more.get(new UnitResult.UnitKey(2, r.scenarioIndex(), r.recordId(), r.replicate()));
+			assertThat(r.steps()).hasSize(1);
+			assertThat(r.steps().getFirst().providerId()).isEqualTo(twoCalls.steps().getFirst().providerId());
+		});
+	}
+
+	@Test
+	void previewGivesTheExactSizeAndHashWithoutCreatingARun() throws Exception {
+		int before = experiments.list(1000).size();
+		String preview = mvc.perform(post("/api/v1/experiments/preview").contentType(MediaType.APPLICATION_JSON)
+			.content(RUN)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		assertThat(experiments.list(1000)).hasSize(before);
+
+		ExperimentRun run = waitFor(started(RUN));
+		assertThat(((Number) JsonPath.read(preview, "$.totalUnits")).intValue()).isEqualTo(run.totalUnits());
+		assertThat((String) JsonPath.read(preview, "$.configHash")).isEqualTo(run.configHash());
+		assertThat((Integer) JsonPath.read(preview, "$.recordCount")).isEqualTo(run.recordIds().size());
+		assertThat((List<String>) JsonPath.read(preview, "$.policies[*].key"))
+			.containsExactlyElementsOf(run.policies().stream().map(PolicyConfiguration::key).toList());
+		// default-v1: one replicate except RANDOM; unreliable-v1 is stochastic, so every policy gets two.
+		int records = run.recordIds().size();
+		assertThat((List<Integer>) JsonPath.read(preview, "$.scenarios[*].units"))
+			.containsExactly(records * (4 + 2), records * 5 * 2);
+
+		mvc.perform(post("/api/v1/experiments/preview").contentType(MediaType.APPLICATION_JSON)
+			.content(RUN.replace("\"replicates\": 2", "\"replicates\": 0")))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.error").value("INVALID_EXPERIMENT"))
+			.andExpect(jsonPath("$.details").value(hasItem("replicates: must be between 1 and 100")));
 	}
 
 	@Test

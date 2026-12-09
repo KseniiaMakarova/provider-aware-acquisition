@@ -73,6 +73,20 @@ class ExperimentController {
 	/** Validates and queues a run, which starts at once in the background; 409 if another run is active. */
 	@PostMapping
 	ResponseEntity<RunView> create(@RequestBody CreateExperimentRequest request) {
+		ExperimentRun run = experiments.create(toRequest(request));
+		return ResponseEntity.status(HttpStatus.CREATED).body(RunView.of(run, false));
+	}
+
+	/**
+	 * Validates a run request like {@link #create} and returns its exact size and configuration hash,
+	 * without storing or starting anything (also while another run is active).
+	 */
+	@PostMapping("/preview")
+	PreviewView preview(@RequestBody CreateExperimentRequest request) {
+		return PreviewView.of(experiments.plan(toRequest(request)));
+	}
+
+	private static ExperimentRequest toRequest(CreateExperimentRequest request) {
 		List<ExperimentRequest.PolicyRequest> policies = request.policies() == null ? null
 				: request.policies()
 					.stream()
@@ -80,9 +94,33 @@ class ExperimentController {
 							: new ExperimentRequest.PolicyRequest(p.policyId(), p.policyParameters(),
 									p.budget() == null ? null : p.budget().toBudget()))
 					.toList();
-		ExperimentRun run = experiments.create(new ExperimentRequest(request.name(), request.records(), policies,
-				request.scenarioIds(), request.replicates()));
-		return ResponseEntity.status(HttpStatus.CREATED).body(RunView.of(run, false));
+		return new ExperimentRequest(request.name(), request.records(), policies, request.scenarioIds(),
+				request.replicates());
+	}
+
+	record PreviewView(String name, int recordCount, int replicates, long totalUnits, String configHash,
+			List<PreviewPolicy> policies, List<PreviewScenario> scenarios) {
+
+		static PreviewView of(ExperimentService.Plan plan) {
+			List<PreviewPolicy> policies = new ArrayList<>();
+			for (int i = 0; i < plan.policies().size(); i++) {
+				policies.add(new PreviewPolicy(i, plan.policies().get(i).key()));
+			}
+			List<PreviewScenario> scenarios = new ArrayList<>();
+			for (int i = 0; i < plan.scenarios().size(); i++) {
+				ProviderScenario s = plan.scenarios().get(i);
+				scenarios.add(new PreviewScenario(i, s.version(), plan.unitsOf(s)));
+			}
+			return new PreviewView(plan.name(), plan.recordIds().size(), plan.replicates(), plan.units(),
+					plan.configHash(), policies, scenarios);
+		}
+
+	}
+
+	record PreviewPolicy(int index, String key) {
+	}
+
+	record PreviewScenario(int index, String id, long units) {
 	}
 
 	/** Runs, newest first. */

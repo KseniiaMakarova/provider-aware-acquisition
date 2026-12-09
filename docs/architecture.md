@@ -628,6 +628,7 @@ check every value range, and triggers refuse to change or delete stored scenario
 | `GET /api/v1/records?page=&size=&search=` | Records of the served split with their initial information only (no risk score) |
 | `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=` | Stored sessions, newest first, with their outcome so far |
 | `POST /api/v1/experiments` | Start a run: `name`, `records` (`ALL`, `SAMPLE` with size and seed, or `LIST`), `policies` (presets with optional parameters and budget), `scenarioIds`, `replicates` |
+| `POST /api/v1/experiments/preview` | The same request, validated without starting a run: unit count per scenario and in total, configuration hash |
 | `GET /api/v1/experiments`, `GET /api/v1/experiments/{id}` | Runs with configuration, versions and progress |
 | `POST /api/v1/experiments/{id}/cancel`, `/resume` | Stop after the current batch; continue a failed or cancelled run |
 | `GET /api/v1/experiments/{id}/summary` | Cost, simulated time, calls, stop reasons and provider use per policy and scenario |
