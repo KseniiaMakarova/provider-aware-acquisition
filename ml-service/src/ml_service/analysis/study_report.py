@@ -70,6 +70,16 @@ TABLE_METRICS = ("rocAuc", "prAuc", "logLoss", "brier", "cost", "simulatedMs", "
 COMPARED = ("rocAuc", "logLoss", "cost", "simulatedMs", "prAuc", "brier")
 
 
+NOTES = {
+    "realProcessingTime": "realProcessingUsMean in the operations table is the real time per unit inside a run. A run"
+                          " caches predictions and value estimates, so the configurations that compute them first pay for"
+                          " all others; it is not comparable between configurations and is not a provider response time."
+                          " Real performance is measured separately, without the cache.",
+    "subgroups": "Descriptive, not causal; the same records for every strategy compared.",
+    "split": "Validation split only; not a held-out assessment.",
+}
+
+
 class StudyError(ValueError):
     """The study's runs cannot be reported (missing run, configuration, evaluation or threshold)."""
 
@@ -240,7 +250,9 @@ def memberships(view: ScenarioView) -> dict[str, dict[str, list[int]]]:
         for i, r in enumerate(records):
             steps, _ = view.cmp.path(selected, view.index, r, 1)
             path[" > ".join(p for p, _ in steps) or "none"].append(i)
-            same = view.cmp.path(repayment, view.index, r, 1) == view.cmp.path(selected, view.index, r, 1)
+            # The providers called and their outcomes; the stop reasons differ by design (a budget against
+            # an insufficient benefit) and are not part of the path.
+            same = view.cmp.path(repayment, view.index, r, 1)[0] == steps
             agree["same path" if same else "different path"].append(i)
         out["adaptive path"] = dict(sorted(path.items()))
         out["adaptive vs repayment first"] = dict(sorted(agree.items()))
@@ -413,6 +425,7 @@ def assemble(collector: Collector, provenance: dict) -> dict[str, str]:
     files["tables/pareto.json"] = json.dumps(fronts_all, indent=1) + "\n"
     files["provenance.json"] = json.dumps({**provenance, "analysisVersion": ANALYSIS_VERSION,
                                            "matchedThreshold": matched, "thresholdCostMatchedInDefault": in_default,
+                                           "notes": NOTES,
                                            "subgroups": {"minimumRecords": MIN_GROUP,
                                                          "unstableBelowPerClass": UNSTABLE_CLASS},
                                            "bootstrap": {"samples": samples, "seed": seed}}, indent=2) + "\n"
@@ -513,7 +526,9 @@ def main(argv: list[str] | None = None) -> int:
         provenance = {"split": "validation", "labelsSha256": labels_sha, "runs": runs,
                       "studyFileSha256": hashlib.sha256((args.study_dir / "study.json").read_bytes()).hexdigest(),
                       "analysisCode": {"commit": _git("rev-parse", "HEAD"),
-                                       "uncommittedChanges": bool(_git("status", "--porcelain"))}}
+                                       "uncommittedChanges": bool(_git("status", "--porcelain", "--untracked-files=no",
+                                                                          "--", "ml-service", "config")),
+                                       "scope": "ml-service and config (the analysis code and its configuration)"}}
         files = collector.files_with(provenance)
     except (StudyError, EvaluationError) as e:
         print(f"Cannot report: {e}", file=sys.stderr)

@@ -82,6 +82,13 @@ def behavior(label: str, i: int, replicate: int, stochastic: bool) -> tuple[floa
     return WEAK[r] + shift, ["REPAYMENT_HISTORY", "PAYMENT_HISTORY"][:calls], float(calls)
 
 
+def stop_reason(label: str) -> str:
+    """Different strategies stop for different reasons, as in real runs."""
+    if label.startswith("ADAPTIVE"):
+        return "INSUFFICIENT_EXPECTED_BENEFIT"
+    return "BUDGET_EXHAUSTED" if "k=" in label or label == "REPAYMENT_FIRST" else "ALL_PROVIDERS_ACQUIRED"
+
+
 def synthetic_study():
     planned = sm.configurations()
     policies = [as_run_policy(i, p) for i, p in enumerate(planned)]
@@ -101,7 +108,7 @@ def synthetic_study():
                         "initialProbability": P0[r], "finalProbability": float(np.clip(prob, 0.01, 0.99)),
                         "totalCost": cost, "simulatedMs": 200 * len(path), "attempts": len(path),
                         "acquisitions": outcomes.count("SUCCESS"), "failures": outcomes.count("FAILURE"),
-                        "timeouts": 0, "stopReason": "S",
+                        "timeouts": 0, "stopReason": stop_reason(p.label),
                         "steps": [{"providerId": x, "outcome": o} for x, o in zip(path, outcomes)],
                         "firstDecisionEig": first_eig(i) if p.family == "ADAPTIVE" else None})
     run = {"id": "run-study", "name": "synthetic study", "status": "COMPLETED", "datasetSplit": "validation",
@@ -225,6 +232,7 @@ def test_subgroups_are_defined_per_record_and_suppressed_or_flagged_as_required(
     assert set(single["differences"][f"{sm.SELECTED_ADAPTIVE} - FULL_ACQUISITION"]) == {"logLoss"}
     first = {r["group"]: r["records"] for r in default if r["definition"] == "adaptive first call"}
     assert first == {"BILLING_HISTORY": 188, "PAYMENT_HISTORY": 170, "REPAYMENT_HISTORY": 242}
+    # same providers and outcomes count as the same path, although the two stop for different reasons
     agree = {r["group"]: r["records"] for r in default if r["definition"] == "adaptive vs repayment first"}
     assert agree == {"same path": 242, "different path": 358}
 
