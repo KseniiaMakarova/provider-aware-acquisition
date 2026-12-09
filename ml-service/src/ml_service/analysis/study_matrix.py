@@ -337,7 +337,7 @@ def load_study(study_dir: Path = STUDY_DIR) -> dict:
 def save_study(study: dict, study_dir: Path = STUDY_DIR) -> Path:
     study_dir.mkdir(parents=True, exist_ok=True)
     path = study_dir / STUDY_FILE
-    path.write_text(json.dumps(study, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(study, indent=2) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
