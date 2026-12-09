@@ -61,13 +61,18 @@ class SessionController {
 		return ResponseEntity.created(URI.create("/api/v1/sessions/" + body.sessionId())).body(body);
 	}
 
-	/** Sessions, newest first, one page at a time; optionally of one policy, scenario, status or record. */
+	/**
+	 * Sessions, newest first, one page at a time; optionally of one policy, scenario, status or record, or of records
+	 * whose ID contains {@code search}.
+	 */
 	@GetMapping
 	SessionListResponse list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
 			@RequestParam(required = false) String policyId, @RequestParam(required = false) String scenarioId,
-			@RequestParam(required = false) String status, @RequestParam(required = false) String recordId) {
+			@RequestParam(required = false) String status, @RequestParam(required = false) String recordId,
+			@RequestParam(required = false) String search) {
 		Paging paging = Paging.of(page, size);
-		SessionSummary.Filter filter = new SessionSummary.Filter(policyId, scenarioId, status, recordId);
+		SessionSummary.Filter filter = new SessionSummary.Filter(policyId, scenarioId, status, recordId,
+				search == null || search.isBlank() ? null : search.strip());
 		return new SessionListResponse(paging.page(), paging.size(), sessions.count(filter),
 				sessions.list(filter, paging.offset(), paging.size()));
 	}

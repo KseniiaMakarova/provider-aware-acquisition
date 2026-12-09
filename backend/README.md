@@ -37,7 +37,7 @@ sources) starts the backend with a temporary PostgreSQL container instead of the
 | `GET /api/v1/sessions/{id}` | Session state and history, with the details of every decision and the stop explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
 | `GET /api/v1/records?page=&size=&search=` | Records of the served split with their initial information only |
-| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=` | Stored sessions, newest first |
+| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=&search=` | Stored sessions, newest first; `recordId` matches one record exactly, `search` keeps record IDs that contain it (as in `/records`) |
 | `POST /api/v1/experiments` | Start a batch run (records, policies, scenarios, replicates); 409 `EXPERIMENT_IN_PROGRESS` while another runs |
 | `POST /api/v1/experiments/preview` | Validate the same request and return its exact unit count (per scenario) and configuration hash, without starting a run |
 | `GET /api/v1/experiments[/{id}]`, `POST /{id}/cancel`, `POST /{id}/resume` | Runs and their progress; cancel or resume |

@@ -81,6 +81,17 @@ class RecordAndSessionListApiTest extends AdvanceTestSupport {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.sessions[0].id").value(second))
 			.andExpect(jsonPath("$.sessions[0].policyId").value("REPAYMENT_FIRST"));
+		// recordId matches exactly; search keeps IDs that contain the text, like the record list.
+		mvc.perform(get("/api/v1/sessions").param("recordId", "10")).andExpect(jsonPath("$.total").value(0));
+		String found = mvc.perform(get("/api/v1/sessions").param("search", "02").param("size", "200"))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		List<String> foundIds = JsonPath.read(found, "$.sessions[*].id");
+		List<String> foundRecords = JsonPath.read(found, "$.sessions[*].recordId");
+		assertThat(foundIds).contains(second).doesNotContain(first);
+		assertThat(foundRecords).allSatisfy(id -> assertThat(id).contains("02"));
 		mvc.perform(get("/api/v1/sessions").param("size", "500")).andExpect(status().isBadRequest());
 	}
 

@@ -627,7 +627,7 @@ check every value range, and triggers refuse to change or delete stored scenario
 | `GET /api/v1/sessions/{id}` | Observed values and mask, provider characteristics, acquired and remaining providers, predictions, steps with decision details, totals, stop reason and explanation |
 | `POST /api/v1/sessions/{id}/advance` | One decision: `ACQUIRED`, `PROVIDER_FAILED` or `STOPPED`, with its reason and details |
 | `GET /api/v1/records?page=&size=&search=` | Records of the served split with their initial information only (no risk score) |
-| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=` | Stored sessions, newest first, with their outcome so far |
+| `GET /api/v1/sessions?page=&size=&policyId=&scenarioId=&status=&recordId=&search=` | Stored sessions, newest first, with their outcome so far; `recordId` exact, `search` keeps record IDs that contain it |
 | `POST /api/v1/experiments` | Start a run: `name`, `records` (`ALL`, `SAMPLE` with size and seed, or `LIST`), `policies` (presets with optional parameters and budget), `scenarioIds`, `replicates` |
 | `POST /api/v1/experiments/preview` | The same request, validated without starting a run: unit count per scenario and in total, configuration hash |
 | `GET /api/v1/experiments`, `GET /api/v1/experiments/{id}` | Runs with configuration, versions and progress |

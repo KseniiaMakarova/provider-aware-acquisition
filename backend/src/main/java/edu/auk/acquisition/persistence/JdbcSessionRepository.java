@@ -313,6 +313,9 @@ class JdbcSessionRepository implements SessionRepository {
 		if (f.recordId() != null) {
 			conditions.add("s.record_id = :recordId");
 		}
+		if (f.search() != null) {
+			conditions.add("strpos(s.record_id, :search) > 0");
+		}
 		return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
 	}
 
@@ -329,6 +332,9 @@ class JdbcSessionRepository implements SessionRepository {
 		}
 		if (f.recordId() != null) {
 			params.put("recordId", f.recordId());
+		}
+		if (f.search() != null) {
+			params.put("search", f.search());
 		}
 		return params;
 	}

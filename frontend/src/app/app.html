@@ -1,8 +1,44 @@
-<header class="app-header">
-  <h1>{{ title() }}</h1>
-  <span class="subtitle">Adaptive information acquisition from simulated providers</span>
-</header>
+<mat-sidenav-container class="shell">
+  <mat-sidenav #nav class="nav" [mode]="narrow() ? 'over' : 'side'" [opened]="!narrow()">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">PA</span>
+      <span>
+        <span class="name">{{ title }}</span>
+        <span class="tagline">Decision support with simulated providers</span>
+      </span>
+    </div>
+    <mat-nav-list aria-label="Sections" class="sections">
+      @for (section of sections; track section.path) {
+        <a
+          mat-list-item
+          [routerLink]="section.path"
+          routerLinkActive="active"
+          #active="routerLinkActive"
+          [activated]="active.isActive"
+          [attr.aria-current]="active.isActive ? 'page' : null"
+          (click)="narrow() && nav.close()"
+          >{{ section.label }}</a
+        >
+      }
+    </mat-nav-list>
+  </mat-sidenav>
 
-<main class="app-main">
-  <router-outlet />
-</main>
+  <mat-sidenav-content>
+    @if (narrow()) {
+      <div class="topbar">
+        <button mat-button type="button" (click)="nav.toggle()" aria-label="Open the navigation">
+          Menu
+        </button>
+        <span class="topbar-name">{{ title }}</span>
+      </div>
+    }
+    @if (split() === 'test') {
+      <div class="final-evaluation" role="alert" data-testid="final-evaluation">
+        Final evaluation mode: the backend serves the test data.
+      </div>
+    }
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
