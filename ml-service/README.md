@@ -34,6 +34,11 @@ and indirect, are pinned in `requirements.txt` (runtime) and `requirements-dev.t
 | `python -m ml_service.evaluation evaluate --run <id>` | Label-based metrics of a completed validation run (ROC-AUC, PR-AUC, log loss, Brier with paired bootstrap intervals); writes `experiments/<id>/evaluation.json` and stores the aggregates in the backend (`--backend`, `--samples`) |
 | `python -m ml_service.evaluation watch` | Evaluates every completed validation run that has no evaluation yet (the `evaluator` container) |
 | `python -m ml_service.analysis.reference_bias` | Diagnostic only: compares EIG from size-matched training references with a validation reference, separating sample variability from a possible in-sample effect (`--records`, `--subsets`, `--sample-size`) |
+| `python -m ml_service.analysis.adaptive_diagnostics` | Diagnostics of the adaptive policy on all validation records: calibration of EIG, sensitivity to K, one-step lookahead and estimator runtime per K (decision 004) |
+| `python -m ml_service.analysis.select_adaptive` | Selection of the final adaptive configuration from validation runs: `sensitivity`, `select-k`, `f3-request`, `select` (decision 004) |
+| `python -m ml_service.analysis.study_matrix` | The validation study (decision 005): `plan [--preview]` lists its runs and units; the cost-only threshold check; the replicate rule |
+| `python -m ml_service.analysis.study_runner` | Runs the validation study one run at a time (only with `--confirm`): checks the commit and the preview before each run, the results, versions and evaluation after it, applies the replicate rule, and stops at the first problem |
+| `python -m ml_service.analysis.study_report` | Tables, SVG figures and provenance of the validation study from its evaluated runs, written to `experiments/validation/` (aggregates only) |
 | `python -m ml_service.inference` | Starts the prediction service on http://127.0.0.1:8000 (`--host`, `--port` to change; `--workers N` or `ML_WORKERS` for several worker processes, used by Docker Compose for parallel experiment units) |
 
 Use the virtual environment's Python (`.venv\Scripts\python` or `.venv/bin/python`). Training is

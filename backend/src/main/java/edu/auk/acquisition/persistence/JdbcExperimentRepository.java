@@ -54,6 +54,9 @@ class JdbcExperimentRepository implements ExperimentRepository {
 	private static final TypeReference<List<UnitResult.StepTrace>> STEPS = new TypeReference<>() {
 	};
 
+	private static final TypeReference<LinkedHashMap<String, Double>> EIG = new TypeReference<>() {
+	};
+
 	private static final String EVALUATED =
 			"EXISTS (SELECT 1 FROM experiment_evaluation e WHERE e.run_id = r.id) AS evaluated";
 
@@ -196,8 +199,8 @@ class JdbcExperimentRepository implements ExperimentRepository {
 		int[] inserted = template.batchUpdate("""
 				INSERT INTO experiment_result (run_id, policy_index, scenario_index, record_id, replicate, status,
 				    initial_probability, final_probability, total_cost, simulated_ms, attempts, acquisitions, failures,
-				    timeouts, stop_reason, steps, execution_us, error)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?)
+				    timeouts, stop_reason, steps, execution_us, error, first_decision_eig)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, CAST(? AS jsonb))
 				ON CONFLICT DO NOTHING
 				""", new BatchPreparedStatementSetter() {
 
@@ -222,6 +225,7 @@ class JdbcExperimentRepository implements ExperimentRepository {
 				ps.setString(16, r.steps() == null ? null : JSON.writeValueAsString(r.steps()));
 				ps.setObject(17, r.executionUs(), Types.BIGINT);
 				ps.setString(18, r.error());
+				ps.setString(19, r.firstDecisionEig() == null ? null : JSON.writeValueAsString(r.firstDecisionEig()));
 			}
 
 			@Override
@@ -430,6 +434,7 @@ class JdbcExperimentRepository implements ExperimentRepository {
 
 	private static UnitResult mapResult(ResultSet rs) throws SQLException {
 		String steps = rs.getString("steps");
+		String firstEig = rs.getString("first_decision_eig");
 		BigDecimal cost = rs.getBigDecimal("total_cost");
 		return new UnitResult(rs.getInt("policy_index"), rs.getInt("scenario_index"), rs.getString("record_id"),
 				rs.getInt("replicate"), UnitResult.Status.valueOf(rs.getString("status")),
@@ -437,8 +442,8 @@ class JdbcExperimentRepository implements ExperimentRepository {
 				cost == null ? null : cost.stripTrailingZeros(), (Long) rs.getObject("simulated_ms"),
 				(Integer) rs.getObject("attempts"), (Integer) rs.getObject("acquisitions"),
 				(Integer) rs.getObject("failures"), (Integer) rs.getObject("timeouts"), rs.getString("stop_reason"),
-				steps == null ? null : JSON.readValue(steps, STEPS), (Long) rs.getObject("execution_us"),
-				rs.getString("error"));
+				steps == null ? null : JSON.readValue(steps, STEPS), firstEig == null ? null : JSON.readValue(firstEig, EIG),
+				(Long) rs.getObject("execution_us"), rs.getString("error"));
 	}
 
 	private static OffsetDateTime utc(Instant instant) {

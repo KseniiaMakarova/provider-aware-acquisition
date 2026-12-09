@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="760" height="480" fill="#ffffff"/>
+<text x="72" y="22" font-size="15" font-weight="bold">payment-cost-5-v1: ROC-AUC against mean simulated time</text>
+<line x1="94.2" y1="40" x2="94.2" y2="424" stroke="#e5e5e5"/>
+<text x="94.2" y="440" text-anchor="middle">0</text>
+<line x1="242.1" y1="40" x2="242.1" y2="424" stroke="#e5e5e5"/>
+<text x="242.1" y="440" text-anchor="middle">200</text>
+<line x1="389.9" y1="40" x2="389.9" y2="424" stroke="#e5e5e5"/>
+<text x="389.9" y="440" text-anchor="middle">400</text>
+<line x1="537.8" y1="40" x2="537.8" y2="424" stroke="#e5e5e5"/>
+<text x="537.8" y="440" text-anchor="middle">600</text>
+<line x1="72" y1="334.0" x2="560" y2="334.0" stroke="#e5e5e5"/>
+<text x="66" y="338.0" text-anchor="end">0.7</text>
+<line x1="72" y1="243.4" x2="560" y2="243.4" stroke="#e5e5e5"/>
+<text x="66" y="247.4" text-anchor="end">0.725</text>
+<line x1="72" y1="152.8" x2="560" y2="152.8" stroke="#e5e5e5"/>
+<text x="66" y="156.8" text-anchor="end">0.75</text>
+<line x1="72" y1="62.2" x2="560" y2="62.2" stroke="#e5e5e5"/>
+<text x="66" y="66.2" text-anchor="end">0.775</text>
+<rect x="72" y="40" width="488" height="384" fill="none" stroke="#333333"/>
+<text x="316.0" y="466" text-anchor="middle">mean simulated time (ms)</text>
+<text transform="translate(18 232.0) rotate(-90)" text-anchor="middle">ROC-AUC (validation)</text>
+<polyline points="94.2,397.5 136.3,356.3 176.6,117.4 200.8,80.4 213.8,78.4 227.8,70.7 235.1,70.6 242.1,66.5 242.1,66.5 242.1,66.5 242.1,66.5" fill="none" stroke="#333333" stroke-dasharray="4 3"/>
+<circle cx="537.8" cy="73.5" r="5" fill="#CC79A7" stroke="#ffffff"><title>FULL_ACQUISITION: 600, 0.771864</title></circle>
+<circle cx="94.2" cy="397.5" r="5" fill="#56B4E9" stroke="#000000" stroke-width="2"><title>INITIAL_ONLY: 0, 0.682483</title></circle>
+<circle cx="242.1" cy="66.5" r="5" fill="#000000" stroke="#000000" stroke-width="2"><title>REPAYMENT_FIRST: 200, 0.773814</title></circle>
+<circle cx="389.9" cy="69.0" r="5" fill="#0072B2" stroke="#ffffff"><title>STATIC_IMPORTANCE k=2: 400, 0.773116</title></circle>
+<circle cx="242.1" cy="66.5" r="5" fill="#009E73" stroke="#000000" stroke-width="2"><title>FIXED_ORDER k=1: 200, 0.773814</title></circle>
+<circle cx="389.9" cy="70.9" r="5" fill="#009E73" stroke="#ffffff"><title>FIXED_ORDER k=2: 400, 0.772582</title></circle>
+<circle cx="242.1" cy="66.5" r="5" fill="#E69F00" stroke="#000000" stroke-width="2"><title>COST_FIRST k=1: 200, 0.773814</title></circle>
+<circle cx="389.9" cy="70.9" r="5" fill="#E69F00" stroke="#ffffff"><title>COST_FIRST k=2: 400, 0.772582</title></circle>
+<circle cx="389.9" cy="70.9" r="5" fill="#E69F00" stroke="#ffffff"><title>COST_FIRST cost&lt;=2: 400, 0.772582</title></circle>
+<circle cx="242.1" cy="66.5" r="5" fill="#D55E00" stroke="#000000" stroke-width="2"><title>LATENCY_FIRST k=1: 200, 0.773814</title></circle>
+<circle cx="389.9" cy="70.9" r="5" fill="#D55E00" stroke="#ffffff"><title>LATENCY_FIRST k=2: 400, 0.772582</title></circle>
+<circle cx="389.9" cy="70.9" r="5" fill="#D55E00" stroke="#ffffff"><title>LATENCY_FIRST time&lt;=400ms: 400, 0.772582</title></circle>
+<circle cx="242.1" cy="221.4" r="5" fill="#F0E442" stroke="#ffffff"><title>RANDOM k=1: 200, 0.731076</title></circle>
+<circle cx="389.9" cy="122.8" r="5" fill="#F0E442" stroke="#ffffff"><title>RANDOM k=2: 400, 0.758279</title></circle>
+<circle cx="403.2" cy="109.8" r="5" fill="#999999" stroke="#ffffff"><title>SIMPLE_THRESHOLD h=0.5: 417.956, 0.761867</title></circle>
+<circle cx="339.0" cy="144.0" r="5" fill="#999999" stroke="#ffffff"><title>SIMPLE_THRESHOLD h=0.6: 331.111, 0.752436</title></circle>
+<circle cx="304.7" cy="149.8" r="5" fill="#999999" stroke="#ffffff"><title>SIMPLE_THRESHOLD h=0.65: 284.667, 0.750835</title></circle>
+<circle cx="275.5" cy="175.9" r="5" fill="#999999" stroke="#ffffff"><title>SIMPLE_THRESHOLD h=0.7: 245.289, 0.743619</title></circle>
+<circle cx="203.1" cy="228.9" r="5" fill="#999999" stroke="#ffffff"><title>SIMPLE_THRESHOLD h=0.8: 147.333, 0.729008</title></circle>
+<circle cx="136.3" cy="356.3" r="5" fill="#999999" stroke="#000000" stroke-width="2"><title>SIMPLE_THRESHOLD h=0.9: 56.9333, 0.693864</title></circle>
+<circle cx="465.6" cy="71.5" r="5" fill="#0072B2" stroke="#ffffff"><title>ADAPTIVE c=0: 502.356, 0.772437</title></circle>
+<circle cx="285.0" cy="69.1" r="5" fill="#0072B2" stroke="#ffffff"><title>ADAPTIVE c=0.0025: 258.133, 0.773079</title></circle>
+<circle cx="248.3" cy="67.0" r="5" fill="#0072B2" stroke="#ffffff"><title>ADAPTIVE c=0.005: 208.444, 0.773673</title></circle>
+<circle cx="227.8" cy="70.7" r="5" fill="#0072B2" stroke="#000000" stroke-width="2"><title>ADAPTIVE c=0.01: 180.756, 0.772656</title></circle>
+<circle cx="213.8" cy="78.4" r="5" fill="#0072B2" stroke="#000000" stroke-width="2"><title>ADAPTIVE c=0.02: 161.733, 0.770534</title></circle>
+<circle cx="200.8" cy="80.4" r="5" fill="#0072B2" stroke="#000000" stroke-width="2"><title>ADAPTIVE c=0.04: 144.178, 0.769979</title></circle>
+<circle cx="176.6" cy="117.4" r="5" fill="#0072B2" stroke="#000000" stroke-width="2"><title>ADAPTIVE c=0.08: 111.467, 0.759767</title></circle>
+<circle cx="235.1" cy="70.6" r="5" fill="#0072B2" stroke="#000000" stroke-width="2"><title>ADAPTIVE selected k=1: 190.533, 0.772679</title></circle>
+<circle cx="576" cy="48" r="5" fill="#0072B2"/>
+<text x="586" y="52">ADAPTIVE</text>
+<circle cx="576" cy="66" r="5" fill="#E69F00"/>
+<text x="586" y="70">COST_FIRST</text>
+<circle cx="576" cy="84" r="5" fill="#009E73"/>
+<text x="586" y="88">FIXED_ORDER</text>
+<circle cx="576" cy="102" r="5" fill="#CC79A7"/>
+<text x="586" y="106">FULL_ACQUISITION</text>
+<circle cx="576" cy="120" r="5" fill="#56B4E9"/>
+<text x="586" y="124">INITIAL_ONLY</text>
+<circle cx="576" cy="138" r="5" fill="#D55E00"/>
+<text x="586" y="142">LATENCY_FIRST</text>
+<circle cx="576" cy="156" r="5" fill="#F0E442"/>
+<text x="586" y="160">RANDOM</text>
+<circle cx="576" cy="174" r="5" fill="#000000"/>
+<text x="586" y="178">REPAYMENT_FIRST</text>
+<circle cx="576" cy="192" r="5" fill="#999999"/>
+<text x="586" y="196">SIMPLE_THRESHOLD</text>
+<circle cx="576" cy="210" r="5" fill="#0072B2"/>
+<text x="586" y="214">STATIC_IMPORTANCE</text>
+<line x1="571" y1="238" x2="581" y2="238" stroke="#333333" stroke-dasharray="4 3"/>
+<text x="586" y="242">Pareto front</text>
+</svg>

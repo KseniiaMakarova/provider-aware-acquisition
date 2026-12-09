@@ -84,12 +84,25 @@ public class ExperimentService {
 	}
 
 	/**
-	 * Validates and stores a run, then starts it in the background.
+	 * A validated run request: what {@link #create} would store, with its exact unit count, configuration
+	 * hash and the code version this backend records with its runs.
+	 */
+	public record Plan(String name, List<String> recordIds, List<PolicyConfiguration> policies,
+			List<ProviderScenario> scenarios, int replicates, long units, String configHash, String codeVersion) {
+
+		/** Units of one scenario over all policies, by the same rule as {@link #totalUnits}. */
+		public long unitsOf(ProviderScenario scenario) {
+			return totalUnits(recordIds.size(), policies, List.of(scenario), replicates);
+		}
+
+	}
+
+	/**
+	 * Validates a run request exactly as {@link #create} does, without storing or starting anything.
 	 *
 	 * @throws InvalidExperimentException listing every problem
-	 * @throws ExperimentExceptions.ExperimentInProgressException if another run is queued or running
 	 */
-	public ExperimentRun create(ExperimentRequest request) {
+	public Plan plan(ExperimentRequest request) {
 		List<String> problems = new ArrayList<>();
 		String name = request.name() == null ? "" : request.name().strip();
 		if (name.isEmpty() || name.length() > 200) {
@@ -113,14 +126,26 @@ public class ExperimentService {
 		if (!problems.isEmpty()) {
 			throw new InvalidExperimentException(problems);
 		}
-		ExperimentRun run = new ExperimentRun(UUID.randomUUID(), name, ExperimentRun.Status.QUEUED, records.split(),
-				records.accessMode(), request.records(), recordIds, replicates, configurations, snapshots,
-				config.version(), null, null, properties.codeVersion(),
-				configHash(records.split(), recordIds, configurations, snapshots, replicates), (int) units, 0, 0, false,
-				null, clock.instant(), null, null);
+		return new Plan(name, recordIds, configurations, snapshots, replicates, units,
+				configHash(records.split(), recordIds, configurations, snapshots, replicates), properties.codeVersion());
+	}
+
+	/**
+	 * Validates and stores a run, then starts it in the background.
+	 *
+	 * @throws InvalidExperimentException listing every problem
+	 * @throws ExperimentExceptions.ExperimentInProgressException if another run is queued or running
+	 */
+	public ExperimentRun create(ExperimentRequest request) {
+		Plan plan = plan(request);
+		ExperimentRun run = new ExperimentRun(UUID.randomUUID(), plan.name(), ExperimentRun.Status.QUEUED,
+				records.split(), records.accessMode(), request.records(), plan.recordIds(), plan.replicates(),
+				plan.policies(), plan.scenarios(), config.version(), null, null, plan.codeVersion(),
+				plan.configHash(), (int) plan.units(), 0, 0, false, null, clock.instant(), null, null);
 		repository.insert(run);
 		log.info("Experiment {} '{}' queued: {} records, {} policies, {} scenarios, {} replicates, {} units", run.id(),
-				name, recordIds.size(), configurations.size(), snapshots.size(), replicates, units);
+				plan.name(), plan.recordIds().size(), plan.policies().size(), plan.scenarios().size(), plan.replicates(),
+				plan.units());
 		runner.start(run.id());
 		return run;
 	}

@@ -49,5 +49,6 @@ dist/
 coverage/
 npm-debug.log*
 
-# Evaluation outputs (experiments/<run id>/); final aggregate results are added explicitly.
-/experiments/
+# Evaluation outputs (experiments/<run id>/); the validation study's aggregate results are tracked.
+/experiments/*
+!/experiments/validation/

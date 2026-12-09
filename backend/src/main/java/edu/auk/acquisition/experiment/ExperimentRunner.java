@@ -2,7 +2,9 @@ package edu.auk.acquisition.experiment;
 
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
@@ -273,7 +275,26 @@ public class ExperimentRunner {
 		return new UnitResult(key.policyIndex(), key.scenarioIndex(), key.recordId(), key.replicate(),
 				UnitResult.Status.OK, predictions.getFirst().probability(), history.latestPrediction().probability(),
 				s.totalCost(), s.accumulatedSimulatedMs(), steps.size(), acquisitions, failures, timeouts, s.stopReason(),
-				steps, executionUs, null);
+				steps, firstDecisionEig(history), executionUs, null);
+	}
+
+	/**
+	 * Expected information gain of every provider estimated at the unit's first decision: the decision of
+	 * the first call, or the stop decision if the session stopped before any call. Unavailable or
+	 * infeasible providers are not estimated and do not appear. {@code null} if nothing was estimated.
+	 */
+	static Map<String, Double> firstDecisionEig(SessionHistory history) {
+		DecisionDetails first = history.steps().isEmpty() ? history.session().stopDecision()
+				: history.steps().getFirst().decisionDetails();
+		if (first == null) {
+			return null;
+		}
+		Map<String, Double> eig = new LinkedHashMap<>();
+		first.candidates()
+			.stream()
+			.filter(c -> c.expectedInformationGainBits() != null)
+			.forEach(c -> eig.put(c.providerId(), c.expectedInformationGainBits()));
+		return eig.isEmpty() ? null : eig;
 	}
 
 }

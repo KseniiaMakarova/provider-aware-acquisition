@@ -30,6 +30,18 @@ class BackendClient:
     def create_run(self, request: dict) -> dict:
         return self._request("POST", "/api/v1/experiments", request)
 
+    def preview(self, request: dict) -> dict:
+        """The backend's validation of a run request: exact unit counts and hash; nothing is started."""
+        return self._request("POST", "/api/v1/experiments/preview", request)
+
+    def summary(self, run_id: str) -> dict:
+        """Operational aggregates (cost, time, calls, stop reasons, provider use); no labels."""
+        return self._request("GET", f"/api/v1/experiments/{run_id}/summary")
+
+    def evaluation(self, run_id: str) -> dict:
+        """The stored evaluation of a run (label-based aggregates computed by the evaluator)."""
+        return self._request("GET", f"/api/v1/experiments/{run_id}/evaluation")
+
     def store_evaluation(self, run_id: str, payload: dict) -> None:
         self._request("PUT", f"/api/v1/experiments/{run_id}/evaluation", payload)
 

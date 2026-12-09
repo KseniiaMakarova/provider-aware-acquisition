@@ -1,0 +1,455 @@
+[
+ {
+  "scenarioId": "billing-unavailable-v1",
+  "configurations": [
+   "FULL_ACQUISITION",
+   "STATIC_IMPORTANCE k=2",
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "billing-unavailable-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "cheap-alternatives-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "costly-repayment-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "default-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "default-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "configurations": [
+   "FULL_ACQUISITION",
+   "REPAYMENT_FIRST",
+   "STATIC_IMPORTANCE k=2",
+   "FIXED_ORDER k=1",
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=1",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=1",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "configurations": [
+   "RANDOM k=1",
+   "RANDOM k=2"
+  ]
+ },
+ {
+  "scenarioId": "only-billing-available-v1",
+  "configurations": [
+   "ADAPTIVE c=0.005",
+   "ADAPTIVE selected k=1"
+  ]
+ },
+ {
+  "scenarioId": "payment-cost-5-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "payment-cost-5-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "payment-timeouts-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "payment-unavailable-v1",
+  "configurations": [
+   "FULL_ACQUISITION",
+   "STATIC_IMPORTANCE k=2",
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "payment-unavailable-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-2-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-20-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-cost-5-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-10-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-30-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-failure-50-v1",
+  "configurations": [
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-10s-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-1s-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-latency-3s-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "repayment-timeouts-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-unavailable-v1",
+  "configurations": [
+   "FULL_ACQUISITION",
+   "FIXED_ORDER k=2",
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "repayment-unavailable-v1",
+  "configurations": [
+   "FIXED_ORDER k=1",
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1"
+  ]
+ },
+ {
+  "scenarioId": "slow-expensive-repayment-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "COST_FIRST cost<=2",
+   "LATENCY_FIRST k=2",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configurations": [
+   "REPAYMENT_FIRST",
+   "FIXED_ORDER k=1"
+  ]
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configurations": [
+   "COST_FIRST k=1",
+   "LATENCY_FIRST k=1",
+   "LATENCY_FIRST time<=400ms"
+  ]
+ },
+ {
+  "scenarioId": "unreliable-v1",
+  "configurations": [
+   "COST_FIRST k=2",
+   "LATENCY_FIRST k=2"
+  ]
+ }
+]
