@@ -39,7 +39,8 @@ import edu.auk.acquisition.prediction.ValueEstimate.ProviderValue;
 /**
  * ADAPTIVE and FULL_ACQUISITION sessions through the API with the default scenario (cost 1,
  * 200 ms, never failing). Value estimates are faked; the adaptive settings are the real
- * versioned file (λ_cost 0.01, λ_time 0.005, K 100), so a neutral provider costs 0.011 bits.
+ * versioned file (λ_cost 0.005, λ_time 0.005, K 200; decision 004), so a neutral provider costs
+ * 0.005 * 1 + 0.005 * 0.2 = 0.006 bits.
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = TestDataset.FEATURES_DIR_PROPERTY)
@@ -64,7 +65,7 @@ class AdaptiveAdvanceApiTest extends AdvanceTestSupport {
 		assertThat((String) JsonPath.read(first, "$.decision.policyId")).isEqualTo("ADAPTIVE");
 		assertThat((String) JsonPath.read(first, "$.decision.policyVersion")).isEqualTo("adaptive-v1");
 		assertThat(((Number) JsonPath.read(first, "$.decision.candidates[0].score")).doubleValue())
-			.isCloseTo(0.079, within(1e-9));
+			.isCloseTo(0.084, within(1e-9));
 		assertThat((String) JsonPath.read(first, "$.decisionReason")).contains("REPAYMENT_HISTORY");
 
 		String second = advanceBody(id);
@@ -81,13 +82,13 @@ class AdaptiveAdvanceApiTest extends AdvanceTestSupport {
 		assertThat((List<Boolean>) JsonPath.read(history, "$.steps[0].decisionDetails.candidates[*].selected"))
 			.containsExactly(true, false, false);
 		assertThat((Number) JsonPath.read(history, "$.steps[0].decisionDetails.parameters.costWeightBitsPerUnit"))
-			.isEqualTo(0.01);
+			.isEqualTo(0.005);
 		assertThat((String) JsonPath.read(history, "$.steps[0].decisionDetails.estimation.referenceVersion"))
 			.isEqualTo("ref-test");
 		assertThat((List<String>) JsonPath.read(history, "$.stopDecision.candidates[*].status"))
 			.containsExactly("ACQUIRED", "FEASIBLE", "FEASIBLE");
 		assertThat(((Number) JsonPath.read(history, "$.stopDecision.candidates[2].score")).doubleValue())
-			.isCloseTo(0.004 - 0.011, within(1e-9));
+			.isCloseTo(0.004 - 0.006, within(1e-9));
 		assertThat((String) JsonPath.read(history, "$.stopExplanation")).contains("PAYMENT_HISTORY");
 		assertThat(((Number) JsonPath.read(history, "$.totalCost")).doubleValue()).isEqualTo(1.0);
 		assertThat(jdbc.queryForObject("SELECT stop_decision_details->>'action' FROM acquisition_session "
@@ -112,12 +113,12 @@ class AdaptiveAdvanceApiTest extends AdvanceTestSupport {
 				List.of("BILLING_HISTORY", "PAYMENT_HISTORY"));
 		assertThat(observed.getAllValues().get(0).mask()).containsExactlyElementsOf(config.initialFeatures());
 		assertThat(observed.getAllValues().get(1).acquiredProviders()).containsExactly("REPAYMENT_HISTORY");
-		assertThat(sampleSize.getAllValues()).containsOnly(100);
+		assertThat(sampleSize.getAllValues()).containsOnly(200);
 	}
 
 	@Test
 	void sessionCanStopWithoutAcquiringAnyProvider() throws Exception {
-		fakeEstimates(acquired -> Map.of("REPAYMENT_HISTORY", 0.008, "BILLING_HISTORY", 0.001, "PAYMENT_HISTORY", 0.005));
+		fakeEstimates(acquired -> Map.of("REPAYMENT_HISTORY", 0.0055, "BILLING_HISTORY", 0.001, "PAYMENT_HISTORY", 0.005));
 		String id = createSession("101", "ADAPTIVE");
 
 		advance(id).andExpect(status().isOk())
@@ -213,8 +214,8 @@ class AdaptiveAdvanceApiTest extends AdvanceTestSupport {
 					"FULL_ACQUISITION")))
 			.andExpect(jsonPath("$.policies[0].version").value("adaptive-v1"))
 			.andExpect(jsonPath("$.policies[0].usesValueEstimates").value(true))
-			.andExpect(jsonPath("$.policies[0].parameters.sampleSize").value(100))
-			.andExpect(jsonPath("$.policies[0].parameters.costWeightBitsPerUnit").value(0.01))
+			.andExpect(jsonPath("$.policies[0].parameters.sampleSize").value(200))
+			.andExpect(jsonPath("$.policies[0].parameters.costWeightBitsPerUnit").value(0.005))
 			.andExpect(jsonPath("$.policies[0].parameters.latencyWeightBitsPerSecond").value(0.005))
 			.andExpect(jsonPath("$.policies[1].usesValueEstimates").value(false))
 			.andExpect(jsonPath("$.policies[2].version").value("full-acquisition-v1"));

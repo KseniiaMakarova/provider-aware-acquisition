@@ -410,8 +410,10 @@ session's scenario. Cost is charged only on success, time always. The policy acq
 with the highest strictly positive score (ties: configuration order) and stops with
 `INSUFFICIENT_EXPECTED_BENEFIT` when no score is positive. Without timeouts and jitter the rule is
 `(1 − f)·EIG − λ_cost·(1 − f)·cost − λ_time·latency`. The parameters are versioned in
-`config/policies/adaptive-v1.json` (`K = 100`, `λ_cost = 0.01` bits per cost unit,
-`λ_time = 0.005` bits per second); they are provisional experimental values, not calibrated ones.
+`config/policies/adaptive-v1.json` (`K = 200`, `λ_cost = 0.005` bits per cost unit,
+`λ_time = 0.005` bits per second), selected on the validation split by the procedure of decision 004.
+The earlier provisional values were `K = 100` and `λ_cost = 0.01`; sessions created with them keep
+their stored configuration.
 
 Every decision stores its details: policy and version, parameters, the estimate's method and
 versions and, for every provider, its status (`FEASIBLE`, `ACQUIRED`, `FAILED_EARLIER`,

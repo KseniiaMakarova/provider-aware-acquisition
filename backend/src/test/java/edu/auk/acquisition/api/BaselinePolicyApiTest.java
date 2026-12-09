@@ -66,7 +66,7 @@ class BaselinePolicyApiTest extends AdvanceTestSupport {
 					"STATIC_IMPORTANCE", "REPAYMENT_FIRST", "COST_FIRST", "LATENCY_FIRST", "RANDOM", "SIMPLE_THRESHOLD",
 					"INITIAL_ONLY")))
 			.andExpect(jsonPath("$.policies[0].usesValueEstimates").value(true))
-			.andExpect(jsonPath("$.policies[0].parameters.sampleSize").value(100))
+			.andExpect(jsonPath("$.policies[0].parameters.sampleSize").value(200))
 			.andExpect(jsonPath("$.policies[0].budget").doesNotExist())
 			.andExpect(jsonPath("$.policies[4].family").value("STATIC_IMPORTANCE"))
 			.andExpect(jsonPath("$.policies[4].budget.maxAttempts").value(1))

@@ -61,7 +61,8 @@ class AdvanceTimeoutScenarioTest extends AdvanceTestSupport {
 
 	@Test
 	void adaptivePolicyNeverChoosesAProviderThatAlwaysTimesOut() throws Exception {
-		fakeEstimates(acquired -> Map.of("REPAYMENT_HISTORY", 0.01, "BILLING_HISTORY", 0.5, "PAYMENT_HISTORY", 0.5));
+		// Repayment is below its price (0.006 bits); the other two would be worth a lot if they could succeed.
+		fakeEstimates(acquired -> Map.of("REPAYMENT_HISTORY", 0.005, "BILLING_HISTORY", 0.5, "PAYMENT_HISTORY", 0.5));
 		String id = createSession("101", "ADAPTIVE");
 
 		advance(id).andExpect(status().isOk())
