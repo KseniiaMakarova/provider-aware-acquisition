@@ -1,8 +1,9 @@
 """A separate, throwaway copy of the whole application for automated tests.
 
 The smoke test and the browser tests create sessions, scenarios and experiment runs. They run against
-this copy, which has its own Docker Compose project, its own empty database and other ports, so the
-data of the development stack is never touched. `down` deletes the copy together with its database.
+this copy, which has its own Docker Compose project, its own empty database, other ports and its own image
+tags (`:test` instead of `:local`), so neither the data nor the images of the development stack are ever
+touched. `down` deletes the copy together with its database.
 
     python scripts/test_stack.py up       # build and start the copy, wait until it is ready
     python scripts/test_stack.py e2e      # start it, run the browser tests (Playwright), delete it
@@ -27,6 +28,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "provider-aware-acquisition-test"
 PORTS = {"POSTGRES_PORT": "15432", "BACKEND_PORT": "18080", "FRONTEND_PORT": "14200"}
+# Images of the copy are tagged :test, so building it never replaces the :local images of the development stack.
+ENVIRONMENT = {**PORTS, "IMAGE_TAG": "test"}
 BACKEND_URL = f"http://localhost:{PORTS['BACKEND_PORT']}"
 FRONTEND_URL = f"http://localhost:{PORTS['FRONTEND_PORT']}"
 REQUIRED = [
@@ -44,7 +47,7 @@ class StackError(RuntimeError):
 def compose(*args: str) -> None:
     command = ["docker", "compose", "--project-name", PROJECT, "--profile", "app", *args]
     print(f"$ {' '.join(command)}", flush=True)
-    subprocess.run(command, cwd=REPO_ROOT, check=True, env={**os.environ, **PORTS})
+    subprocess.run(command, cwd=REPO_ROOT, check=True, env={**os.environ, **ENVIRONMENT})
 
 
 def wait_until_ready(timeout: float = 180) -> None:

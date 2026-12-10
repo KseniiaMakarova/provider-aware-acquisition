@@ -18,10 +18,15 @@ expensive, a timeout and a failure), so they do not depend on fixed record IDs.
 Uses only the Python standard library. Typical use from the repository root:
 
     python scripts/smoke_test.py --compose        # test a throwaway copy of the application, then delete it
-    python scripts/smoke_test.py                  # test services that are already running
+    python scripts/smoke_test.py --backend-url http://localhost:18080   # a test copy already started
+                                                                        # with scripts/test_stack.py up
+
+The test creates sessions, scenarios and an experiment run, so it needs an explicit target and never
+falls back to the development stack: without --compose or --backend-url it refuses to run, and it
+refuses the development stack (local ports 8080 and 4200) unless --allow-development-stack is given.
 
 The --compose mode uses the separate test copy of scripts/test_stack.py (its own Compose project,
-empty database and ports), so the development stack and its data are never touched. It needs the
+empty database, ports and image tags), so the development stack and its data are never touched. It needs the
 generated files first: data/features/validation.csv
 (python -m ml_service.data.prepare) and ml-service/artifacts (python -m ml_service.training.train and
 python -m ml_service.training.reference).
@@ -37,12 +42,16 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import test_stack
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+# The development stack (compose.yaml defaults): its data must never receive test sessions by accident.
+DEVELOPMENT_PORTS = {8080, 4200}
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
 FEATURE_CONFIG = REPO_ROOT / "config" / "feature-groups.json"
 # The original Phase 3 scenario files; the catalog presets must keep their values.
 ARCHIVED_SCENARIOS = REPO_ROOT / "config" / "archive" / "scenarios-v1"
@@ -546,18 +555,50 @@ def run_catalog_checks(api: str, config: dict, results: Results) -> None:
                   "a deleted custom scenario leaves the catalog but its sessions stay readable")
 
 
+def is_development_stack(url: str) -> bool:
+    """True for a local address on a port of the development stack (8080 backend, 4200 frontend)."""
+    parts = urllib.parse.urlsplit(url)
+    try:
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+    except ValueError:
+        return False
+    return (parts.hostname or "").lower() in LOCAL_HOSTS and port in DEVELOPMENT_PORTS
+
+
+def target_problem(args: argparse.Namespace) -> str | None:
+    """Why the chosen target is refused, or None. The test writes data, so it never picks a target by itself."""
+    if args.compose and (args.backend_url or args.frontend_url):
+        return "--compose starts and tests its own copy; do not combine it with --backend-url or --frontend-url"
+    if not args.compose and not args.backend_url:
+        return ("no target given. Use --compose for a throwaway copy (recommended), or --backend-url with the address of "
+                "a running test copy, e.g. http://localhost:18080 after `python scripts/test_stack.py up`")
+    for url in (args.backend_url, args.frontend_url):
+        if url and is_development_stack(url) and not args.allow_development_stack:
+            return (f"{url} is the development stack, and the smoke test would write sessions, scenarios and an "
+                    "experiment run into its database. Use --compose instead, or add --allow-development-stack if "
+                    "this is really intended")
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--compose", action="store_true",
                         help="test a throwaway copy of all services (scripts/test_stack.py), deleted afterwards")
     parser.add_argument("--keep-running", action="store_true", help="with --compose, keep the test copy")
-    parser.add_argument("--backend-url", default=None, help="default: http://localhost:8080, or the test copy's")
+    parser.add_argument("--backend-url", default=None,
+                        help="address of a running copy to test instead, e.g. http://localhost:18080")
     parser.add_argument("--frontend-url", default=None,
-                        help="used for the session when it responds (tests the nginx proxy); else the backend is used")
+                        help="optional, with --backend-url: also test through this frontend (its nginx proxy)")
+    parser.add_argument("--allow-development-stack", action="store_true",
+                        help="allow the development stack (ports 8080, 4200) as target; it writes into its database")
     parser.add_argument("--timeout", type=float, default=180, help="seconds to wait for the services to start")
     args = parser.parse_args(argv)
-    args.backend_url = args.backend_url or (test_stack.BACKEND_URL if args.compose else "http://localhost:8080")
-    args.frontend_url = args.frontend_url or (test_stack.FRONTEND_URL if args.compose else "http://localhost:4200")
+    problem = target_problem(args)
+    if problem:
+        print(f"Refusing to run: {problem}", file=sys.stderr)
+        return 2
+    if args.compose:
+        args.backend_url, args.frontend_url = test_stack.BACKEND_URL, test_stack.FRONTEND_URL
 
     config = json.loads(FEATURE_CONFIG.read_text(encoding="utf-8"))
     results = Results()
@@ -574,16 +615,19 @@ def main(argv: list[str] | None = None) -> int:
         wait_until_up(f"{args.backend_url}/actuator/health", args.timeout)
         results.note("backend is up")
         api = args.backend_url
-        try:
-            status, page = request("GET", args.frontend_url)
-            served = status == 200 and "<title>Provider-Aware Acquisition</title>" in str(page)
-        except (urllib.error.URLError, ConnectionError, TimeoutError):
-            served = False
+        served = False
+        if args.frontend_url:
+            try:
+                status, page = request("GET", args.frontend_url)
+                served = status == 200 and "<title>Provider-Aware Acquisition</title>" in str(page)
+            except (urllib.error.URLError, ConnectionError, TimeoutError):
+                served = False
         if args.compose:
             # With Docker Compose the frontend container is part of the platform, so it must serve the page.
             results.check(served, f"frontend page is served at {args.frontend_url}")
         elif not served:
-            print(f"  SKIP  frontend not reachable at {args.frontend_url}; using the backend directly")
+            print(f"  SKIP  no frontend {'reachable at ' + args.frontend_url if args.frontend_url else 'given'}; "
+                  "using the backend directly")
         if served:
             api = args.frontend_url
 

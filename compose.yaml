@@ -6,6 +6,9 @@
 # then python -m ml_service.training.reference for the adaptive policy).
 # Each service gets only the files it needs, read-only: the ML service sees model artifacts but no
 # data; the backend sees the label-free validation features but no labels, training or test records.
+#
+# Images are tagged `local`. The throwaway test copy (scripts/test_stack.py) sets IMAGE_TAG=test, so building it never
+# replaces the images the development stack runs.
 
 services:
   postgres:
@@ -27,7 +30,7 @@ services:
   ml-service:
     profiles: [app]
     build: ./ml-service
-    image: provider-aware-acquisition/ml-service:local
+    image: provider-aware-acquisition/ml-service:${IMAGE_TAG:-local}
     environment:
       # One thread per request: the model scores small batches, and per-request thread pools
       # compete with each other when several requests run at once.
@@ -42,7 +45,7 @@ services:
   backend:
     profiles: [app]
     build: ./backend
-    image: provider-aware-acquisition/backend:local
+    image: provider-aware-acquisition/backend:${IMAGE_TAG:-local}
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
@@ -72,7 +75,7 @@ services:
   frontend:
     profiles: [app]
     build: ./frontend
-    image: provider-aware-acquisition/frontend:local
+    image: provider-aware-acquisition/frontend:${IMAGE_TAG:-local}
     ports:
       - "${FRONTEND_PORT:-4200}:80"
     depends_on:
@@ -83,7 +86,7 @@ services:
   # validation label file (ID, label); no features, no test labels.
   evaluator:
     profiles: [app]
-    image: provider-aware-acquisition/ml-service:local
+    image: provider-aware-acquisition/ml-service:${IMAGE_TAG:-local}
     command: ["python", "-m", "ml_service.evaluation", "watch", "--backend", "http://backend:8080",
               "--labels-dir", "/labels"]
     volumes:
