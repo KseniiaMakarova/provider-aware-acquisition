@@ -141,9 +141,12 @@ small batch experiment and the scenario catalog: 57 checks, plus the frontend pa
 evaluator with `--compose`):
 
 ```bash
-python scripts/smoke_test.py            # services already running (option A or B)
-python scripts/smoke_test.py --compose  # a throwaway copy with its own database, deleted afterwards
+python scripts/smoke_test.py --compose                              # a throwaway copy, deleted afterwards
+python scripts/smoke_test.py --backend-url http://localhost:18080   # a copy started with test_stack.py up
 ```
+
+The checks write sessions, scenarios and an experiment run, so the script needs an explicit target. It
+refuses the development stack (ports 8080 and 4200) unless `--allow-development-stack` is added.
 
 Or call the API yourself (record 4 is in the validation split; `scenarioId` is optional):
 
@@ -171,8 +174,9 @@ In Windows PowerShell write `curl.exe` instead of `curl`.
 | Whole system | `python scripts/smoke_test.py --compose` | From the repository root |
 
 The browser tests and `smoke_test.py --compose` create data, so they run against a separate copy of the
-application (`scripts/test_stack.py`: its own Docker Compose project, empty database and ports 14200, 18080
-and 15432), which is deleted afterwards. The development stack and its data are not touched.
+application (`scripts/test_stack.py`: its own Docker Compose project, empty database, ports 14200, 18080
+and 15432, and image tags `:test` instead of `:local`), which is deleted afterwards. The development stack, its
+data and its images are not touched.
 
 ## Dataset
 
